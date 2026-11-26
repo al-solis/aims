@@ -11,4 +11,5 @@ return [
     'REP-08' => ['key' => 'supplies-issuance', 'badge' => 'Supplies Issuance'],
     'REP-09' => ['key' => 'duty-detail-order', 'badge' => 'Duty Detail Order'],
     'REP-10' => ['key' => 'budget-request', 'badge' => 'Budget Request'],
+    'REP-11' => ['key' => 'operational-report', 'badge' => 'Operational Reports'],
 ];

@@ -89,6 +89,27 @@
                     You don't have access to any reports.
                 </div>
             @endforelse
+
+            <!-- Operational Reports Card -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200">
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="p-3 bg-indigo-100 dark:bg-indigo-900 rounded-lg">
+                            <i class="bi bi-briefcase text-indigo-600 dark:text-indigo-300 text-2xl leading-none"></i>
+                        </div>
+                        <span
+                            class="text-xs font-medium text-indigo-600 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-900 px-2 py-1 rounded">Operations</span>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Operational Reports</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Generate Assignment Orders, Leave Forms,
+                        and other operational documents.</p>
+                    <button onclick="openOperationalModal()"
+                        class="w-full inline-flex justify-center items-center px-4 py-2 bg-gray-700 hover:bg-gray-800 text-white text-sm font-medium rounded-lg transition-colors duration-200">
+                        <i class="bi bi-folder2-open mr-2"></i>
+                        Select Document
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -123,6 +144,76 @@
                 <!-- Dynamic Form Container -->
                 <div id="formContainer" class="overflow-y-auto max-h-[70vh]">
                     <!-- Forms will be loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operational Report Selection Modal -->
+    <div id="operationalSelectionModal" tabindex="-1" aria-hidden="true"
+        class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
+        <div class="relative p-4 w-full max-w-lg h-full md:h-auto">
+            <div class="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">
+                <div class="flex justify-between items-center pb-4 mb-4 rounded-t border-b dark:border-gray-600">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Select Operational Document</h3>
+                    <button type="button" onclick="closeOperationalModal()"
+                        class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white">
+                        <svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                clip-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="space-y-3">
+                    <button onclick="loadOperationalList('assignment-order')"
+                        class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border rounded-lg flex items-center transition">
+                        <i class="bi bi-file-earmark-person text-blue-600 text-xl mr-3"></i>
+                        <div>
+                            <div class="font-semibold text-gray-900 dark:text-white">Assignment Order</div>
+                            <div class="text-xs text-gray-500">Manage Assignment Orders</div>
+                        </div>
+                    </button>
+                    <button onclick="loadOperationalList('relieved-order')"
+                        class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border rounded-lg flex items-center transition">
+                        <i class="bi bi-file-earmark-person text-red-600 text-xl mr-3"></i>
+                        <div>
+                            <div class="font-semibold text-gray-900 dark:text-white">Relieved Order</div>
+                            <div class="text-xs text-gray-500">Manage Relieved Orders</div>
+                        </div>
+                    </button>
+                    <button onclick="loadOperationalList('leave-form')"
+                        class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border rounded-lg flex items-center transition">
+                        <i class="bi bi-calendar-x text-green-600 text-xl mr-3"></i>
+                        <div>
+                            <div class="font-semibold text-gray-900 dark:text-white">Leave Form</div>
+                            <div class="text-xs text-gray-500">Manage Leave Applications</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operational Form Modal (Dynamic) -->
+    <div id="operationalFormModal" tabindex="-1" aria-hidden="true"
+        class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
+        <div class="relative p-4 w-full max-w-2xl h-full md:h-auto">
+            <div class="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">
+                <div class="flex justify-between items-center pb-4 mb-4 rounded-t border-b dark:border-gray-600">
+                    <h3 id="operationalFormTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Document Form
+                    </h3>
+                    <button type="button" onclick="closeOperationalForm()"
+                        class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white">
+                        <svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                clip-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div id="operationalFormContainer">
+                    <!-- Form or List loads here via AJAX -->
                 </div>
             </div>
         </div>
@@ -206,8 +297,9 @@
     </style>
 
     <!-- Report Loading Overlay -->
-    <div id="reportLoading" class="hidden fixed inset-0 z-[60] items-center justify-center bg-gray-900/60 backdrop-blur-sm"
-        role="alertdialog" aria-live="polite" aria-labelledby="reportLoadingTitle">
+    <div id="reportLoading"
+        class="hidden fixed inset-0 z-[60] items-center justify-center bg-gray-900/60 backdrop-blur-sm" role="alertdialog"
+        aria-live="polite" aria-labelledby="reportLoadingTitle">
         <div class="rl-card w-full max-w-md mx-4 rounded-2xl bg-white dark:bg-gray-800 shadow-2xl p-8 text-center">
 
             <!-- Animated icon -->
@@ -1274,64 +1366,56 @@
             }
         }
 
-
-
-        // function generateReport(reportType, formData) {
-        //     // Convert FormData to object
-        //     const params = Object.fromEntries(formData.entries());
-
-        //     // Build query string
-        //     const queryString = new URLSearchParams(params).toString();
-
-        //     //alert('Report parameters: ' + queryString); // For debugging
-
-        //     // Generate report URL based on type
-        //     let url;
-        //     switch (reportType) {
-        //         case 'asset-summary':
-        //             url = `/reports/asset-summary?${queryString}`;
-        //             break;
-        //         case 'odometer':
-        //             url = `/reports/odometer?${queryString}`;
-        //             break;
-        //         case 'maintenance':
-        //             url = `/reports/maintenance?${queryString}`;
-        //             break;
-        //         case 'employee':
-        //             url = `/reports/employee?${queryString}`;
-        //             break;
-        //         case 'supplies':
-        //             url = `/reports/supplies-summary?${queryString}`;
-        //             break;
-        //         case 'supplies-receiving':
-        //             url = `/reports/supplies-receiving?${queryString}`;
-        //             break;
-        //         case 'supplies-issuance':
-        //             url = `/reports/supplies-issuance?${queryString}`;
-        //             break;
-        //         case 'duty-detail-order':
-        //             url = `/reports/duty-detail-order?${queryString}`;
-        //             break;
-        //         case 'budget-request':
-        //             url = `/reports/budget-request?${queryString}`;
-        //     }
-
-        //     // Open in new tab for PDF preview
-        //     if (params.format === 'excel') {
-        //         window.location.href = url; // Download Excel
-        //     } else {
-        //         window.open(url, '_blank'); // Preview PDF
-        //     }
-
-        //     closeReportModal();
-        // }
-
         // Close modal when clicking outside
         window.onclick = function(event) {
             const modal = document.getElementById('reportModal');
             if (event.target === modal) {
                 closeReportModal();
             }
+        }
+
+
+        // Global variable to track current doc type
+        let currentOperationalType = '';
+
+        function openOperationalModal() {
+            document.getElementById('operationalSelectionModal').classList.remove('hidden');
+            document.getElementById('operationalSelectionModal').classList.add('flex');
+        }
+
+        function closeOperationalModal() {
+            document.getElementById('operationalSelectionModal').classList.add('hidden');
+            document.getElementById('operationalSelectionModal').classList.remove('flex');
+        }
+
+        // 1. Open the Main Form Modal and load the List View
+        function loadOperationalList(type) {
+            window.location.href = `/reports/operational/${type}`;
+        }
+
+        // 4. Void a Record
+        function voidRecord(type, id) {
+            if (!confirm('Are you sure you want to void this document? This cannot be undone.')) return;
+
+            fetch(`/reports/operational/void/${type}`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({
+                        id: id
+                    })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        loadOperationalList(type); // Refresh the list
+                    }
+                })
+                .catch(err => alert('Failed to void record.'));
         }
     </script>
 @endsection

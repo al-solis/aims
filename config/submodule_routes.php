@@ -25,5 +25,6 @@ return [
     'SET-13' => 'budget-routing.index',
     'SET-14' => 'user.index',
     'SET-15' => 'setup.role.index',
-
+    'SET-16' => 'company.index',
+    'SET-17' => 'numseq.index',
 ];

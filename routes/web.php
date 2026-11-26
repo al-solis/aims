@@ -38,6 +38,9 @@ use App\Http\Controllers\DocumentTypeController;
 use App\Http\Controllers\ClusterController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AccessRightController;
+use App\Http\Controllers\CompanyInformationController;
+use App\Http\Controllers\NumberSequenceController;
+use App\Http\Controllers\OperationalReportController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -107,6 +110,30 @@ Route::middleware('auth')->group(function () {
     Route::post('setup/budget-routing/{id}/move', [BudgetRoutingController::class, 'move']);
     Route::get('/budget/{id}/approval-history', [BudgetController::class, 'getApprovalHistory'])->name('budget.approval-history');
 
+    Route::prefix('setup/company')->name('company.')->group(function () {
+        Route::get('/', [CompanyInformationController::class, 'index'])
+            ->name('index');
+
+        Route::put('/', [CompanyInformationController::class, 'update'])
+            ->name('update');
+
+        Route::post('/documents', [CompanyInformationController::class, 'storeDocument'])
+            ->name('documents.store');
+
+        Route::put('/documents/{id}', [CompanyInformationController::class, 'updateDocument'])
+            ->name('documents.update');
+
+        Route::delete('/documents/{id}', [CompanyInformationController::class, 'destroyDocument'])
+            ->name('documents.destroy');
+
+        Route::get('/documents/{id}/download', [CompanyInformationController::class, 'downloadDocument'])
+            ->name('documents.download');
+    });
+
+    Route::prefix('setup/numseq')->name('numseq.')->group(function () {
+        Route::get('/', [NumberSequenceController::class, 'index'])->name('index');
+        Route::put('/{id}', [NumberSequenceController::class, 'update'])->name('update');
+    });
 
     // Employee ID routes
     Route::prefix('employee/{employee}/ids')->group(function () {
@@ -243,6 +270,20 @@ Route::middleware('auth')->group(function () {
     Route::post('/budget/{id}/reject', [BudgetController::class, 'rejectRequest'])->name('budget.reject');
     Route::post('/budget/{id}/void', [BudgetController::class, 'voidBudget'])->name('budget.void');
     Route::get('/budget/{id}/print', [BudgetController::class, 'printBudget'])->name('budget.print');
+
+    Route::prefix('reports/operational/{type}')
+        ->name('reports.operational.')
+        ->whereIn('type', ['assignment-order', 'relieved-order', 'leave-form'])
+        ->controller(OperationalReportController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{id}/edit', 'edit')->name('edit');
+            Route::put('/{id}', 'update')->name('update');
+            Route::post('/{id}/void', 'voidRecord')->name('void');
+            Route::get('/{id}/reprint', 'reprint')->name('reprint');
+        });
 });
 
 require __DIR__ . '/auth.php';

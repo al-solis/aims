@@ -13,9 +13,24 @@ use Illuminate\Support\Facades\Log;
 
 class AccessRightController extends Controller
 {
+    private const SET_ACCESS = 'SET-15';
+
+    private function authorizeAccessSetup(string $action): void
+    {
+        abort_unless(
+            Auth::user()->hasAccess(self::SET_ACCESS, $action),
+            403,
+            'You do not have permission in Access Rights Management to perform this action.'
+        );
+    }
 
     public function index(Request $request)
     {
+        $this->authorizeAccessSetup('read');
+        $canCreate = Auth::user()->hasAccess(self::SET_ACCESS, 'create');
+        $canUpdate = Auth::user()->hasAccess(self::SET_ACCESS, 'update');
+        $canDelete = Auth::user()->hasAccess(self::SET_ACCESS, 'delete');
+
         $roles = role::orderBy('name')->get();
 
         if ($roles->isEmpty()) {
@@ -39,11 +54,21 @@ class AccessRightController extends Controller
             ->get()
             ->keyBy(fn($r) => $r->module_id . '-' . ($r->sub_module_id ?? 'null'));
 
-        return view('setup.access.index', compact('roles', 'selectedRoleId', 'modules', 'rightsMap'));
+        return view('setup.access.index', compact(
+            'roles',
+            'selectedRoleId',
+            'modules',
+            'rightsMap',
+            'canCreate',
+            'canUpdate',
+            'canDelete'
+        ));
     }
 
     public function update(Request $request)
     {
+        $this->authorizeAccessSetup('update');
+
         $validated = $request->validate([
             'role_id' => 'required|exists:roles,id',
             'rights' => 'nullable|array',
