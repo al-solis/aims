@@ -63,7 +63,7 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @if ($type === 'assignment-order')
+                                        @if ($type === 'assignment-order' || $type === 'back-to-work')
                                             To: {{ $record->toLocation->name ?? 'N/A' }}
                                             <div class="text-xs text-gray-500">Effective
                                                 {{ \Carbon\Carbon::parse($record->effectivity_date)->format('M d, Y') }}

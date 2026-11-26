@@ -8,6 +8,7 @@ use App\Models\LeaveForm;
 use App\Models\Location;
 use App\Models\NumberSequence;
 use App\Models\RelievedOrder;
+use App\Models\BacktoWork;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -39,6 +40,15 @@ class OperationalReportController extends Controller
                 'file' => 'Relieved-Order',
                 'code' => 'RELIEVED_ORDER',
                 'view' => 'relieved-order',
+                'with' => ['employee', 'fromLocation', 'toLocation', 'creator', 'receiver', 'preparer', 'approver'],
+            ],
+            'back-to-work' => [
+                'model' => BacktoWork::class,
+                'title' => 'Back to Work Orders',
+                'label' => 'Back to Work Order',
+                'file' => 'Back-to-Work',
+                'code' => 'BACK_TO_WORK',
+                'view' => 'back-to-work',
                 'with' => ['employee', 'fromLocation', 'toLocation', 'creator', 'receiver', 'preparer', 'approver'],
             ],
             'leave-form' => [
@@ -80,7 +90,7 @@ class OperationalReportController extends Controller
             'remarks' => 'nullable|string',
         ];
 
-        if ($type === 'assignment-order') {
+        if ($type === 'assignment-order' || $type === 'back-to-work') {
             $rules['to_location_id'] = 'required|exists:locations,id';
             $rules['position'] = 'nullable|string|max:255';
             $rules['received_by'] = 'nullable|exists:employees,id';
@@ -114,21 +124,31 @@ class OperationalReportController extends Controller
     }
 
     /**
-     * Move the employee to the new location, but only if this is their latest active assignment order.
+     * Move the employee to the new location and optionally update their position.
+     * Applies to AssignmentOrder and BackToWork, but only if this is the latest active record.
      */
-    private function syncEmployeeLocation(AssignmentOrder $order): void
+    private function syncEmployeeLocation($order): void
     {
-        if (!$order->to_location_id) {
-            return;
-        }
-
-        $latestId = AssignmentOrder::where('employee_id', $order->employee_id)
+        $latestId = $order::where('employee_id', $order->employee_id)
             ->where('status', 1)
             ->orderByDesc('id')
             ->value('id');
 
         if ($latestId === $order->id) {
-            employee::whereKey($order->employee_id)->update(['location_id' => $order->to_location_id]);
+            $updateData = [];
+
+            if ($order->to_location_id) {
+                $updateData['location_id'] = $order->to_location_id;
+            }
+
+            // Update position if provided in the document
+            if (!empty($order->position)) {
+                $updateData['position'] = $order->position;
+            }
+
+            if (!empty($updateData)) {
+                employee::whereKey($order->employee_id)->update($updateData);
+            }
         }
     }
 
@@ -153,7 +173,7 @@ class OperationalReportController extends Controller
         $sequence = NumberSequence::where('form_code', $cfg['code'])->first();
 
         $file = $cfg['file'] . '-' . preg_replace('/[^\w\-]/', '-', $record->control_number) . '.pdf';
-
+        // dd($file);
         return Pdf::loadView('reports.operational.pdf.' . $cfg['view'], compact('record', 'sequence'))
             ->setPaper('letter', 'portrait')
             ->stream($file);
@@ -202,7 +222,8 @@ class OperationalReportController extends Controller
 
             $record = $cfg['model']::create($data);
 
-            if ($type === 'assignment-order') {
+            // Sync employee location and position for Assignment Orders and Back to Work
+            if ($type === 'assignment-order' || $type === 'back-to-work') {
                 $this->syncEmployeeLocation($record);
             }
 
@@ -240,7 +261,7 @@ class OperationalReportController extends Controller
         DB::transaction(function () use ($type, $record, $data) {
             $record->update($data);
 
-            if ($type === 'assignment-order') {
+            if ($type === 'assignment-order' || $type === 'back-to-work') {
                 $this->syncEmployeeLocation($record);
             }
         });

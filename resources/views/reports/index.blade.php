@@ -182,15 +182,23 @@
                     </button>
                     <button onclick="loadOperationalList('relieved-order')"
                         class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border rounded-lg flex items-center transition">
-                        <i class="bi bi-file-earmark-person text-red-600 text-xl mr-3"></i>
+                        <i class="bi bi-person-dash text-red-600 text-xl mr-3"></i>
                         <div>
                             <div class="font-semibold text-gray-900 dark:text-white">Relieved Order</div>
                             <div class="text-xs text-gray-500">Manage Relieved Orders</div>
                         </div>
                     </button>
+                    <button onclick="loadOperationalList('back-to-work')"
+                        class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border rounded-lg flex items-center transition">
+                        <i class="bi bi-arrow-return-left text-green-600 text-xl mr-3"></i>
+                        <div>
+                            <div class="font-semibold text-gray-900 dark:text-white">Back to Work Order</div>
+                            <div class="text-xs text-gray-500">Manage Back to Work Orders</div>
+                        </div>
+                    </button>
                     <button onclick="loadOperationalList('leave-form')"
                         class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border rounded-lg flex items-center transition">
-                        <i class="bi bi-calendar-x text-green-600 text-xl mr-3"></i>
+                        <i class="bi bi-calendar-x text-yellow-600 text-xl mr-3"></i>
                         <div>
                             <div class="font-semibold text-gray-900 dark:text-white">Leave Form</div>
                             <div class="text-xs text-gray-500">Manage Leave Applications</div>
@@ -303,8 +311,9 @@
     </style>
 
     <!-- Report Loading Overlay -->
-    <div id="reportLoading" class="hidden fixed inset-0 z-[60] items-center justify-center bg-gray-900/60 backdrop-blur-sm"
-        role="alertdialog" aria-live="polite" aria-labelledby="reportLoadingTitle">
+    <div id="reportLoading"
+        class="hidden fixed inset-0 z-[60] items-center justify-center bg-gray-900/60 backdrop-blur-sm" role="alertdialog"
+        aria-live="polite" aria-labelledby="reportLoadingTitle">
         <div class="rl-card w-full max-w-md mx-4 rounded-2xl bg-white dark:bg-gray-800 shadow-2xl p-8 text-center">
 
             <!-- Animated icon -->

@@ -273,7 +273,7 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('reports/operational/{type}')
         ->name('reports.operational.')
-        ->whereIn('type', ['assignment-order', 'relieved-order', 'leave-form'])
+        ->whereIn('type', ['assignment-order', 'relieved-order', 'leave-form', 'back-to-work'])
         ->controller(OperationalReportController::class)
         ->group(function () {
             Route::get('/', 'index')->name('index');

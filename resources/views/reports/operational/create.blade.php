@@ -6,7 +6,7 @@
         use Carbon\Carbon;
 
         $isEdit = isset($record) && $record;
-        $isMove = in_array($type, ['assignment-order', 'relieved-order']);
+        $isMove = in_array($type, ['assignment-order', 'relieved-order', 'back-to-work']);
         $isLeave = $type === 'leave-form';
         $formAction = $isEdit
             ? route('reports.operational.update', [$type, $record->id])
@@ -46,12 +46,13 @@
                         {{-- LEFT COLUMN: Document Details --}}
                         <div>
                             <h3 class="ft-section-title" style="margin-top: 0;">Document Details</h3>
-                            <p class="text-xs text-gray-500 mb-4">Fields marked * are required.</p>
+                            <p class="text-xs text-gray-500 mb-4">Fields marked <span class="text-red-600">*</span> are
+                                required.</p>
 
                             <div class="space-y-4">
                                 {{-- Employee --}}
                                 <div>
-                                    <label class="ft-label">Employee *</label>
+                                    <label class="ft-label">Employee <span class="text-red-600">*</span></label>
 
                                     @if ($isEdit)
                                         <select class="ft-field select2" disabled>
@@ -100,7 +101,7 @@
                                         <div>
                                             <label class="ft-label">
                                                 {{ $type === 'relieved-order' ? 'Reassigned / Report To' : 'To Location' }}
-                                                @if ($type === 'assignment-order')
+                                                @if ($type === 'assignment-order' || $type === 'back-to-work')
                                                     <span class="text-red-600">*</span>
                                                 @endif
                                             </label>
@@ -118,7 +119,7 @@
                                         </div>
                                     </div>
 
-                                    @if ($type === 'assignment-order')
+                                    @if ($type === 'assignment-order' || $type === 'back-to-work')
                                         <div>
                                             <label class="ft-label">New Position/Designation</label>
                                             <input type="text" name="position" value="{{ $record->position ?? '' }}"
