@@ -102,7 +102,7 @@ return new class extends Migration {
             'module_id' => $id,
             'code' => 'REP-11',
             'name' => 'Operational Reports',
-            'description' => 'Generate Operational Reports',
+            'description' => 'Generate Assignment Orders, Leave Forms, and other operational documents.',
             'group' => null,
             'icon' => null,
             'img' => null,

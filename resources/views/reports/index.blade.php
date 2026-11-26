@@ -60,7 +60,12 @@
                             ? $sm->icon
                             : 'bi ' . $sm->icon)
                         : 'bi bi-file-earmark-text';
+                    $isOps = $sm->code === 'REP-11';
+                    $handler = $isOps
+                        ? 'openOperationalModal()'
+                        : 'openReportModal(' . \Illuminate\Support\Js::from($cfg['key'] ?? '') . ')';
                 @endphp
+
                 <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200">
                     <div class="p-6">
                         <div class="flex items-center justify-between mb-4">
@@ -74,7 +79,7 @@
                         </div>
                         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">{{ $sm->name }}</h3>
                         <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">{{ $sm->description }}</p>
-                        <button onclick="openReportModal('{{ $cfg['key'] }}')"
+                        <button onclick="{{ $handler }}"
                             class="w-full inline-flex justify-center items-center px-4 py-2 bg-gray-700 hover:bg-gray-800 text-white text-sm font-medium rounded-lg transition-colors duration-200">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -91,7 +96,7 @@
             @endforelse
 
             <!-- Operational Reports Card -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200">
+            {{-- <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200">
                 <div class="p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="p-3 bg-indigo-100 dark:bg-indigo-900 rounded-lg">
@@ -109,7 +114,8 @@
                         Select Document
                     </button>
                 </div>
-            </div>
+            </div> --}}
+
         </div>
     </div>
 
@@ -297,9 +303,8 @@
     </style>
 
     <!-- Report Loading Overlay -->
-    <div id="reportLoading"
-        class="hidden fixed inset-0 z-[60] items-center justify-center bg-gray-900/60 backdrop-blur-sm" role="alertdialog"
-        aria-live="polite" aria-labelledby="reportLoadingTitle">
+    <div id="reportLoading" class="hidden fixed inset-0 z-[60] items-center justify-center bg-gray-900/60 backdrop-blur-sm"
+        role="alertdialog" aria-live="polite" aria-labelledby="reportLoadingTitle">
         <div class="rl-card w-full max-w-md mx-4 rounded-2xl bg-white dark:bg-gray-800 shadow-2xl p-8 text-center">
 
             <!-- Animated icon -->
