@@ -114,6 +114,7 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
@@ -122,7 +123,7 @@
     @php
 
     @endphp
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -135,13 +136,15 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">BUDGET REQUEST DETAILED REPORT</div>
-        <div class="sub-title">Range: {{ $pDateRange != 'custom' ? $pDateRange : $pFromDate . ' to ' . $pToDate }}</div>
-        <div class="sub-title">Location: {{ $pLocation }}</div>
-        <div class="sub-title">Requested By: {{ $pEmployee }}</div>
-        <div class="sub-title">Status: {{ $pStatus !== null ? $pStatus : 'All' }}</div>
-    </div>
+    </div> --}}
+    @include('reports._header')
+
+    <br>
+    <div class="title-bar">BUDGET REQUEST DETAILED REPORT</div>
+    <div class="sub-title">Range: {{ $pDateRange != 'custom' ? $pDateRange : $pFromDate . ' to ' . $pToDate }}</div>
+    <div class="sub-title">Location: {{ $pLocation }}</div>
+    <div class="sub-title">Requested By: {{ $pEmployee }}</div>
+    <div class="sub-title">Status: {{ $pStatus !== null ? $pStatus : 'All' }}</div>
 
     {{-- DETAILS --}}
     <div class="section">

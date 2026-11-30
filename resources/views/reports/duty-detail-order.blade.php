@@ -2,11 +2,57 @@
 <html>
 @php
     use Carbon\Carbon;
+
+    /*
+    |--------------------------------------------------------------------------
+    | MANUAL PAGINATION (DomPDF cannot continue a rowspan across pages)
+    |--------------------------------------------------------------------------
+    | Rows are packed into "pages". Each page is rendered as its own table with
+    | its own header, and the location / employee rowspans are computed per page,
+    | so a merged cell never crosses a page break.
+    |
+    | Tune these two numbers to match your paper size / font size:
+    |   $firstPageCapacity  = table rows that fit on page 1 (it also holds the
+    |                         header text and paragraphs 1-4)
+    |   $otherPageCapacity  = table rows that fit on each following page
+    | One firearm row = 1 unit. An employee is never split across pages.
+    */
+    $firstPageCapacity = 14;
+    $otherPageCapacity = 18;
+
+    $pages = [];
+    $current = [];
+    $used = 0;
+    $capacity = $firstPageCapacity;
+
+    foreach ($employees as $location => $empGroup) {
+        foreach ($empGroup as $empId => $empRows) {
+            $size = max($empRows->count(), 1);
+
+            if ($used > 0 && $used + $size > $capacity) {
+                $pages[] = $current;
+                $current = [];
+                $used = 0;
+                $capacity = $otherPageCapacity;
+            }
+
+            $current[] = [
+                'location' => (string) $location,
+                'rows' => $empRows,
+                'size' => $size,
+            ];
+            $used += $size;
+        }
+    }
+
+    if (!empty($current)) {
+        $pages[] = $current;
+    }
 @endphp
 
 <head>
     <meta charset="utf-8">
-    <title>Duty Detail</title>
+    <title>Duty Detail Order</title>
 
     <style>
         @page {
@@ -67,6 +113,19 @@
             background-color: #f2f2f2;
         }
 
+        tr {
+            page-break-inside: avoid;
+        }
+
+        /* every table after the first starts on a new page */
+        table.ddo-table.page-break {
+            page-break-before: always;
+        }
+
+        .shift-cell {
+            white-space: nowrap;
+        }
+
         .text-right {
             text-align: right;
         }
@@ -100,7 +159,6 @@
             z-index: 2;
         }
 
-
         .line {
             position: absolute;
             width: 280px;
@@ -109,7 +167,6 @@
             border-bottom: 1px solid #000;
             z-index: 1;
         }
-
 
         .status-returned {
             color: green;
@@ -137,12 +194,13 @@
             text-align: justify;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -155,7 +213,9 @@
                 </td>
             </tr>
         </table>
-    </div>
+    </div> --}}
+
+    @include('reports._header')
 
     <div style="display: flex; justify-content: space-between; align-items: center;">
         <div>
@@ -173,7 +233,7 @@
         </div>
     </div>
 
-    <div class ="no-space">
+    <div class="no-space">
         <p>1. Reference</p>
         <ol type="a" style="margin: 0 0 0 25px; padding: 0;">
             <li>DOLE Department Order No. 150-16</li>
@@ -195,132 +255,105 @@
 
     {{-- DETAILS --}}
     <div>
-        <table border="1" cellspacing="0" cellpadding="5"
-            style="width:100%; border-collapse:collapse; text-align:center;">
-            <thead>
-                <tr>
-                    <th rowspan="2">NAME OF GUARDS</th>
-                    <th rowspan="2">DESIGNATION</th>
-                    <th rowspan="2">SPECIFIC POST/ STATION</th>
-                    <th rowspan="2" style="text-align: center">TIME OF SHIFT</th>
-                    <th colspan="4" style="text-align: center">FIREARMS INFORMATION</th>
-                <tr>
-                    <th style="text-align: center">Kind</th>
-                    <th style="text-align: center">Make/Cal</th>
-                    <th style="text-align: center">Serial No</th>
-                    <th style="text-align: center">License Validity</th>
-                </tr>
-                </tr>
-            </thead>
-            {{-- <tbody>
-                @forelse ($employees as $empId => $empRows)
-
-                    @php
-                        $rowspan = $empRows->count();
-                        $first = $empRows->first();
-                    @endphp
-
-                    @foreach ($empRows as $index => $row)
-                        <tr>
-
-                            @if ($index == 0)
-                                <td rowspan="{{ $rowspan }}">
-                                    {{ $row->last_name }}, {{ $row->first_name }} {{ $row->middle_name }}
-                                </td>
-
-                                <td rowspan="{{ $rowspan }}">
-                                    {{ $row->position ?? '' }}
-                                </td>
-
-                                <td rowspan="{{ $rowspan }}">
-                                    {{ $row->location_name ?? '' }}<br>
-                                    {{ $row->location_address ?? '' }}
-                                </td>
-
-                                <td rowspan="{{ $rowspan }}"></td>
-                            @endif
-
-                            <td>{{ $row->model ?? '' }}</td>
-                            <td>{{ $row->asset_name ?? '' }}</td>
-                            <td>{{ $row->caliber ?? '' }}</td>
-                            <td>{{ $row->serial ?? '' }}</td>
-                            <td>{{ $row->expiration_date ?? '' }}</td>
-
-                        </tr>
-                    @endforeach
-
-                @empty
+        @forelse ($pages as $pageIndex => $pageUnits)
+            <table class="ddo-table {{ $pageIndex > 0 ? 'page-break' : '' }}" border="1" cellspacing="0" cellpadding="5"
+                style="width:100%; border-collapse:collapse; text-align:center;">
+                <thead>
                     <tr>
-                        <td colspan="8" style="text-align:center;">No data found</td>
+                        <th rowspan="2">NAME OF GUARDS</th>
+                        <th rowspan="2">DESIGNATION</th>
+                        <th rowspan="2">SPECIFIC POST/ STATION</th>
+                        <th rowspan="2" style="text-align: center">TIME OF SHIFT</th>
+                        <th colspan="4" style="text-align: center">FIREARMS INFORMATION</th>
                     </tr>
-                @endforelse
-            </tbody> --}}
-            <tbody>
-                @forelse ($employees as $location => $empGroup)
+                    <tr>
+                        <th style="text-align: center">Kind</th>
+                        <th style="text-align: center">Make/Cal</th>
+                        <th style="text-align: center">Serial No</th>
+                        <th style="text-align: center">License Validity</th>
+                    </tr>
+                </thead>
 
-                    @php
-                        $locationRowspan = $empGroup->flatten()->count();
-                        $locationFirst = true;
-                    @endphp
-
-                    @foreach ($empGroup as $empId => $empRows)
+                <tbody>
+                    {{-- group the employees of THIS page by location (order is preserved) --}}
+                    @foreach (collect($pageUnits)->groupBy('location') as $location => $units)
                         @php
-                            $empRowspan = $empRows->count();
+                            $locationRowspan = $units->sum('size');
+                            $locationFirst = true;
                         @endphp
 
-                        @foreach ($empRows as $index => $row)
-                            <tr>
+                        @foreach ($units as $unit)
+                            @php
+                                $empRows = $unit['rows'];
+                                $empRowspan = $unit['size'];
+                            @endphp
 
-                                {{-- EMPLOYEE (only once per employee) --}}
-                                @if ($index == 0)
-                                    <td rowspan="{{ $empRowspan }}">
-                                        @if ($row->last_name != null)
-                                            {{ $row->last_name }},
-                                            {{ $row->first_name }}
-                                            {{ $row->middle_name }}
-                                        @endif
+                            @foreach ($empRows as $row)
+                                <tr>
 
-                                    </td>
+                                    {{-- EMPLOYEE (only once per employee) --}}
+                                    @if ($loop->first)
+                                        <td rowspan="{{ $empRowspan }}">
+                                            @if ($row->last_name != null)
+                                                {{ $row->last_name }},
+                                                {{ $row->first_name }}
+                                                {{ $row->middle_name }}
+                                            @endif
+                                        </td>
 
-                                    <td rowspan="{{ $empRowspan }}">
-                                        {{ $row->position ?? '' }}
-                                    </td>
-                                @endif
+                                        <td rowspan="{{ $empRowspan }}">
+                                            {{ $row->position ?? '' }}
+                                        </td>
+                                    @endif
 
-                                {{-- LOCATION (only once) --}}
-                                @if ($locationFirst)
-                                    <td rowspan="{{ $locationRowspan }}" style="text-align: center;">
-                                        {{ $row->location_name }}<br>
-                                        {{ $row->location_address }}
-                                    </td>
-                                    @php $locationFirst = false; @endphp
-                                @endif
+                                    {{-- LOCATION (only once per location, per page) --}}
+                                    @if ($locationFirst)
+                                        <td rowspan="{{ $locationRowspan }}" style="text-align: center;">
+                                            {{ $row->location_name }}<br>
+                                            {{ $row->location_address }}
+                                        </td>
+                                        @php $locationFirst = false; @endphp
+                                    @endif
 
-                                {{-- TIME OF SHIFT (empty for now) --}}
-                                @if ($index == 0)
-                                    <td rowspan="{{ $empRowspan }}" width="50">
-                                        0700H-1900H <br>
-                                        1900H-0700H
-                                    </td>
-                                @endif
+                                    {{-- TIME OF SHIFT --}}
+                                    @if ($loop->first)
+                                        <td rowspan="{{ $empRowspan }}" class="shift-cell">
+                                            0700H-1900H <br>
+                                            1900H-0700H
+                                        </td>
+                                    @endif
 
-                                {{-- FIREARM --}}
-                                <td>{{ $row->subcategory ?? '' }}</td>
-                                <td>{{ $row->caliber ?? '' }}</td>
-                                <td>{{ $row->serial ?? '' }}</td>
-                                <td>{{ $row->expiration_date ?? '' }}</td>
+                                    {{-- FIREARM --}}
+                                    <td>{{ $row->subcategory ?? '' }}</td>
+                                    <td>{{ $row->caliber ?? '' }}</td>
+                                    <td>{{ $row->serial ?? '' }}</td>
+                                    <td>{{ $row->expiration_date ?? '' }}</td>
 
-                            </tr>
+                                </tr>
+                            @endforeach
                         @endforeach
                     @endforeach
-
-                @empty
+                </tbody>
+            </table>
+        @empty
+            <table class="ddo-table" border="1" cellspacing="0" cellpadding="5"
+                style="width:100%; border-collapse:collapse; text-align:center;">
+                <thead>
                     <tr>
-                        <td colspan="8" style="text-align:center;">No data found</td>
+                        <th>NAME OF GUARDS</th>
+                        <th>DESIGNATION</th>
+                        <th>SPECIFIC POST/ STATION</th>
+                        <th>TIME OF SHIFT</th>
+                        <th>FIREARMS INFORMATION</th>
                     </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="5" style="text-align:center;">No data found</td>
+                    </tr>
+                </tbody>
+            </table>
+        @endforelse
 
         <p>5. Specific Instructions:</p>
         <ol type="a">

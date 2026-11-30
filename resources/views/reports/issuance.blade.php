@@ -159,12 +159,13 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -176,15 +177,17 @@
                     <div class="sub-title">{{ env('APP_COMPANY_CONTACT') }}</div>
                 </td>
             </tr>
-        </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">SUPPLIES ISSUANCE FORM</div>
-        <div class="sub-title">Issuance No: {{ $issuances->issuance_number }} @if ($issuances->status == 0)
-                <span style="color: red; font-weight: bold;">(Voided)</span>
-            @endif
-        </div>
-        <div class="sub-title">Date: {{ Carbon::parse($issuances->issuance_date)->format('F j, Y') }}</div>
-    </div>
+        </table>        
+    </div> --}}
+    @include('reports._header')
+
+    <br>
+    <div class="title-bar">SUPPLIES ISSUANCE FORM</div>
+    {{-- <div class="sub-title">Issuance No: {{ $issuances->issuance_number }} @if ($issuances->status == 0)
+            <span style="color: red; font-weight: bold;">(Voided)</span>
+        @endif
+    </div> --}}
+    {{-- <div class="sub-title">Date: {{ Carbon::parse($issuances->issuance_date)->format('F j, Y') }}</div> --}}
 
     {{-- TRANSFER INFO --}}
     <div class="section">
@@ -321,6 +324,11 @@
 
             <div class="signature-position">
                 {{ $issuances->issuedTo?->position ?? '' }}
+            </div>
+
+            <br>
+            <div style="text-align:left">
+                Date: {{ Carbon::parse($issuances->issuance_date)->format('F j, Y') }}
             </div>
         </div>
 

@@ -34,11 +34,6 @@
             margin-top: 5px;
         }
 
-        .sub-title {
-            font-size: 12px;
-            color: #555;
-        }
-
         .section {
             margin-top: 20px;
         }
@@ -114,12 +109,13 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -132,15 +128,19 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">ASSET SUMMARY REPORT</div>
-        <div class="sub-title">Generated on: {{ now()->format('F d, Y') }}</div>
-        <div class="sub-title">Range: {{ $pDateRange != 'custom' ? $pDateRange : $pFromDate . ' to ' . $pToDate }}</div>
-        <div class="sub-title">Category: {{ $pCategory }}</div>
-        <div class="sub-title">Location: {{ $pLocation }}</div>
-        <div class="sub-title">Status: {{ $pStatus }}</div>
-        <div class="sub-title">Sort: {{ ucfirst($sortField) }}</div>
-    </div>
+    </div> --}}
+
+    @include('reports._header')
+
+    <br>
+    <div class="title-bar">ASSET SUMMARY REPORT</div>
+
+    <div class="sub-title">Generated on: {{ now()->format('F d, Y') }}</div>
+    <div class="sub-title">Range: {{ $pDateRange != 'custom' ? $pDateRange : $pFromDate . ' to ' . $pToDate }}</div>
+    <div class="sub-title">Category: {{ $pCategory }}</div>
+    <div class="sub-title">Location: {{ $pLocation }}</div>
+    <div class="sub-title">Status: {{ $pStatus }}</div>
+    <div class="sub-title">Sort: {{ ucfirst($sortField) }}</div>
 
     {{-- <div class="header">
         <div class="title">{{ env('APP_COMPANY_NAME') }}</div>

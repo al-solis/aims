@@ -43,11 +43,18 @@
         font-weight: bold;
         font-size: 14px;
         padding: 4px 0;
+        margin-bottom: 10px;
         /* border-bottom: 1px solid #000; */
     }
 
+    .sub-title {
+        font-size: 12px;
+        color: #555;
+        text-align: center;
+    }
+
     .control-section {
-        border-bottom: 1px solid #000;
+        /* border-bottom: 1px solid #000; */
     }
 
     .control-section td {

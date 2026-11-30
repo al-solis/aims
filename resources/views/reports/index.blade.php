@@ -731,7 +731,7 @@
                             <option value="1">Active</option>
                             <option value="0">Inactive</option>                            
                         </select>
-                    </div>
+                    </div>             
                     <div class="sm:col-span-2">
                         <label class="block text-sm font-medium text-gray-900 dark:text-white mb-2">Supplier</label>
                         <select name="supplier" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-gray-500 focus:border-gray-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
@@ -757,7 +757,7 @@
                             <option value="available_stock">Balance</option>
                         </select>
                     </div>
-                </div>              
+                </div>                  
                 
                 <div class="flex items-center justify-end space-x-3 mt-6 pt-4 border-t dark:border-gray-600">
                     <button type="button" onclick="closeReportModal()" 
@@ -1176,7 +1176,8 @@
 
             // Add event listener for custom date range toggle if needed
             if (reportType === 'maintenance' || reportType === 'employee' || reportType === 'supplies-receiving' ||
-                reportType === 'supplies-issuance' || reportType === 'asset-summary' || reportType === 'budget-request') {
+                reportType === 'supplies-issuance' || reportType === 'asset-summary' || reportType === 'budget-request' ||
+                reportType === 'supplies') {
                 const dateRangeSelect = document.querySelector('select[name="date_range"]');
                 if (dateRangeSelect) {
                     dateRangeSelect.addEventListener('change', function() {

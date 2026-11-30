@@ -145,6 +145,7 @@
             text-align: left;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
@@ -157,7 +158,7 @@
         ];
     @endphp
 
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0; padding-left:80px;">
@@ -175,14 +176,8 @@
             </tr>
         </table>
         <br>
-        {{-- <div class="sub-title" style="font-weight: bolder; font-size: 15px">EMPLOYEE LISTING REPORT</div>
-        <div class="sub-title">Generated on: {{ now()->format('F d, Y') }}</div>
-        <div class="sub-title">Location: {{ $pLocationName }}</div>
-        <div class="sub-title">Date Range:
-            {{ $pDateRange == 'custom' ? $pFromDate . ' to ' . $pToDate : $pDateRange }}</div>
-        <div class="sub-title">Status: {{ $statusLabel }}</div>
-        <div class="sub-title">Sort By: {{ $sortLabels[$sortField] ?? $sortField }} ({{ $sortDirection }})</div> --}}
-    </div>
+    </div> --}}
+    @include('reports._header')
 
     {{-- HEADER --}}
     <div class="no-space">

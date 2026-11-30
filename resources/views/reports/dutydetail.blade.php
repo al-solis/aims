@@ -108,12 +108,14 @@
             text-align: justify;
         }
     </style>
+
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -126,7 +128,8 @@
                 </td>
             </tr>
         </table>
-    </div>
+    </div> --}}
+    @include('reports._header')
 
     <div style="display: flex; justify-content: space-between; align-items: center;">
         <div>

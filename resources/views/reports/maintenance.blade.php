@@ -180,10 +180,11 @@
             background-color: #f9f9f9;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -196,10 +197,12 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">MAINTENANCE REPORT</div>
-        <div class="sub-title">Generated on: {{ $generated_at }}</div>
-    </div>
+    </div> --}}
+    @include('reports._header')
+
+    <br>
+    <div class="title-bar">MAINTENANCE REPORT</div>
+    <div class="sub-title">Generated on: {{ $generated_at }}</div>
 
     <div class="filter-info">
         <table>

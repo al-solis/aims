@@ -115,12 +115,13 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -133,12 +134,13 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">TRANSMITTAL NO.
-            {{ Str::substr($issuances->issuance_number, -12) }} @if ($issuances->status == 0)
-                <span style="color: red; font-weight: bold;">(Voided)</span>
-            @endif
-        </div>
+    </div> --}}
+    @include('reports._header')
+    <br>
+    <div class="title-bar">TRANSMITTAL NO.
+        {{ Str::substr($issuances->issuance_number, -12) }} @if ($issuances->status == 0)
+            <span style="color: red; font-weight: bold;">(Voided)</span>
+        @endif
     </div>
 
     {{-- TRANSFER INFO --}}

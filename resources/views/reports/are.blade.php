@@ -167,12 +167,13 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -185,10 +186,13 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">ACCOUNTABILITY FORM</div>
-    </div>
+        <br>        
+    </div> --}}
+    @include('reports._header')
 
+    {{-- <div class="sub-title" style="font-weight: bolder; font-size: 15px">ACCOUNTABILITY FORM</div> --}}
+
+    <div class="title-bar">ACCOUNTABILITY FORM</div>
     <br>
     {{-- <p style="text-align: justify">This accountability form does not automatically imply salary deduction in the event
         of

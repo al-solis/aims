@@ -110,12 +110,14 @@
             font-weight: bold;
         }
     </style>
+
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -127,10 +129,15 @@
                     <div class="sub-title">{{ env('APP_COMPANY_CONTACT') }}</div>
                 </td>
             </tr>
-        </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">EQUIPMENT REQUEST</div>
-        <div class="sub-title">Request No: {{ $budget->apv_no }}@if ($budget->status == '4')
+        </table>        
+    </div> --}}
+    @include('reports._header')
+
+    <br>
+    <div class="title-bar">EQUIPMENT REQUEST</div>
+    <div class="control-section" style="font-weight: bold;">
+        Request No.:
+        <div class="control-val"> {{ $budget->apv_no }}@if ($budget->status == '4')
                 <span style="color: red; font-weight: bold;">(Cancelled)</span>
             @endif
         </div>

@@ -114,12 +114,13 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -132,14 +133,15 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">SUPPLIES SUMMARY REPORT</div>
-        <div class="sub-title">Generated on: {{ now()->format('F d, Y') }}</div>
-        <div class="sub-title">Category: {{ $pCategory }}</div>
-        <div class="sub-title">Supplier: {{ $pSupplier }}</div>
-        <div class="sub-title">Balance: {{ $pBalance }}</div>
-        <div class="sub-title">Sort: {{ ucfirst($sortField) }}</div>
-    </div>
+    </div> --}}
+    @include('reports._header')
+    <br>
+    <div class="title-bar">SUPPLIES SUMMARY REPORT</div>
+    <div class="sub-title">Generated on: {{ now()->format('F d, Y') }}</div>
+    <div class="sub-title">Category: {{ $pCategory }}</div>
+    <div class="sub-title">Supplier: {{ $pSupplier }}</div>
+    <div class="sub-title">Balance: {{ $pBalance }}</div>
+    <div class="sub-title">Sort: {{ ucfirst($sortField) }}</div>
 
     {{-- DETAILS --}}
     <div class="section">

@@ -25,17 +25,6 @@
             margin-bottom: 20px;
         }
 
-        .title {
-            font-size: 18px;
-            font-weight: bold;
-            margin-top: 5px;
-        }
-
-        .sub-title {
-            font-size: 12px;
-            color: #555;
-        }
-
         .section {
             margin-top: 20px;
         }
@@ -99,12 +88,13 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -117,14 +107,24 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">EMPLOYEE CLEARANCE FORM</div>
-        <div class="sub-title">Request No: {{ $clearance->request_number }}@if ($clearance->status == '4')
-                <span style="color: red; font-weight: bold;">(Cancelled)</span>
-            @endif
-        </div>
-        <div class="sub-title">Date: {{ $clearance->created_at->format('F d, Y') }}</div>
-    </div>
+    </div> --}}
+    @include('reports._header')
+
+    <br>
+    <div class="title-bar">EMPLOYEE CLEARANCE FORM</div>
+    <table class="control-section" style="border: 0;">
+        <tr style="border: 0;">
+            <td style="width: 50%; border: 0;">
+                Request No.: <span class="control-val">{{ $clearance->request_number }} @if ($clearance->status == '4')
+                        <span style="color: red; font-weight: bold;">(Cancelled)</span>
+                    @endif
+                </span>
+            </td>
+            <td style="width: 50%; text-align: right; border: 0;">
+                DATE: <span class="control-val">{{ $clearance->created_at->format('F d, Y') }}</span>
+            </td>
+        </tr>
+    </table>
 
     {{-- EMPLOYEE INFO --}}
     <div class="section">

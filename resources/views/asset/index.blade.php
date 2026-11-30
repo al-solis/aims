@@ -352,7 +352,7 @@
                                                 </svg>
                                             </a>
 
-                                            @if ($asset->category_id == 2 && $canCreate)
+                                            @if ($asset->category->asset_type == 2 && $canCreate)
                                                 <a href="{{ route('asset.odometer.show', $asset->id) }}"
                                                     title="Add odometer reading : {{ $asset->asset_code }}"
                                                     data-id="{{ $asset->id }}" data-code="{{ $asset->asset_code }}"

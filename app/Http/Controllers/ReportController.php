@@ -43,7 +43,9 @@ class ReportController extends Controller
         $categories = Category::all();
         $suppliesCategories = SuppliesCategory::all();
         $locations = Location::orderByRaw('LTRIM(RTRIM(name))')->get();
-        $vehicles = Asset::whereIn('category_id', [2])->get();
+        $vehicles = Asset::whereHas('category', function ($query) {
+            $query->where('asset_type', 2);
+        })->get();
         $suppliers = Supplier::orderBy('name')->get();
         $employees = Employee::orderBy('last_name')->get();
 
@@ -413,30 +415,337 @@ class ReportController extends Controller
             )->setPaper('letter', $reportType == '2' ? 'landscape' : 'portrait');
 
         } elseif ($reportType == '2') {
+            // $noOfClients = location::where('status', 1)
+            //     ->whereNotIn('id', mdr_exc_loc::pluck('location_id'))
+            //     ->count();
+            // $noOfGuards = Employee::whereRaw('LOWER(position) LIKE ?', ['%guard%'])
+            //     ->where('status', 1)
+            //     ->get();
+            // $noOfSecurityOfficers = Employee::whereRaw('LOWER(position) LIKE ?', ['%security officer%'])
+            //     ->where('status', 1)
+            //     ->get();
+            // $noOfPrivateDetectives = Employee::whereRaw('LOWER(position) LIKE ?', ['%private detective%'])
+            //     ->where('status', 1)
+            //     ->get();
+            // $noOfSecurityConsultants = Employee::whereRaw('LOWER(position) LIKE ?', ['%security consultant%'])
+            //     ->where('status', 1)
+            //     ->count();
+            // $noOfSPAs = Employee::whereRaw('LOWER(position) LIKE ?', ['%special protection agent%'])
+            //     ->where('status', 1)
+            //     ->count();
+            // $noOfTrainingDirectors = Employee::whereRaw('LOWER(position) LIKE ?', ['%training director%'])
+            //     ->where('status', 1)
+            //     ->count();
+            // $noOfTrainingOfficers = Employee::whereRaw('LOWER(position) LIKE ?', ['%training officer%'])
+            //     ->where('status', 1)
+            //     ->count();
+            // $totalSecEmployees = Employee::where('status', 1)
+            //     ->where(function ($query) {
+            //         $query->whereRaw('LOWER(position) LIKE ?', ['%guard%'])
+            //             ->orWhereRaw('LOWER(position) LIKE ?', ['%security officer%'])
+            //             ->orWhereRaw('LOWER(position) LIKE ?', ['%private detective%'])
+            //             ->orWhereRaw('LOWER(position) LIKE ?', ['%security consultant%'])
+            //             ->orWhereRaw('LOWER(position) LIKE ?', ['%special protection agent%'])
+            //             ->orWhereRaw('LOWER(position) LIKE ?', ['%training director%'])
+            //             ->orWhereRaw('LOWER(position) LIKE ?', ['%training officer%']);
+            //     })
+            //     ->count();
+
+            // $noOfFirearms = Asset::with('location')
+            //     ->whereIn('category_id', function ($query) {
+            //         $query->select('id')
+            //             ->from('categories')
+            //             ->where('asset_type', 1);
+            //     })
+            //     ->whereIn('status', [1, 2, 3, 8])
+            //     ->get();
+
+            // $excludedLocationIds = mdr_exc_loc::pluck('location_id');
+
+            // // Firearms (category 1) with no employee assigned, tied to a location
+            // $locationAssets = Asset::whereIn('category_id', function ($query) {
+            //     $query->select('id')
+            //         ->from('categories')
+            //         ->where('asset_type', 1);
+            // })
+            //     ->whereNull('assigned_to')
+            //     ->whereNotNull('location_id')
+            //     ->whereNotIn('location_id', $excludedLocationIds)
+            //     ->whereIn('status', [1, 2, 3, 8])
+            //     ->when($request->filled('location'), fn($q) => $q->where('location_id', $request->location))
+            //     ->get()
+            //     ->groupBy('location_id');
+
+            // $query = DB::table('employees as e')
+            //     ->join('locations as l', 'e.location_id', '=', 'l.id')
+            //     ->whereNotIn('l.id', $excludedLocationIds)
+            //     ->leftJoin('assets as a', function ($join) {
+            //         $join->on('a.assigned_to', '=', 'e.id')
+            //             ->where('a.category_id', 1); // firearms only
+            //     })
+            //     ->leftJoin('employee_ids as ids', function ($join) {
+            //         $join->on('e.id', '=', 'ids.employee_id')
+            //             ->where('ids.id_type_id', 8); // LESP ID
+            //     })
+            //     ->leftJoin('employee_ids as ids2', function ($join) {
+            //         $join->on('e.id', '=', 'ids2.employee_id')
+            //             ->where('ids2.id_type_id', 1); // SSS ID
+            //     })
+            //     ->where('e.status', 1)
+            //     ->select(
+            //         'l.id as location_id',
+            //         'l.name as location_name',
+            //         'l.address as location_address',
+            //         'ids.id_number as license_no',
+            //         'ids.expiry_date as license_expiry',
+            //         'ids2.id_number as sss_no',
+            //         'e.id as employee_id',
+            //         'e.first_name',
+            //         'e.middle_name',
+            //         'e.last_name',
+            //         'e.gender',
+            //         'e.highest_education',
+            //         'e.position',
+            //         'e.sss_rate',
+            //         'a.manufacturer as asset_kind',
+            //         'a.model as asset_make',
+            //         'a.serial as asset_serial',
+            //         DB::raw("TO_CHAR(MAX(ids.expiry_date), 'FMMonth FMDD, YYYY') as id_expiration")
+            //     );
+
+            // if ($request->filled('location')) {
+            //     $query->where('e.location_id', $request->location);
+            // }
+
+            // $employees = $query
+            //     ->groupBy(
+            //         'l.id',
+            //         'l.name',
+            //         'l.address',
+            //         'ids.id_number',
+            //         'ids.expiry_date',
+            //         'ids2.id_number',
+            //         'e.id',
+            //         'e.first_name',
+            //         'e.middle_name',
+            //         'e.last_name',
+            //         'e.gender',
+            //         'e.highest_education',
+            //         'e.position',
+            //         'e.sss_rate',
+            //         'a.manufacturer',
+            //         'a.model',
+            //         'a.serial'
+            //     )
+            //     ->get()
+            //     ->groupBy('location_id')
+            //     ->map(fn($locGroup) => $locGroup->groupBy('employee_id'));
+
+            // $sortField = $request->get('sort', 'hire_date');
+            // $sortDirection = $request->get('direction', 'desc');
+
+            // //employee gains
+            // $queryGains = DB::table('employees as e')
+            //     ->join('locations as l', 'e.location_id', '=', 'l.id')
+            //     ->whereNotIn('l.id', mdr_exc_loc::pluck('location_id'))
+            //     ->leftJoinSub(
+            //         DB::table('employee_history')
+            //             ->select('employee_id', DB::raw('MAX(end_date) as max_end_date'))
+            //             ->groupBy('employee_id'),
+            //         'h_max',
+            //         'e.id',
+            //         '=',
+            //         'h_max.employee_id'
+            //     )
+
+            //     ->leftJoin('employee_history as h', function ($join) {
+            //         $join->on('e.id', '=', 'h.employee_id')
+            //             ->on('h.end_date', '=', 'h_max.max_end_date');
+            //     })
+
+            //     ->where('e.status', 1);
+
+            // $queryLosses = DB::table('employees as e')
+            //     ->join('locations as l', 'e.location_id', '=', 'l.id')
+            //     ->whereNotIn('l.id', mdr_exc_loc::pluck('location_id'))
+            //     ->whereIn('e.status', [3, 4, 5]) // resigned, retired, terminated
+            //     ->whereNotNull('e.termination_date'); // Ensure termination_date is not null
+
+            // switch ($pDateRange) {
+            //     case 'this_month':
+            //         $queryGains->whereMonth('hire_date', Carbon::now()->month)
+            //             ->whereYear('hire_date', Carbon::now()->year);
+
+            //         $queryLosses->whereMonth('termination_date', Carbon::now()->month)
+            //             ->whereYear('termination_date', Carbon::now()->year);
+            //         break;
+
+            //     case 'last_month':
+            //         $queryGains->whereMonth('hire_date', Carbon::now()->subMonth()->month)
+            //             ->whereYear('hire_date', Carbon::now()->subMonth()->year);
+
+            //         $queryLosses->whereMonth('termination_date', Carbon::now()->subMonth()->month)
+            //             ->whereYear('termination_date', Carbon::now()->subMonth()->year);
+            //         break;
+
+            //     case 'this_quarter':
+            //         $queryGains->whereBetween('hire_date', [
+            //             Carbon::now()->startOfQuarter()->format('Y-m-d'),
+            //             Carbon::now()->endOfQuarter()->format('Y-m-d')
+            //         ]);
+
+            //         $queryLosses->whereBetween('termination_date', [
+            //             Carbon::now()->startOfQuarter()->format('Y-m-d'),
+            //             Carbon::now()->endOfQuarter()->format('Y-m-d')
+            //         ]);
+            //         break;
+
+            //     case 'this_year':
+            //         $queryGains->whereYear('hire_date', Carbon::now()->year);
+            //         $queryLosses->whereYear('termination_date', Carbon::now()->year);
+            //         break;
+
+            //     case 'custom':
+            //         if ($pFromDate && $pToDate) {
+            //             $queryGains->whereBetween('hire_date', [$pFromDate, $pToDate]);
+
+            //             $queryLosses->whereBetween('termination_date', [$pFromDate, $pToDate]);
+            //         }
+            //         break;
+            // }
+
+            // $queryGains = $queryGains->select(
+            //     'l.name as location_name',
+            //     DB::raw("TO_CHAR(MAX(h.end_date), 'FMMonth FMDD, YYYY') as end_date"),
+            //     'e.first_name',
+            //     'e.middle_name',
+            //     'e.last_name',
+            //     'e.position',
+            //     'e.hire_date',
+            //     'h.company as previous_employer',
+            // );
+
+            // $queryLosses = $queryLosses->select(
+            //     'l.name as location_name',
+            //     DB::raw("TO_CHAR(MAX(e.termination_date), 'FMMonth FMDD, YYYY') as end_date"),
+            //     'e.first_name',
+            //     'e.middle_name',
+            //     'e.last_name',
+            //     'e.position',
+            //     'e.termination_date',
+            //     'e.status'
+            // );
+
+            // $gains = $queryGains->groupBy(
+            //     'l.name',
+            //     'e.first_name',
+            //     'e.middle_name',
+            //     'e.last_name',
+            //     'e.position',
+            //     'e.hire_date',
+            //     'h.company'
+            // )
+            //     ->orderBy('e.last_name')
+            //     ->orderBy('e.first_name')
+            //     ->get();
+
+            // $losses = $queryLosses->groupBy(
+            //     'l.name',
+            //     'e.first_name',
+            //     'e.middle_name',
+            //     'e.last_name',
+            //     'e.position',
+            //     'e.termination_date',
+            //     'e.status'
+            // )
+            //     ->orderBy('e.last_name')
+            //     ->orderBy('e.first_name')
+            //     ->get();
+
+            // $dateRangeLabels = $dateRangeLabels[$pDateRange] ?? 'custom';
+
+            // $viewData = compact(
+            //     'employees',
+            //     'locationAssets',
+            //     'pDateRange',
+            //     'dateRangeLabels',
+            //     'pFromDate',
+            //     'pToDate',
+            //     'pLocationName',
+            //     'statusLabel',
+            //     'sortField',
+            //     'sortDirection',
+            //     'gains',
+            //     'losses',
+            //     'noOfClients',
+            //     'noOfGuards',
+            //     'noOfSecurityOfficers',
+            //     'noOfPrivateDetectives',
+            //     'noOfSecurityConsultants',
+            //     'noOfSPAs',
+            //     'noOfTrainingDirectors',
+            //     'noOfTrainingOfficers',
+            //     'totalSecEmployees',
+            //     'noOfFirearms'
+            // );
+
+            // // EXCEL
+            // if ($request->input('format') === 'excel') {
+            //     return Excel::download(
+            //         new DispositionReportExport($viewData),
+            //         'monthly-disposition-report.xlsx'
+            //     );
+            // }
+
+            // // PDF
+            // $pdf = Pdf::loadView('reports.' . $reportFile, $viewData)
+            //     ->setPaper('letter', 'landscape')
+            //     ->setOptions([
+            //         'defaultFont' => 'sans-serif',
+            //         'isPhpEnabled' => true,
+            //         'isHtml5ParserEnabled' => true,
+            //         'isRemoteEnabled' => true,
+            //         'chroot' => public_path(),
+            //     ]);
+
+            $formatDate = fn($value) => $value ? Carbon::parse($value)->format('F j, Y') : null;
+
+            // Resolve once and reuse everywhere
+            $excludedLocationIds = mdr_exc_loc::pluck('location_id');
+
             $noOfClients = location::where('status', 1)
-                ->whereNotIn('id', mdr_exc_loc::pluck('location_id'))
+                ->whereNotIn('id', $excludedLocationIds)
                 ->count();
+
+            // LOWER(col) LIKE ? works the same on MSSQL, PostgreSQL and MySQL
             $noOfGuards = Employee::whereRaw('LOWER(position) LIKE ?', ['%guard%'])
                 ->where('status', 1)
                 ->get();
+
             $noOfSecurityOfficers = Employee::whereRaw('LOWER(position) LIKE ?', ['%security officer%'])
                 ->where('status', 1)
                 ->get();
+
             $noOfPrivateDetectives = Employee::whereRaw('LOWER(position) LIKE ?', ['%private detective%'])
                 ->where('status', 1)
                 ->get();
+
             $noOfSecurityConsultants = Employee::whereRaw('LOWER(position) LIKE ?', ['%security consultant%'])
                 ->where('status', 1)
                 ->count();
+
             $noOfSPAs = Employee::whereRaw('LOWER(position) LIKE ?', ['%special protection agent%'])
                 ->where('status', 1)
                 ->count();
+
             $noOfTrainingDirectors = Employee::whereRaw('LOWER(position) LIKE ?', ['%training director%'])
                 ->where('status', 1)
                 ->count();
+
             $noOfTrainingOfficers = Employee::whereRaw('LOWER(position) LIKE ?', ['%training officer%'])
                 ->where('status', 1)
                 ->count();
+
             $totalSecEmployees = Employee::where('status', 1)
                 ->where(function ($query) {
                     $query->whereRaw('LOWER(position) LIKE ?', ['%guard%'])
@@ -450,14 +759,20 @@ class ReportController extends Controller
                 ->count();
 
             $noOfFirearms = Asset::with('location')
-                ->where('category_id', 1)
+                ->whereIn('category_id', function ($query) {
+                    $query->select('id')
+                        ->from('categories')
+                        ->where('asset_type', 1);
+                })
                 ->whereIn('status', [1, 2, 3, 8])
                 ->get();
 
-            $excludedLocationIds = mdr_exc_loc::pluck('location_id');
-
             // Firearms (category 1) with no employee assigned, tied to a location
-            $locationAssets = Asset::where('category_id', 1)
+            $locationAssets = Asset::whereIn('category_id', function ($query) {
+                $query->select('id')
+                    ->from('categories')
+                    ->where('asset_type', 1);
+            })
                 ->whereNull('assigned_to')
                 ->whereNotNull('location_id')
                 ->whereNotIn('location_id', $excludedLocationIds)
@@ -466,12 +781,22 @@ class ReportController extends Controller
                 ->get()
                 ->groupBy('location_id');
 
+            // ---------------------------------------------------------------------
+            // Employees + firearms
+            // The old GROUP BY (with MAX(ids.expiry_date) + TO_CHAR) only removed
+            // duplicates, so DISTINCT does the same job on every database and the
+            // date is formatted in PHP below.
+            // ---------------------------------------------------------------------
             $query = DB::table('employees as e')
                 ->join('locations as l', 'e.location_id', '=', 'l.id')
                 ->whereNotIn('l.id', $excludedLocationIds)
                 ->leftJoin('assets as a', function ($join) {
                     $join->on('a.assigned_to', '=', 'e.id')
-                        ->where('a.category_id', 1); // firearms only
+                        ->whereIn('a.category_id', function ($query) {
+                            $query->select('id')
+                                ->from('categories')
+                                ->where('asset_type', 1);
+                        }); // firearms only
                 })
                 ->leftJoin('employee_ids as ids', function ($join) {
                     $join->on('e.id', '=', 'ids.employee_id')
@@ -482,6 +807,7 @@ class ReportController extends Controller
                         ->where('ids2.id_type_id', 1); // SSS ID
                 })
                 ->where('e.status', 1)
+                ->distinct()
                 ->select(
                     'l.id as location_id',
                     'l.name as location_name',
@@ -499,8 +825,7 @@ class ReportController extends Controller
                     'e.sss_rate',
                     'a.manufacturer as asset_kind',
                     'a.model as asset_make',
-                    'a.serial as asset_serial',
-                    DB::raw("TO_CHAR(MAX(ids.expiry_date), 'FMMonth FMDD, YYYY') as id_expiration")
+                    'a.serial as asset_serial'
                 );
 
             if ($request->filled('location')) {
@@ -508,36 +833,23 @@ class ReportController extends Controller
             }
 
             $employees = $query
-                ->groupBy(
-                    'l.id',
-                    'l.name',
-                    'l.address',
-                    'ids.id_number',
-                    'ids.expiry_date',
-                    'ids2.id_number',
-                    'e.id',
-                    'e.first_name',
-                    'e.middle_name',
-                    'e.last_name',
-                    'e.gender',
-                    'e.highest_education',
-                    'e.position',
-                    'e.sss_rate',
-                    'a.manufacturer',
-                    'a.model',
-                    'a.serial'
-                )
                 ->get()
+                ->map(function ($row) use ($formatDate) {
+                    $row->id_expiration = $formatDate($row->license_expiry);
+                    return $row;
+                })
                 ->groupBy('location_id')
                 ->map(fn($locGroup) => $locGroup->groupBy('employee_id'));
 
             $sortField = $request->get('sort', 'hire_date');
             $sortDirection = $request->get('direction', 'desc');
 
-            //employee gains
+            // ---------------------------------------------------------------------
+            // Employee gains
+            // ---------------------------------------------------------------------
             $queryGains = DB::table('employees as e')
                 ->join('locations as l', 'e.location_id', '=', 'l.id')
-                ->whereNotIn('l.id', mdr_exc_loc::pluck('location_id'))
+                ->whereNotIn('l.id', $excludedLocationIds)
                 ->leftJoinSub(
                     DB::table('employee_history')
                         ->select('employee_id', DB::raw('MAX(end_date) as max_end_date'))
@@ -547,77 +859,79 @@ class ReportController extends Controller
                     '=',
                     'h_max.employee_id'
                 )
-
                 ->leftJoin('employee_history as h', function ($join) {
                     $join->on('e.id', '=', 'h.employee_id')
                         ->on('h.end_date', '=', 'h_max.max_end_date');
                 })
-
                 ->where('e.status', 1);
 
+            // ---------------------------------------------------------------------
+            // Employee losses
+            // ---------------------------------------------------------------------
             $queryLosses = DB::table('employees as e')
                 ->join('locations as l', 'e.location_id', '=', 'l.id')
-                ->whereNotIn('l.id', mdr_exc_loc::pluck('location_id'))
+                ->whereNotIn('l.id', $excludedLocationIds)
                 ->whereIn('e.status', [3, 4, 5]) // resigned, retired, terminated
-                ->whereNotNull('e.termination_date'); // Ensure termination_date is not null
+                ->whereNotNull('e.termination_date');
 
+            // whereMonth / whereYear / whereBetween are translated by Laravel for each driver
             switch ($pDateRange) {
                 case 'this_month':
-                    $queryGains->whereMonth('hire_date', Carbon::now()->month)
-                        ->whereYear('hire_date', Carbon::now()->year);
+                    $queryGains->whereMonth('e.hire_date', Carbon::now()->month)
+                        ->whereYear('e.hire_date', Carbon::now()->year);
 
-                    $queryLosses->whereMonth('termination_date', Carbon::now()->month)
-                        ->whereYear('termination_date', Carbon::now()->year);
+                    $queryLosses->whereMonth('e.termination_date', Carbon::now()->month)
+                        ->whereYear('e.termination_date', Carbon::now()->year);
                     break;
 
                 case 'last_month':
-                    $queryGains->whereMonth('hire_date', Carbon::now()->subMonth()->month)
-                        ->whereYear('hire_date', Carbon::now()->subMonth()->year);
+                    $queryGains->whereMonth('e.hire_date', Carbon::now()->subMonth()->month)
+                        ->whereYear('e.hire_date', Carbon::now()->subMonth()->year);
 
-                    $queryLosses->whereMonth('termination_date', Carbon::now()->subMonth()->month)
-                        ->whereYear('termination_date', Carbon::now()->subMonth()->year);
+                    $queryLosses->whereMonth('e.termination_date', Carbon::now()->subMonth()->month)
+                        ->whereYear('e.termination_date', Carbon::now()->subMonth()->year);
                     break;
 
                 case 'this_quarter':
-                    $queryGains->whereBetween('hire_date', [
+                    $queryGains->whereBetween('e.hire_date', [
                         Carbon::now()->startOfQuarter()->format('Y-m-d'),
-                        Carbon::now()->endOfQuarter()->format('Y-m-d')
+                        Carbon::now()->endOfQuarter()->format('Y-m-d'),
                     ]);
 
-                    $queryLosses->whereBetween('termination_date', [
+                    $queryLosses->whereBetween('e.termination_date', [
                         Carbon::now()->startOfQuarter()->format('Y-m-d'),
-                        Carbon::now()->endOfQuarter()->format('Y-m-d')
+                        Carbon::now()->endOfQuarter()->format('Y-m-d'),
                     ]);
                     break;
 
                 case 'this_year':
-                    $queryGains->whereYear('hire_date', Carbon::now()->year);
-                    $queryLosses->whereYear('termination_date', Carbon::now()->year);
+                    $queryGains->whereYear('e.hire_date', Carbon::now()->year);
+                    $queryLosses->whereYear('e.termination_date', Carbon::now()->year);
                     break;
 
                 case 'custom':
                     if ($pFromDate && $pToDate) {
-                        $queryGains->whereBetween('hire_date', [$pFromDate, $pToDate]);
-
-                        $queryLosses->whereBetween('termination_date', [$pFromDate, $pToDate]);
+                        $queryGains->whereBetween('e.hire_date', [$pFromDate, $pToDate]);
+                        $queryLosses->whereBetween('e.termination_date', [$pFromDate, $pToDate]);
                     }
                     break;
             }
 
+            // MAX() is portable; the date is formatted in PHP afterwards
             $queryGains = $queryGains->select(
                 'l.name as location_name',
-                DB::raw("TO_CHAR(MAX(h.end_date), 'FMMonth FMDD, YYYY') as end_date"),
+                DB::raw('MAX(h.end_date) as end_date'),
                 'e.first_name',
                 'e.middle_name',
                 'e.last_name',
                 'e.position',
                 'e.hire_date',
-                'h.company as previous_employer',
+                'h.company as previous_employer'
             );
 
             $queryLosses = $queryLosses->select(
                 'l.name as location_name',
-                DB::raw("TO_CHAR(MAX(e.termination_date), 'FMMonth FMDD, YYYY') as end_date"),
+                DB::raw('MAX(e.termination_date) as end_date'),
                 'e.first_name',
                 'e.middle_name',
                 'e.last_name',
@@ -637,7 +951,11 @@ class ReportController extends Controller
             )
                 ->orderBy('e.last_name')
                 ->orderBy('e.first_name')
-                ->get();
+                ->get()
+                ->map(function ($row) use ($formatDate) {
+                    $row->end_date = $formatDate($row->end_date);
+                    return $row;
+                });
 
             $losses = $queryLosses->groupBy(
                 'l.name',
@@ -650,7 +968,11 @@ class ReportController extends Controller
             )
                 ->orderBy('e.last_name')
                 ->orderBy('e.first_name')
-                ->get();
+                ->get()
+                ->map(function ($row) use ($formatDate) {
+                    $row->end_date = $formatDate($row->end_date);
+                    return $row;
+                });
 
             $dateRangeLabels = $dateRangeLabels[$pDateRange] ?? 'custom';
 
@@ -963,7 +1285,11 @@ class ReportController extends Controller
 
                 ->leftJoin('assets as d', function ($join) {
                     $join->on('d.assigned_to', '=', 'c.id')
-                        ->where('d.category_id', 1);
+                        ->whereIn('d.category_id', function ($query) {
+                            $query->select('id')
+                                ->from('categories')
+                                ->where('asset_type', 1); //Firearms
+                        });
                 })
 
                 ->leftJoin('asset_licenses as e', 'e.asset_id', '=', 'd.id')
@@ -1013,7 +1339,11 @@ class ReportController extends Controller
                 ->join('locations as l', 'c.location_id', '=', 'l.id')
                 ->leftJoin('assets as d', function ($join) {
                     $join->on('d.assigned_to', '=', 'c.id')
-                        ->where('d.category_id', 1); // firearm filter HERE
+                        ->whereIn('d.category_id', function ($query) {
+                            $query->select('id')
+                                ->from('categories')
+                                ->where('asset_type', 1); // firearm filter HERE
+                        });
                 })
                 ->leftJoin('asset_licenses as e', 'e.asset_id', '=', 'd.id')
                 ->where('c.status', 1)
@@ -1115,7 +1445,11 @@ class ReportController extends Controller
             ->join('locations as l', 'd.location_id', '=', 'l.id')
             ->leftJoin('asset_licenses as e', 'e.asset_id', '=', 'd.id')
 
-            ->where('d.category_id', 1)                    // firearms only, same as the main query
+            ->whereIn('d.category_id', function ($query) {
+                $query->select('id')
+                    ->from('categories')
+                    ->where('asset_type', 1); // firearms only, same as the main query
+            })
             ->where('d.location_id', $request->location)
             ->whereNull('d.assigned_to')                   // unassigned assets only
 
@@ -1221,6 +1555,7 @@ class ReportController extends Controller
         $this->authorizeReport('supplies');
         $pCategory = SuppliesCategory::find($request->category)->name ?? 'All Categories';
         $pSupplier = Supplier::find($request->supplier)->name ?? 'All Suppliers';
+
         $statuses = [
             0 => 'Inactive',
             1 => 'Active',
@@ -1234,6 +1569,8 @@ class ReportController extends Controller
 
         $pBalance = $balanceLabel[$request->balance] ?? '';
         $pStatus = $statuses[$request->status] ?? 'All Statuses';
+
+
 
         $query = Supplies::with(['category', 'uom', 'supplier']);
 

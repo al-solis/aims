@@ -77,6 +77,7 @@ class CategoryController extends Controller
             'description' => $request->description,
             'asset_code' => $request->asset_code,
             'is_active' => $request->status,
+            'asset_type' => $request->asset_type,
             'created_by' => Auth::id(),
         ]);
 
@@ -99,6 +100,7 @@ class CategoryController extends Controller
             'description' => $request->edit_description,
             'asset_code' => $request->edit_asset_code,
             'is_active' => $request->edit_status,
+            'asset_type' => $request->edit_asset_type,
             'updated_by' => Auth::id(),
         ]);
 

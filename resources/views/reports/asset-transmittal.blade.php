@@ -40,11 +40,6 @@
             margin-top: 5px;
         }
 
-        .sub-title {
-            font-size: 12px;
-            color: #555;
-        }
-
         .section {
             margin-top: 20px;
         }
@@ -128,12 +123,14 @@
             margin-top: 2px;
         }
     </style>
+
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="12%" style="border:0;">
@@ -152,27 +149,27 @@
                 </td>
             </tr>
         </table>
+    </div> --}}
+    @include('reports._header')
+    <br>
 
-        <br>
+    <div class="title-bar">
+        ASSET TRANSMITTAL FORM
+    </div>
 
-        <div style="font-weight:bold; font-size:16px;">
-            ASSET TRANSMITTAL FORM
-        </div>
-
-        <div style="margin-top:5px; font-size:13px;">
-            TRANSMITTAL NO.
-            <strong>
+    <div class="control-section">
+        <div style="font-weight: bold;">
+            Transmittal No.: <span class="control-val">
                 {{ Str::substr($transmittal->transmittal_number, -14) }}
                 @if ($transmittal->status == 0)
                     <span style="color: red; font-weight: bold;">(Voided)</span>
                 @endif
-            </strong>
+            </span>
         </div>
     </div>
 
     {{-- INFORMATION --}}
     <div class="section">
-
         <table>
             <tr>
                 <td width="20%">
@@ -218,9 +215,7 @@
     <div class="section">
 
         <table>
-
             <thead>
-
                 <tr>
                     <th width="8%">Qty</th>
                     <th width="18%">Property No.</th>

@@ -28,11 +28,6 @@
             margin-bottom: 20px;
         }
 
-        .title {
-            font-size: 18px;
-            font-weight: bold;
-            margin-top: 5px;
-        }
 
         .sub-title {
             font-size: 12px;
@@ -114,27 +109,20 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
     @php
-        // $dateRangeLabels = [
-        //     'this_month' => 'This Month',
-        //     'last_month' => 'Last Month',
-        //     'this_year' => 'This Year',
-        //     'last_year' => 'Last Year',
-        //     'custom' => 'Custom Range',
-        // ];
-
         $sortLabels = [
             'last_name' => 'Last Name',
             'hire_date' => 'Date Hired',
         ];
     @endphp
 
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -148,14 +136,16 @@
             </tr>
         </table>
         <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">LICENSE TO EXERCISE SECURITY PROFESSION
-            EXPIRY REPORT</div>
-        <div class="sub-title">Generated on: {{ now()->format('F d, Y') }}</div>
-        <div class="sub-title">Location: {{ $pLocationName }}</div>
-        <div class="sub-title">Date Range:
-            {{ $pDateRange == 'custom' ? $pFromDate . ' to ' . $pToDate : $pDateRange }}</div>
-        {{-- <div class="sub-title">Status: {{ $statusLabel }}</div> --}}
-    </div>
+    </div> --}}
+
+    @include('reports._header')
+
+    <div class="title-bar">LICENSE TO EXERCISE SECURITY PROFESSION
+        EXPIRY REPORT</div>
+    <div class="sub-title">Generated on: {{ now()->format('F d, Y') }}</div>
+    <div class="sub-title">Location: {{ $pLocationName }}</div>
+    <div class="sub-title">Date Range:
+        {{ $pDateRange == 'custom' ? $pFromDate . ' to ' . $pToDate : $pDateRange }}</div>
 
     {{-- DETAILS --}}
     <div class="section">

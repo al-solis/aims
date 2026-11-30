@@ -113,12 +113,13 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -131,14 +132,16 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">SUPPLIES RECEIVING FORM</div>
-        <div class="sub-title">Receiving No: {{ $receiving->transaction_number }} @if ($receiving->status == 2)
-                <span style="color: red; font-weight: bold;">(Voided)</span>
-            @endif
-        </div>
-        <div class="sub-title">Date: {{ Carbon::parse($receiving->received_date)->format('F j, Y') }}</div>
-    </div>
+    </div> --}}
+    @include('reports._header')
+
+    <br>
+    <div class="title-bar">SUPPLIES RECEIVING FORM</div>
+    {{-- <div class="sub-title">Receiving No: {{ $receiving->transaction_number }} @if ($receiving->status == 2)
+            <span style="color: red; font-weight: bold;">(Voided)</span>
+        @endif
+    </div> --}}
+    {{-- <div class="sub-title">Date: {{ Carbon::parse($receiving->received_date)->format('F j, Y') }}</div> --}}
 
     {{-- TRANSFER INFO --}}
     <div class="section">
@@ -217,9 +220,48 @@
         </table>
     </div>
 
-    {{-- <p style="text-align: center; font-size: 11px; color:#555">This clearance certificate is valid only when properly
-        signed
-        and dated.</p> --}}
+    <div class="footer">
+
+        {{-- RECEIVED BY --}}
+        <div class="signature">
+            <div class="signature-label" style="text-align:left;">
+                Received by:
+            </div>
+            <br>
+            <br>
+            <br>
+            <div class="signature-area">
+                {{-- LINE --}}
+                <div class="signature-line"></div>
+
+                {{-- NAME --}}
+                <div class="signature-name">
+                    <strong>
+                        @if ($receiving->received_by)
+                            {{ strtoupper(
+                                $receiving->receiver->first_name .
+                                    ' ' .
+                                    substr($receiving->receiver->middle_name ?? '', 0, 1) .
+                                    '. ' .
+                                    $receiving->receiver->last_name,
+                            ) }}
+                        @endif
+                    </strong>
+                </div>
+            </div>
+
+            <div class="signature-position">
+                {{ $receiving->receiver?->position ?? '' }}
+            </div>
+
+            <br>
+            <div style="text-align:left">
+                Date: {{ Carbon::parse($receiving->received_date)->format('F j, Y') }}
+            </div>
+        </div>
+    </div>
+
+
     <div class="page-number">
         Generated on {{ now()->format('F d, Y') }}
     </div>

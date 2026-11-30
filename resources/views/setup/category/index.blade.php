@@ -122,6 +122,7 @@
                                 <th scope="col" class="w-[150px]">Name</th>
                                 <th scope="col" class="w-[200px]">Description</th>
                                 <th scope="col" class="w-[80px]">Asset Code</th>
+                                <th scope="col" class="w-[80px]">Type</th>
                                 <th scope="col" class="w-[80px]">Status</th>
                                 <th scope="col" class="text-center w-[50px]">Actions</th>
                             </tr>
@@ -138,6 +139,16 @@
                                     </td>
                                     <td class="whitespace-normal break-all align-top" style="color: var(--ft-text);">
                                         {{ $category->asset_code }}
+                                    </td>
+                                    <td class="whitespace-normal break-all align-top" style="color: var(--ft-text);">
+                                        @php
+                                            $assetType = [
+                                                0 => '',
+                                                1 => 'Firearms',
+                                                2 => 'Vehicle',
+                                            ];
+                                        @endphp
+                                        {{ $assetType[$category->asset_type] }}
                                     </td>
                                     <td>
                                         @php
@@ -162,7 +173,8 @@
                                                 data-id="{{ $category->id }}" data-name="{{ $category->name }}"
                                                 data-asset_code="{{ $category->asset_code }}"
                                                 data-description="{{ $category->description }}"
-                                                data-status="{{ $category->is_active }}" onclick="openEditModal(this)"
+                                                data-status="{{ $category->is_active }}"
+                                                data-type="{{ $category->asset_type }}" onclick="openEditModal(this)"
                                                 class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors
                                                 {{ !$canUpdate ? 'cursor-not-allowed opacity-50' : '' }}">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -236,7 +248,13 @@
                     <form action="{{ route('category.store') }}" method="POST">
                         @csrf
                         <div class="grid gap-4 mb-4 sm:grid-cols-2">
-                            <div class="sm:col-span-2">
+                            <div class="md:col-span-1">
+                                <label for="asset_code" class="ft-label">Asset Code <span
+                                        class="text-red-600">*</span></label>
+                                <input type="text" name="asset_code" id="asset_code" class="ft-field"
+                                    placeholder="e.g. FA" required>
+                            </div>
+                            <div class="sm:col-span-1">
                                 <label for="name" class="ft-label">Name <span class="text-red-600">*</span></label>
                                 <input type="text" name="name" id="name" maxlength="50" class="ft-field"
                                     placeholder="e.g. Firearms" required>
@@ -247,10 +265,12 @@
                                     placeholder="Category description"></textarea>
                             </div>
                             <div class="md:col-span-1">
-                                <label for="asset_code" class="ft-label">Asset Code <span
-                                        class="text-red-600">*</span></label>
-                                <input type="text" name="asset_code" id="asset_code" class="ft-field"
-                                    placeholder="e.g. FA" required>
+                                <label for="asset_type" class="ft-label">Asset Type</label>
+                                <select id="asset_type" name="asset_type" class="ft-field">
+                                    <option value="0"></option>
+                                    <option value="1">Firearms</option>
+                                    <option value="2">Vehicle</option>
+                                </select>
                             </div>
                             <div class="md:col-span-1">
                                 <label for="status" class="ft-label">Status <span class="text-red-600">*</span></label>
@@ -304,9 +324,14 @@
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="edit_id" id="edit_id">
-
                         <div class="grid gap-4 mb-4 sm:grid-cols-2">
-                            <div class="sm:col-span-2">
+                            <div class="sm:col-span-1">
+                                <label for="edit_asset_code" class="ft-label">Asset Code <span
+                                        class="text-red-600">*</span></label>
+                                <input type="text" name="edit_asset_code" id="edit_asset_code" class="ft-field"
+                                    placeholder="e.g. FA" required>
+                            </div>
+                            <div class="sm:col-span-1">
                                 <label for="edit_name" class="ft-label">Name <span class="text-red-600">*</span></label>
                                 <input type="text" name="edit_name" id="edit_name" maxlength="50" class="ft-field"
                                     placeholder="e.g. Firearms" required>
@@ -317,10 +342,12 @@
                                     placeholder="Category description"></textarea>
                             </div>
                             <div class="sm:col-span-1">
-                                <label for="edit_asset_code" class="ft-label">Asset Code <span
-                                        class="text-red-600">*</span></label>
-                                <input type="text" name="edit_asset_code" id="edit_asset_code" class="ft-field"
-                                    placeholder="e.g. FA" required>
+                                <label for="edit_asset_type" class="ft-label">Asset Type</label>
+                                <select id="edit_asset_type" name="edit_asset_type" class="ft-field">
+                                    <option value="0"></option>
+                                    <option value="1">Firearms</option>
+                                    <option value="2">Vehicle</option>
+                                </select>
                             </div>
                             <div class="sm:col-span-1">
                                 <label for="edit_status" class="ft-label">Status <span
@@ -363,6 +390,7 @@
             document.getElementById('edit_name').value = button.getAttribute('data-name');
             document.getElementById('edit_asset_code').value = button.getAttribute('data-asset_code');
             document.getElementById('edit_description').value = button.getAttribute('data-description');
+            document.getElementById('edit_asset_type').value = button.getAttribute('data-type');
             document.getElementById('edit_status').value = button.getAttribute('data-status');
 
             const form = document.getElementById('editForm');

@@ -114,12 +114,13 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -132,12 +133,14 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">SUPPLIES RECEIVING DETAILED REPORT</div>
-        <div class="sub-title">Range: {{ $pDateRange != 'custom' ? $pDateRange : $pFromDate . ' to ' . $pToDate }}</div>
-        <div class="sub-title">Supplier: {{ $pSupplier }}</div>
-        <div class="sub-title">Received By: {{ $pEmployee }}</div>
-    </div>
+    </div> --}}
+    @include('reports._header')
+
+    <br>
+    <div class="title-bar">SUPPLIES RECEIVING DETAILED REPORT</div>
+    <div class="sub-title">Range: {{ $pDateRange != 'custom' ? $pDateRange : $pFromDate . ' to ' . $pToDate }}</div>
+    <div class="sub-title">Supplier: {{ $pSupplier }}</div>
+    <div class="sub-title">Received By: {{ $pEmployee }}</div>
 
     {{-- DETAILS --}}
     <div class="section">

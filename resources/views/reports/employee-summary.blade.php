@@ -78,12 +78,13 @@
             background-color: #f2f2f2;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -96,14 +97,16 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">EMPLOYEE SUMMARY REPORT</div>
-        <div class="sub-title">Generated on: {{ now()->format('F d, Y') }}</div>
-        <div class="sub-title">Location: {{ $pLocationName }}</div>
-        <div class="sub-title">Status: {{ $statusLabel }}</div>
-        <div class="sub-title">Date Hired:
-            {{ $pDateRange == 'Custom Range' ? $pFromDate . ' to ' . $pToDate : $pDateRange }}</div>
-    </div>
+    </div> --}}
+    @include('reports._header')
+
+    <br>
+    <div class="title-bar">EMPLOYEE SUMMARY REPORT</div>
+    <div class="sub-title">Generated on: {{ now()->format('F d, Y') }}</div>
+    <div class="sub-title">Location: {{ $pLocationName }}</div>
+    <div class="sub-title">Status: {{ $statusLabel }}</div>
+    <div class="sub-title">Date Hired:
+        {{ $pDateRange == 'Custom Range' ? $pFromDate . ' to ' . $pToDate : $pDateRange }}</div>
 
     {{-- SUMMARY PER STATUS --}}
     <div class="section">

@@ -102,12 +102,12 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
-
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -120,13 +120,15 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">ODOMETER REPORT</div>
-        <div class="sub-title">Asset: {{ $asset->asset_code }} : {{ $asset->name }}</div>
-        <div class="sub-title">Date Range: {{ Carbon::parse($fromDate)->format('F d, Y') }} -
-            {{ Carbon::parse($toDate)->format('F d, Y') }}</div>
-        <div class="sub-title">Generated on: {{ now()->format('F d, Y') }}</div>
-    </div>
+    </div> --}}
+    @include('reports._header')
+
+    <br>
+    <div class="title-bar">ODOMETER REPORT</div>
+    <div class="sub-title">Asset: {{ $asset->asset_code }} : {{ $asset->name }}</div>
+    <div class="sub-title">Date Range: {{ Carbon::parse($fromDate)->format('F d, Y') }} -
+        {{ Carbon::parse($toDate)->format('F d, Y') }}</div>
+    <div class="sub-title">Generated on: {{ now()->format('F d, Y') }}</div>
 
     {{-- DETAILS --}}
     <div class="section">
@@ -154,7 +156,7 @@
                     <tr>
                         <td>{{ $reading->employee->last_name ?? 'N/A' }}, {{ $reading->employee->first_name ?? 'N/A' }}
                             {{ $reading->employee->middle_name ?? 'N/A' }}</td>
-                        <td>{{ Carbon::parse($reading->date)->format('m/d/Y') }}</td>
+                        <td>{{ Carbon::parse($reading->date)->format('M d, Y') }}</td>
                         <td class="text-right">{{ number_format($reading->from_reading, 0) }}</td>
                         <td class="text-right">{{ number_format($reading->to_reading, 0) }}</td>
                         <td class="text-right">{{ number_format($reading->to_reading - $reading->from_reading, 0) }}

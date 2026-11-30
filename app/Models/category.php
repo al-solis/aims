@@ -13,6 +13,7 @@ class category extends Model
         'description',
         'asset_code',
         'is_active',
+        'asset_type',
         'created_by',
         'updated_by',
     ];

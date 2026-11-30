@@ -102,12 +102,13 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -120,14 +121,16 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">ASSET TRANSFER FORM</div>
-        <div class="sub-title">Request No: {{ $transfer->code }} @if ($transfer->cancelled)
-                <span style="color: red; font-weight: bold;">(Cancelled)</span>
-            @endif
-        </div>
-        <div class="sub-title">Date: {{ $transfer->date }}</div>
+    </div> --}}
+    @include('reports._header')
+
+    <br>
+    <div class="title-bar">ASSET TRANSFER FORM</div>
+    <div class="sub-title">Request No: {{ $transfer->code }} @if ($transfer->cancelled)
+            <span style="color: red; font-weight: bold;">(Cancelled)</span>
+        @endif
     </div>
+    <div class="sub-title">Date: {{ $transfer->date }}</div>
 
     {{-- TRANSFER INFO --}}
     <div class="section">
@@ -183,7 +186,7 @@
 
                     <tr>
                         <td class="text-right">{{ number_format(1, 0) }}</td>
-                        <td>{{ Carbon::parse($detail->asset->purchase_date)->format('Y-m-d') ?? '' }}</td>
+                        <td>{{ Carbon::parse($detail->asset->purchase_date)->format('M d, Y') ?? '' }}</td>
                         <td>{{ $detail->asset->asset_code ?? '' }}</td>
                         <td>{{ $detail->asset->name ?? '' }}</td>
                         <td class="text-right">{{ number_format($detail->asset->cost, 2) }}</td>
@@ -218,15 +221,6 @@
     {{-- SIGNATURES --}}
     <div class="footer">
         <div class="signature">
-            <br>
-            Approved By:<br><br>
-
-            ___________________________<br>
-            <br>
-            Authorized Officer
-
-        </div>
-        <div class="signature">
             Released/ Issued By:
             <br><br>
             ___________________________<br>
@@ -235,6 +229,16 @@
                 {{ $transfer->transferDetails->first()->fromEmployee->middle_name ?? '' }}</span><br>
             <span
                 style="color:#555;">{{ $transfer->transferDetails->first()->fromEmployee->position ?? '' }}</span><br>
+
+        </div>
+
+        <div class="signature">
+            <br>
+            Approved By:<br><br>
+
+            ___________________________<br>
+            <br>
+            Authorized Officer
 
         </div>
         <div class="signature">

@@ -34,11 +34,6 @@
             margin-top: 5px;
         }
 
-        .sub-title {
-            font-size: 12px;
-            color: #555;
-        }
-
         .section {
             margin-top: 20px;
         }
@@ -114,15 +109,13 @@
             font-weight: bold;
         }
     </style>
+    @include('reports._style')
 </head>
 
 <body>
 
     {{-- HEADER --}}
-    @php
-
-    @endphp
-    <div class="header">
+    {{-- <div class="header">
         <table width="100%" style="border:0;">
             <tr>
                 <td width="7%" style="border:0;">
@@ -135,13 +128,15 @@
                 </td>
             </tr>
         </table>
-        <br>
-        <div class="sub-title" style="font-weight: bolder; font-size: 15px">BUDGET REQUEST SUMMARY REPORT</div>
-        <div class="sub-title">Range: {{ $pDateRange != 'custom' ? $pDateRange : $pFromDate . ' to ' . $pToDate }}</div>
-        <div class="sub-title">Location: {{ $pLocation ?? 'All Locations' }}</div>
-        <div class="sub-title">Requested By: {{ $pEmployee ?? 'All Employees' }}</div>
-        <div class="sub-title">Status: {{ $pStatus !== null ? $pStatus : 'All' }}</div>
-    </div>
+    </div> --}}
+    @include('reports._header')
+
+    <br>
+    <div class="title-bar">BUDGET REQUEST SUMMARY REPORT</div>
+    <div class="sub-title">Range: {{ $pDateRange != 'custom' ? $pDateRange : $pFromDate . ' to ' . $pToDate }}</div>
+    <div class="sub-title">Location: {{ $pLocation ?? 'All Locations' }}</div>
+    <div class="sub-title">Requested By: {{ $pEmployee ?? 'All Employees' }}</div>
+    <div class="sub-title">Status: {{ $pStatus !== null ? $pStatus : 'All' }}</div>
 
     {{-- DETAILS --}}
     <div class="section">
