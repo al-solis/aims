@@ -17,13 +17,13 @@ return [
         ?: $company?->trade_name
         ?: env('APP_COMPANY_NAME', 'Company Name'),
 
-    'address' => $company?->address_line . ' ' . $company->barangay . ' ' . $company->city . ' ' . $company->province . ' ' . $company->postal_code
+    'address' => $company?->address_line . ' ' . $company?->barangay . ' ' . $company?->city . ' ' . $company?->province . ' ' . $company?->postal_code
         ?: env('APP_COMPANY_ADDRESS', ''),
 
     'contact' => $company?->contact
         ?: env('APP_COMPANY_CONTACT', ''),
 
-    'email' => $company->email ?: env('APP_COMPANY_EMAIL'),
+    'email' => $company?->email ?: env('APP_COMPANY_EMAIL'),
 
     'logo' => $company?->logo_path
         ?: 'images/logo.png',

@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Models\employee_status;
+
+class EmployeeStatusController extends Controller
+{
+    private const SET_STATUS = 'SET-19';
+
+    private function authorizeStatusSetup(string $action): void
+    {
+        abort_unless(
+            Auth::user()->hasAccess(self::SET_STATUS, $action),
+            403,
+            'You do not have permission in Employee Status Management to perform this action.'
+        );
+    }
+
+    public function index(Request $request)
+    {
+        $this->authorizeStatusSetup('read');
+        $canCreate = Auth::user()->hasAccess(self::SET_STATUS, 'create');
+        $canUpdate = Auth::user()->hasAccess(self::SET_STATUS, 'update');
+        $canDelete = Auth::user()->hasAccess(self::SET_STATUS, 'delete');
+
+        $search = $request->input('search');
+        $status = $request->input('status');
+        $class = $request->input('class');
+        $totalStatuses = employee_status::count();
+        $activeStatuses = employee_status::where('is_active', 1)->count();
+        $inactiveStatuses = employee_status::where('is_active', 0)->count();
+
+        $query = employee_status::query();
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%');
+                $q->orWhere('description', 'like', '%' . $search . '%');
+            });
+        }
+
+        if ($status !== null) {
+            $query = $query->where('is_active', $status);
+        }
+
+        $statuses = $query->paginate(config('app.paginate'));
+
+        return view('setup.employee-status.index', compact(
+            'statuses',
+            'totalStatuses',
+            'activeStatuses',
+            'inactiveStatuses',
+            'canCreate',
+            'canUpdate',
+            'canDelete'
+        ));
+    }
+
+    public function store(Request $request)
+    {
+        $this->authorizeStatusSetup('create');
+
+        $request->validate([
+            'name' => 'required|string|max:60',
+            'description' => 'nullable|string|max:150',
+            'status' => 'required|boolean',
+        ]);
+
+        employee_status::create([
+            'name' => $request->name,
+            'description' => $request->description,
+            'is_active' => $request->status,
+            'created_by' => Auth::id(),
+        ]);
+
+        return redirect()->route('employee-status.index')->with('success', 'Status created successfully.');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $this->authorizeStatusSetup('update');
+
+        $request->validate([
+            'edit_name' => 'required|string|max:60',
+            'edit_description' => 'nullable|string|max:150',
+            'edit_status' => 'required|boolean',
+        ]);
+
+        $status = employee_status::findOrFail($id);
+        $status->update([
+            'name' => $request->edit_name,
+            'description' => $request->edit_description,
+            'is_active' => $request->edit_status,
+            'updated_by' => Auth::id(),
+        ]);
+
+        return redirect()->route('employee-status.index')->with('success', 'Status updated successfully.');
+    }
+}

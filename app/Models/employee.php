@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\employee_id as EmployeeId;
 use App\Models\EmployeeHistory;
 use App\Models\location;
+use App\Models\position;
+use App\Models\employee_status;
 class employee extends Model
 {
     protected $table = 'employees';
@@ -17,12 +19,14 @@ class employee extends Model
         'last_name',
         'hire_date',
         'termination_date',
+        'rehirable',
         'gender',
         'marital_status',
         'date_of_birth',
         'email',
         'mobile',
         'position',
+        'position_id',
         'location_id',
         'employment_type',
         'monthly_salary',
@@ -42,7 +46,13 @@ class employee extends Model
         'emergency_contact',
         'emergency_phone',
         'status',
+        'status_id',
         'photo_path',
+        'egovph_id',
+        'linked_in',
+        'facebook',
+        'twitter',
+        'instagram',
         'created_by',
         'updated_by',
     ];
@@ -65,5 +75,15 @@ class employee extends Model
     public function uploadedFiles()
     {
         return $this->hasMany(uploaded_file::class, 'employee_id');
+    }
+
+    public function position()
+    {
+        return $this->belongsTo(position::class, 'position_id');
+    }
+
+    public function employeeStatus()
+    {
+        return $this->belongsTo(employee_status::class, 'status_id');
     }
 }

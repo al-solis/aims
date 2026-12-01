@@ -41,6 +41,9 @@ use App\Http\Controllers\AccessRightController;
 use App\Http\Controllers\CompanyInformationController;
 use App\Http\Controllers\NumberSequenceController;
 use App\Http\Controllers\OperationalReportController;
+use App\Http\Controllers\PositionController;
+use App\Http\Controllers\EmployeeStatusController;
+use App\Http\Controllers\EmployeeDependentController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -83,6 +86,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('setup/supplies-category', SuppliesCategoryController::class)->except(['destroy']);
     Route::resource('setup/uom', UomController::class)->except(['destroy']);
     Route::resource('setup/supplier', SupplierController::class)->except(['destroy']);
+    Route::resource('setup/position', PositionController::class)->except(['destroy']);
+    Route::resource('setup/employee-status', EmployeeStatusController::class)->except(['destroy']);
 
     Route::get('setup/roles', [RoleController::class, 'index'])->name('setup.role.index');
     Route::get('setup/roles/create', [RoleController::class, 'create'])->name('setup.roles.create');
@@ -152,6 +157,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/employee-history/store', [EmployeeHistoryController::class, 'store']);
     Route::put('/employee-history/{id}', [EmployeeHistoryController::class, 'update']);
     Route::delete('/employee-history/{id}', [EmployeeHistoryController::class, 'destroy']);
+
+    //EMPLOYEE DEPENDENTS ROUTES
+    Route::get('/employee/{id}/dependents', [EmployeeDependentController::class, 'viewDependents']);
+    Route::get('/employee-dependents/{id}', [EmployeeDependentController::class, 'show']);
+
+    Route::post('/employee-dependents/store', [EmployeeDependentController::class, 'store']);
+    Route::put('/employee-dependents/{id}', [EmployeeDependentController::class, 'update']);
+    Route::delete('/employee-dependents/{id}', [EmployeeDependentController::class, 'destroy']);
+
 
     Route::post('/employee/{empId}/upload', [UploadedFileController::class, 'uploadFiles'])->name('employee.upload.files');
     Route::get('/employee/{empId}/uploaded-files', [UploadedFileController::class, 'getFiles'])->name('employee.files');

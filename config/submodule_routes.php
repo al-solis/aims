@@ -27,4 +27,6 @@ return [
     'SET-15' => 'setup.role.index',
     'SET-16' => 'company.index',
     'SET-17' => 'numseq.index',
+    'SET-18' => 'position.index',
+    'SET-19' => 'employee-status.index',
 ];

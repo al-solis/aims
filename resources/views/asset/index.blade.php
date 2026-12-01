@@ -468,7 +468,7 @@
                             </div>
 
                             <div class="sm:col-span-1">
-                                <label for="cost" class="ft-label">Purchase Price <span
+                                <label for="cost" class="ft-label">Acquisition Cost <span
                                         class="text-red-600">*</span></label>
                                 <input type="number" name="cost" id="cost" class="ft-field"
                                     placeholder="e.g. 0.00" required>
@@ -516,7 +516,7 @@
                             </div>
 
                             <div class="sm:col-span-1">
-                                <label for="purchase_date" class="ft-label">Date Purchased <span
+                                <label for="purchase_date" class="ft-label">Date Acquired <span
                                         class="text-red-600">*</span></label>
                                 <input type="date" name="purchase_date" id="purchase_date" class="ft-field" required>
                             </div>
@@ -625,7 +625,7 @@
                             </div>
 
                             <div class="sm:col-span-1">
-                                <label for="edit_cost" class="ft-label">Purchase Price <span
+                                <label for="edit_cost" class="ft-label">Acquisition Cost <span
                                         class="text-red-600">*</span></label>
                                 <input type="number" name="edit_cost" id="edit_cost" class="ft-field"
                                     placeholder="e.g. 0.00" required>
@@ -677,7 +677,7 @@
                             <div class="sm:col-span-1">
                                 <input type="hidden" name="asset_transfer_count" id="asset_transfer_count"
                                     value="">
-                                <label for="edit_purchase_date" class="ft-label">Date Purchased <span
+                                <label for="edit_purchase_date" class="ft-label">Date Acquired <span
                                         class="text-red-600">*</span></label>
                                 <input type="date" name="edit_purchase_date" id="edit_purchase_date" class="ft-field"
                                     required>

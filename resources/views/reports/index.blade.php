@@ -380,7 +380,7 @@
             <form id="reportForm" class="space-y-4 ml-1 mr-1">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-900 dark:text-white mb-2">Purchase Date/ Inventory Date</label>
+                        <label class="block text-sm font-medium text-gray-900 dark:text-white mb-2">Date Acquired/ Inventory Date</label>
                         <select name="date_range" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-gray-500 focus:border-gray-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
                             <option value="this_month">This Month</option>
                             <option value="last_month">Last Month</option>

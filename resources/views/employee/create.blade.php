@@ -109,7 +109,13 @@
                             @if ($employee)
                                 <li class="me-1" role="presentation">
                                     <button class="ft-tab" id="idinfo-tab" data-tabs-target="#idinfo" type="button"
-                                        role="tab" aria-controls="idinfo" aria-selected="false">ID Info</button>
+                                        role="tab" aria-controls="idinfo" aria-selected="false">ID Information</button>
+                                </li>
+
+                                <li class="me-1" role="presentation">
+                                    <button class="ft-tab" id="dependentinfo-tab" data-tabs-target="#dependentinfo"
+                                        type="button" role="tab" aria-controls="dependentinfo"
+                                        aria-selected="false">Dependent</button>
                                 </li>
 
                                 <li class="me-1" role="presentation">
@@ -125,10 +131,11 @@
 
                         {{-- BASIC INFO --}}
                         <div id="basic" role="tabpanel" aria-labelledby="basic-tab">
-                            <p class="mb-4 text-xs text-gray-500">Please fill the following information
+                            {{-- <p class="mb-4 text-xs text-gray-500">Please fill the following information
                                 <strong class="font-semibold text-gray-700">Basic Information tab's associated
                                     content</strong>.
-                            </p>
+                            </p> --}}
+                            <h3 class="ft-section-title">Basic Information</h3>
 
                             <div class="grid gap-4 sm:grid-cols-3 mb-4">
                                 <input type="hidden" id="id" name="id"
@@ -150,12 +157,26 @@
                                     </div>
                                     <p class="text-xs text-gray-500 mt-1">Click on the image to upload a photo (Max: 2MB)
                                     </p>
+
+                                    <div>
+                                        {{-- <label for="rehirable" class="ft-label">Rehirable</label> --}}
+                                        <div class="flex items-center gap-2 mt-2">
+                                            <input type="checkbox" id="rehirable" name="rehirable" value="1"
+                                                class="ft-checkbox"
+                                                {{ old('rehirable', $employee->rehirable ?? 0) ? 'checked' : '' }}>
+                                            <label for="rehirable" class="ft-label">
+                                                Yes, employee is eligible for rehire
+                                            </label>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div class="sm:col-span-2">
                                     <div class="grid grid-cols-2 gap-3">
+
                                         <div>
-                                            <label for="idno" class="ft-label">ID No*</label>
+                                            <label for="idno" class="ft-label">ID No <span
+                                                    class="text-red-600">*</span></label>
                                             <input type="text" name="idno" id="idno"
                                                 value="{{ old('idno', $employee->employee_code ?? $employeeNumber) }}"
                                                 class="ft-field" placeholder="e.g. 001-26, 2026-00001" required>
@@ -165,26 +186,21 @@
                                         </div>
 
                                         <div>
-                                            <label for="date" class="ft-label">Date Hired*</label>
+                                            <label for="date" class="ft-label">Date Hired <span
+                                                    class="text-red-600">*</span></label>
                                             <input type="date" name="date" id="date"
                                                 value="{{ old('date', $employee->hire_date ?? '') }}" class="ft-field"
                                                 placeholder="e.g. 04/08/1984" required>
                                         </div>
 
                                         <div>
-                                            <label for="status" class="ft-label">Status*</label>
-                                            <select id="status" name="status" class="ft-field" required>
-                                                <option value="0" @selected(old('status', $employee->status ?? 0) == 0)>Inactive</option>
-                                                <option value="1" @selected(old('status', $employee->status ?? 1) == 1)>Active</option>
-                                                <option value="2" @selected(old('status', $employee->status ?? 2) == 2)>On leave</option>
-                                                <option value="3" @selected(old('status', $employee->status ?? 3) == 3)>Resigned</option>
-                                                <option value="4" @selected(old('status', $employee->status ?? 4) == 4)>Retired</option>
-                                                <option value="5" @selected(old('status', $employee->status ?? 5) == 5)>Terminated</option>
-                                                <option value="6" @selected(old('status', $employee->status ?? 6) == 6)>AWOL</option>
-                                                <option value="7" @selected(old('status', $employee->status ?? 7) == 7)>Deceased</option>
-                                                <option value="8" @selected(old('status', $employee->status ?? 8) == 8)>Dropped</option>
-                                                <option value="9" @selected(old('status', $employee->status ?? 9) == 9)>Labor</option>
-                                                <option value="10" @selected(old('status', $employee->status ?? 10) == 10)>Floating</option>
+                                            <label for="status_id" class="ft-label">Status <span
+                                                    class="text-red-600">*</span></label>
+                                            <select id="status_id" name="status_id" class="ft-field" required>
+                                                @foreach ($employeeStatuses as $status)
+                                                    <option value="{{ $status->id }}" @selected(old('status_id', $employee->status_id ?? 1) == $status->id)>
+                                                        {{ $status->name }}</option>
+                                                @endforeach
                                             </select>
                                         </div>
 
@@ -196,7 +212,8 @@
                                         </div>
 
                                         <div>
-                                            <label for="gender" class="ft-label">Gender*</label>
+                                            <label for="gender" class="ft-label">Gender <span
+                                                    class="text-red-600">*</span></label>
                                             <select id="gender" name="gender" class="ft-field" required>
                                                 <option value="1" @selected(old('gender', $employee->gender ?? 1) == 1)>Male</option>
                                                 <option value="2" @selected(old('gender', $employee->gender ?? 2) == 2)>Female</option>
@@ -204,11 +221,13 @@
                                         </div>
 
                                         <div>
-                                            <label for="marital_status" class="ft-label">Marital Status*</label>
+                                            <label for="marital_status" class="ft-label">Marital Status <span
+                                                    class="text-red-600">*</span></label>
                                             <select id="marital_status" name="marital_status" class="ft-field" required>
                                                 <option value="1" @selected(old('marital_status', $employee->marital_status ?? 1) == 1)>Single</option>
                                                 <option value="2" @selected(old('marital_status', $employee->marital_status ?? 2) == 2)>Married</option>
                                                 <option value="3" @selected(old('marital_status', $employee->marital_status ?? 3) == 3)>Widowed</option>
+                                                <option value="4" @selected(old('marital_status', $employee->marital_status ?? 3) == 4)>Single Parent</option>
                                             </select>
                                         </div>
                                     </div>
@@ -217,13 +236,15 @@
 
                             <div class="grid gap-3 mb-4 sm:grid-cols-1 md:grid-cols-3">
                                 <div class="w-full">
-                                    <label for="lname" class="ft-label">Last Name*</label>
+                                    <label for="lname" class="ft-label">Last Name <span
+                                            class="text-red-600">*</span></label>
                                     <input type="text" name="lname" id="lname"
                                         value="{{ old('lname', $employee->last_name ?? '') }}" class="ft-field"
                                         placeholder="e.g. Dela Cruz" required>
                                 </div>
                                 <div class="w-full">
-                                    <label for="fname" class="ft-label">First Name*</label>
+                                    <label for="fname" class="ft-label">First Name <span
+                                            class="text-red-600">*</span></label>
                                     <input type="text" name="fname" id="fname"
                                         value="{{ old('fname', $employee->first_name ?? '') }}" class="ft-field"
                                         placeholder="e.g. Juan" required>
@@ -258,7 +279,8 @@
                             </div>
 
                             <div class="mb-4">
-                                <label for="address" class="ft-label">Address*</label>
+                                <label for="address" class="ft-label">Address <span
+                                        class="text-red-600">*</span></label>
                                 <textarea name="address" id="address" rows="3" class="ft-field" placeholder="Address..." required>{{ old('address', $employee->address ?? '') }}</textarea>
                             </div>
 
@@ -335,17 +357,23 @@
 
                         {{-- EMPLOYMENT DETAILS --}}
                         <div id="employment" role="tabpanel" aria-labelledby="employment-tab">
-                            <p class="mb-4 text-xs text-gray-500">Please fill the following information
+                            {{-- <p class="mb-4 text-xs text-gray-500">Please fill the following information
                                 <strong class="font-semibold text-gray-700">Employment Details tab's associated
                                     content</strong>.
-                            </p>
+                            </p> --}}
+                            <h3 class="ft-section-title">Employment Details</h3>
 
                             <div class="grid gap-3 mb-3 sm:grid-cols-1 md:grid-cols-2">
                                 <div class="w-full">
-                                    <label for="position" class="ft-label">Position</label>
-                                    <input type="text" name="position" id="position"
-                                        value="{{ old('position', $employee->position ?? '') }}" class="ft-field"
-                                        placeholder="e.g. Manager">
+                                    <label for="position_id" class="ft-label">Position</label>
+                                    <select name="position_id" id="position_id" class="ft-field">
+                                        <option selected="" value="">Select Position</option>
+                                        @foreach ($positions as $position)
+                                            <option value="{{ $position->id }}"
+                                                {{ old('position_id', $employee->position_id ?? '') == $position->id ? 'selected' : '' }}>
+                                                {{ $position->name }}</option>
+                                        @endforeach
+                                    </select>
                                 </div>
                                 <div class="w-full">
                                     <label for="department" class="ft-label">Department</label>
@@ -362,7 +390,8 @@
 
                             <div class="grid gap-3 mb-2 sm:grid-cols-1 md:grid-cols-2">
                                 <div>
-                                    <label for="employment_type" class="ft-label">Employment Type*</label>
+                                    <label for="employment_type" class="ft-label">Employment Type <span
+                                            class="text-red-600">*</span></label>
                                     <select id="employment_type" name="employment_type" class="ft-field" required>
                                         <option value="1" @selected(old('employment_type', $employee->employment_type ?? 1) == 1)>Regular</option>
                                         <option value="2" @selected(old('employment_type', $employee->employment_type ?? 1) == 2)>Contractual</option>
@@ -406,6 +435,45 @@
                                         placeholder="e.g. 250">
                                 </div>
                             </div>
+
+                            <h3 class="ft-section-title">Social Media and Other Accounts</h3>
+                            <div class="grid gap-3 mb-2 sm:grid-cols-1 md:grid-cols-2">
+                                <div class="w-full">
+                                    <label for="egovph_id" class="ft-label">eGovPH</label>
+                                    <input type="text" name="egovph_id" id="egovph_id"
+                                        value="{{ old('egovph_id', $employee->egovph_id ?? '') }}" class="ft-field"
+                                        placeholder="e.g. https://www.egovph.gov.ph/username">
+                                </div>
+
+                                <div class="w-full">
+                                    <label for="facebook" class="ft-label">Facebook</label>
+                                    <input type="text" name="facebook" id="facebook"
+                                        value="{{ old('facebook', $employee->facebook ?? '') }}" class="ft-field"
+                                        placeholder="e.g. https://www.facebook.com/username">
+                                </div>
+
+                                <div class="w-full">
+                                    <label for="linked_in" class="ft-label">LinkedIn</label>
+                                    <input type="text" name="linked_in" id="linked_in"
+                                        value="{{ old('linked_in', $employee->linked_in ?? '') }}" class="ft-field"
+                                        placeholder="e.g. https://www.linkedin.com/in/username">
+                                </div>
+
+                                <div class="w-full">
+                                    <label for="twitter" class="ft-label">Twitter</label>
+                                    <input type="text" name="twitter" id="twitter"
+                                        value="{{ old('twitter', $employee->twitter ?? '') }}" class="ft-field"
+                                        placeholder="e.g. https://www.twitter.com/username">
+                                </div>
+
+                                <div class="w-full">
+                                    <label for="instagram" class="ft-label">Instagram</label>
+                                    <input type="text" name="instagram" id="instagram"
+                                        value="{{ old('instagram', $employee->instagram ?? '') }}" class="ft-field"
+                                        placeholder="e.g. https://www.instagram.com/username">
+                                </div>
+                            </div>
+
                         </div>
 
                         @if ($employee)
@@ -413,15 +481,19 @@
                             <meta name="csrf-token" content="{{ csrf_token() }}">
                             <div id="employeeIdSection" data-employee-id="{{ $employee->id }}">
                                 <div class="hidden" id="idinfo" role="tabpanel" aria-labelledby="idinfo-tab">
-                                    <p class="mb-4 text-xs text-gray-500">Maintenance of
+                                    {{-- <p class="mb-4 text-xs text-gray-500">Maintenance of
                                         <strong class="font-semibold text-gray-700">Employee ID</strong> records.
-                                    </p>
+                                    </p> --}}
+
+                                    <h3 class="ft-section-title">Government IDs</h3>
+
                                     <input type="hidden" id="employee_id_record_id" name="employee_id_record_id"
                                         value="">
 
                                     <div class="grid gap-3 mb-3 sm:grid-cols-1 md:grid-cols-3">
                                         <div class="w-full">
-                                            <label for="employee_id_type" class="ft-label">ID Type*</label>
+                                            <label for="employee_id_type" class="ft-label">ID Type <span
+                                                    class="text-red-600">*</span></label>
                                             <select name="employee_id_type" id="employee_id_type" class="ft-field">
                                                 <option selected="" value="">Select ID Type</option>
                                                 @foreach ($idTypes as $idType)
@@ -430,7 +502,8 @@
                                             </select>
                                         </div>
                                         <div class="w-full">
-                                            <label for="employee_id_number" class="ft-label">ID Number*</label>
+                                            <label for="employee_id_number" class="ft-label">ID Number <span
+                                                    class="text-red-600">*</span></label>
                                             <input type="text" name="employee_id_number" id="employee_id_number"
                                                 class="ft-field" placeholder="e.g. 242-327-268">
                                         </div>
@@ -527,19 +600,74 @@
                                 </div>
                             </div>
 
+                            {{-- DEPENDENTS --}}
+                            <div id="employeeDependentSection" data-employee-id="{{ $employee->id }}">
+                                <div class="hidden" id="dependentinfo" role="tabpanel"
+                                    aria-labelledby="dependentinfo-tab">
+                                    <h3 class="ft-section-title">Dependents</h3>
+
+                                    <div class="grid gap-3 mb-3 sm:grid-cols-1 md:grid-cols-3">
+                                        <div class="w-full">
+                                            <label for="dependent_name" class="ft-label">Dependent Name <span
+                                                    class="text-red-600">*</span></label>
+                                            <input type="text" id="dependent_name" class="ft-field"
+                                                placeholder="e.g. Juan Dela Cruz">
+                                        </div>
+                                        <div class="w-full">
+                                            <label for="dependent_bday" class="ft-label">Birth Date</label>
+                                            <input type="date" id="dependent_bday" class="ft-field">
+                                        </div>
+                                        <div class="w-full">
+                                            <label for="dependent_relationship" class="ft-label">Relationship <span
+                                                    class="text-red-600">*</span></label>
+                                            <input type="text" id="dependent_relationship" class="ft-field"
+                                                placeholder="e.g. Spouse">
+                                        </div>
+
+                                        <div class="flex items-end">
+                                            <button id="add-dependent-btn" type="button" class="ft-btn ft-btn-primary"
+                                                @if (!$canCreate || !$canUpdate) disabled @endif>
+                                                Add Dependent
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="ft-table-wrap">
+                                        <table class="ft-table" id="employeeDependentsTable">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Name</th>
+                                                    <th scope="col">Birth Date</th>
+                                                    <th scope="col">Relationship</th>
+                                                    <th scope="col">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="employeeDependentsBody">
+                                                <tr id="no-dependents-row">
+                                                    <td colspan="4" class="ft-empty">Loading dependents...</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
                             {{-- EMPLOYMENT HISTORY --}}
                             <div class="hidden" id="history" role="tabpanel" aria-labelledby="history-tab">
-                                <p class="mb-4 text-xs text-gray-500">Employee's <strong
-                                        class="font-semibold text-gray-700">Work History</strong>.</p>
+                                {{-- <p class="mb-4 text-xs text-gray-500">Employee's <strong
+                                        class="font-semibold text-gray-700">Work History</strong>.</p> --}}
+                                <h3 class="ft-section-title">Employment History</h3>
 
                                 <div class="grid gap-3 mb-3 sm:grid-cols-1 md:grid-cols-2">
                                     <div class="w-full">
-                                        <label for="company_name" class="ft-label">Company Name*</label>
+                                        <label for="company_name" class="ft-label">Company Name <span
+                                                class="text-red-600">*</span></label>
                                         <input type="text" name="company_name" id="company_name" class="ft-field"
                                             placeholder="e.g. ABC Corporation">
                                     </div>
                                     <div class="w-full">
-                                        <label for="position_held" class="ft-label">Position Held*</label>
+                                        <label for="position_held" class="ft-label">Position Held <span
+                                                class="text-red-600">*</span></label>
                                         <input type="text" name="position_held" id="position_held" class="ft-field"
                                             placeholder="e.g. Software Engineer">
                                     </div>
@@ -954,6 +1082,11 @@
                 loadWorkHistory(employeeId);
             }
 
+            //LOAD EMPLOYEE DEPENDENTS
+            if (employeeId) {
+                loadDependents(employeeId);
+            }
+
         });
 
         document.getElementById('idno').addEventListener('blur', function() {
@@ -1298,6 +1431,197 @@
             addBtn.removeAttribute('data-record-id');
         }
 
+        // ========== EMPLOYEE DEPENDENTS ==========
+        const EMPLOYEE_ID = {{ $employee->id ?? 'null' }};
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            } [c]));
+        }
+
+        async function dependentRequest(url, method = 'GET', body = null) {
+            const response = await fetch(url, {
+                method,
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: body ? JSON.stringify(body) : null
+            });
+
+            let data = {};
+            try {
+                data = await response.json();
+            } catch (e) {}
+
+            if (!response.ok) {
+                const firstError = data.errors ? Object.values(data.errors)[0][0] : null;
+                throw new Error(firstError || data.message || 'Request failed');
+            }
+            return data;
+        }
+
+        const dependentRowId = id => `dependent-row-${id}`;
+
+        function showEmptyDependentsRow() {
+            const tbody = document.getElementById('employeeDependentsBody');
+            if (!tbody.children.length) {
+                tbody.innerHTML =
+                    `<tr id="no-dependents-row"><td colspan="4" class="ft-empty">No dependents found.</td></tr>`;
+            }
+        }
+
+        // Adds a row, or replaces it in place if it already exists
+        function renderDependentRow(dependent) {
+            document.getElementById('no-dependents-row')?.remove();
+
+            const birthDate = dependent.birthdate ? new Date(dependent.birthdate).toLocaleDateString() : '';
+            const tr = document.createElement('tr');
+            tr.id = dependentRowId(dependent.id);
+            tr.innerHTML = `
+        <td>${escapeHtml(dependent.name)}</td>
+        <td>${birthDate}</td>
+        <td>${escapeHtml(dependent.relationship)}</td>
+        <td>${actionButtons(
+            `editDependent(${dependent.id})`,
+            `deleteDependent(${dependent.id})`,
+            `Edit dependent: ${escapeHtml(dependent.name)}`,
+            `Delete dependent: ${escapeHtml(dependent.name)}`
+        )}</td>
+    `;
+
+            const existing = document.getElementById(tr.id);
+            if (existing) {
+                existing.replaceWith(tr);
+            } else {
+                document.getElementById('employeeDependentsBody').appendChild(tr);
+            }
+        }
+
+        function loadDependents(employeeId) {
+            dependentRequest(`/employee/${employeeId}/dependents`)
+                .then(data => {
+                    document.getElementById('employeeDependentsBody').innerHTML = '';
+                    (data.record || []).forEach(renderDependentRow);
+                    showEmptyDependentsRow();
+                })
+                .catch(error => {
+                    console.error('Load Error:', error);
+                    showToast('Failed to load dependents', 'error');
+                });
+        }
+
+        function resetFormDependent() {
+            document.getElementById('dependent_name').value = '';
+            document.getElementById('dependent_bday').value = '';
+            document.getElementById('dependent_relationship').value = '';
+
+            const addBtn = document.getElementById('add-dependent-btn');
+            addBtn.textContent = 'Add Dependent';
+            delete addBtn.dataset.recordId;
+        }
+
+        // Add / update (the button only exists when editing an existing employee)
+        const addDependentBtn = document.getElementById('add-dependent-btn');
+        if (addDependentBtn) {
+            addDependentBtn.addEventListener('click', async function() {
+                const recordId = this.dataset.recordId;
+                const payload = {
+                    name: document.getElementById('dependent_name').value.trim(),
+                    relationship: document.getElementById('dependent_relationship').value.trim(),
+                    birthdate: document.getElementById('dependent_bday').value || null
+                };
+
+                if (!payload.name || !payload.relationship) {
+                    showToast('Name and Relationship are required.', 'error');
+                    return;
+                }
+
+                this.disabled = true;
+                try {
+                    const data = recordId ?
+                        await dependentRequest(`/employee-dependents/${recordId}`, 'PUT', payload) :
+                        await dependentRequest('/employee-dependents/store', 'POST', {
+                            ...payload,
+                            employee_id: EMPLOYEE_ID
+                        });
+
+                    renderDependentRow(data.record);
+                    resetFormDependent();
+                    showToast(data.message || 'Dependent saved successfully!', 'success');
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast(error.message || 'An error occurred', 'error');
+                } finally {
+                    this.disabled = false;
+                }
+            });
+
+            // Enter should save the dependent, not submit the whole employee form
+            ['dependent_name', 'dependent_relationship', 'dependent_bday'].forEach(fieldId => {
+                document.getElementById(fieldId)?.addEventListener('keydown', e => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addDependentBtn.click();
+                    }
+                });
+            });
+        }
+
+        async function editDependent(id) {
+            try {
+                const {
+                    record
+                } = await dependentRequest(`/employee-dependents/${id}`);
+
+                document.getElementById('dependent_name').value = record.name || '';
+                document.getElementById('dependent_relationship').value = record.relationship || '';
+                document.getElementById('dependent_bday').value = formatDateForInput(record.birthdate) || '';
+
+                const addBtn = document.getElementById('add-dependent-btn');
+                addBtn.textContent = 'Update Dependent';
+                addBtn.dataset.recordId = record.id;
+
+                document.getElementById('dependent_name').focus();
+            } catch (error) {
+                console.error('Error fetching dependent details:', error);
+                showToast('Failed to load dependent details', 'error');
+            }
+        }
+
+        async function deleteDependent(id) {
+            if (!canDelete) {
+                showToast('You do not have permission to delete this dependent.', 'error');
+                return;
+            }
+
+            const row = document.getElementById(dependentRowId(id));
+            if (!row) return;
+
+            const name = row.querySelector('td')?.textContent.trim() || 'this dependent';
+            if (!confirm(`Are you sure you want to delete ${name}?`)) return;
+
+            try {
+                const data = await dependentRequest(`/employee-dependents/${id}`, 'DELETE');
+                row.remove();
+                showEmptyDependentsRow();
+
+                // If this dependent was being edited, reset the form
+                if (document.getElementById('add-dependent-btn').dataset.recordId == id) {
+                    resetFormDependent();
+                }
+                showToast(data.message || 'Dependent deleted successfully!', 'success');
+            } catch (error) {
+                console.error('Error:', error);
+                showToast(error.message || 'An error occurred', 'error');
+            }
+        }
 
 
         // Toast notification function

@@ -168,8 +168,8 @@
                     <th>Location</th>
                     <th>Assigned To</th>
                     <th>Status</th>
-                    <th>Purchase Date</th>
-                    <th>Purchase Price</th>
+                    <th>Date Acquired</th>
+                    <th>Acquisition Cost</th>
                 </tr>
             </thead>
             <tbody>

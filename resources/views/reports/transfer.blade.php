@@ -172,7 +172,7 @@
                     <th>Aquired</th>
                     <th>Property No.</th>
                     <th>Description</th>
-                    <th class="text-right">Purchase Price</th>
+                    <th class="text-right">Acquisition Cost</th>
                     <th class="text-right">Total</th>
                 </tr>
             </thead>

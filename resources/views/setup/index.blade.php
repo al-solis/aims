@@ -7,54 +7,54 @@
         $moduleCode = 'SET';
 
         // Sub-modules of Setup whose code does NOT end in "-01", limited to what the user's role can view.
-$subModules = Auth::user()->accessibleSubModules($moduleCode, main: false)->get();
+        $subModules = Auth::user()->accessibleSubModules($moduleCode, main: false)->get();
 
-$routeMap = config('submodule_routes', []);
-$resolveLink = function ($sm) use ($routeMap) {
-    $name = $routeMap[$sm->code] ?? $sm->code;
-    return Route::has($name) ? route($name) : '#';
-};
+        $routeMap = config('submodule_routes', []);
+        $resolveLink = function ($sm) use ($routeMap) {
+            $name = $routeMap[$sm->code] ?? $sm->code;
+            return Route::has($name) ? route($name) : '#';
+        };
 
-$palette = [
-    [
-        'hover' => 'hover:bg-red-100',
-        'bg' => 'bg-red-100 dark:bg-red-900',
-        'text' => 'text-red-600 dark:text-red-300',
-    ],
-    [
-        'hover' => 'hover:bg-blue-100',
-        'bg' => 'bg-blue-100 dark:bg-blue-900',
-        'text' => 'text-blue-600 dark:text-blue-300',
-    ],
-    [
-        'hover' => 'hover:bg-yellow-100',
-        'bg' => 'bg-yellow-100 dark:bg-yellow-900',
-        'text' => 'text-yellow-600 dark:text-yellow-300',
-    ],
-    [
-        'hover' => 'hover:bg-green-100',
-        'bg' => 'bg-green-100 dark:bg-green-900',
-        'text' => 'text-green-600 dark:text-green-300',
-    ],
-    [
-        'hover' => 'hover:bg-orange-100',
-        'bg' => 'bg-orange-100 dark:bg-orange-900',
-        'text' => 'text-orange-600 dark:text-orange-300',
-    ],
-    [
-        'hover' => 'hover:bg-indigo-100',
-        'bg' => 'bg-indigo-100 dark:bg-indigo-900',
-        'text' => 'text-indigo-600 dark:text-indigo-300',
-    ],
-    [
-        'hover' => 'hover:bg-purple-100',
-        'bg' => 'bg-purple-100 dark:bg-purple-900',
-        'text' => 'text-purple-600 dark:text-purple-300',
-    ],
-    [
-        'hover' => 'hover:bg-gray-100',
-        'bg' => 'bg-gray-100 dark:bg-gray-900',
-        'text' => 'text-gray-600 dark:text-gray-300',
+        $palette = [
+            [
+                'hover' => 'hover:bg-red-100',
+                'bg' => 'bg-red-100 dark:bg-red-900',
+                'text' => 'text-red-600 dark:text-red-300',
+            ],
+            [
+                'hover' => 'hover:bg-blue-100',
+                'bg' => 'bg-blue-100 dark:bg-blue-900',
+                'text' => 'text-blue-600 dark:text-blue-300',
+            ],
+            [
+                'hover' => 'hover:bg-yellow-100',
+                'bg' => 'bg-yellow-100 dark:bg-yellow-900',
+                'text' => 'text-yellow-600 dark:text-yellow-300',
+            ],
+            [
+                'hover' => 'hover:bg-green-100',
+                'bg' => 'bg-green-100 dark:bg-green-900',
+                'text' => 'text-green-600 dark:text-green-300',
+            ],
+            [
+                'hover' => 'hover:bg-orange-100',
+                'bg' => 'bg-orange-100 dark:bg-orange-900',
+                'text' => 'text-orange-600 dark:text-orange-300',
+            ],
+            [
+                'hover' => 'hover:bg-indigo-100',
+                'bg' => 'bg-indigo-100 dark:bg-indigo-900',
+                'text' => 'text-indigo-600 dark:text-indigo-300',
+            ],
+            [
+                'hover' => 'hover:bg-purple-100',
+                'bg' => 'bg-purple-100 dark:bg-purple-900',
+                'text' => 'text-purple-600 dark:text-purple-300',
+            ],
+            [
+                'hover' => 'hover:bg-gray-100',
+                'bg' => 'bg-gray-100 dark:bg-gray-900',
+                'text' => 'text-gray-600 dark:text-gray-300',
             ],
         ];
     @endphp

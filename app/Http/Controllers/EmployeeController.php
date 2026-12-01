@@ -19,6 +19,8 @@ use App\Models\uploaded_file as UploadedFile;
 use App\Models\numseq;
 use App\Models\unused_sequence;
 use App\Models\document_type;
+use App\Models\employee_status;
+use App\Models\position;
 
 class EmployeeController extends Controller
 {
@@ -43,26 +45,31 @@ class EmployeeController extends Controller
         $canDelete = Auth::user()->hasAccess(self::EMPLOYEES_CODE, 'delete');
 
         $search = $request->query('search');
-        $status = $request->query('status');
+        $searchStatus = $request->query('searchStatus');
         $searchloc = $request->query('searchloc');
         $searchdoc = $request->query('searchdoc');
         $searchtype = $request->query('searchtype');
+        $searchPosition = $request->query('searchPosition');
 
         $locations = Location::orderByRaw('LTRIM(RTRIM(name)) ASC')->get();
         $query = Employee::query();
         $totalEmployees = Employee::count();
-        $activeEmployees = Employee::whereIn('status', [1, 11])->count();
-        $onleaveEmployees = Employee::whereIn('status', [2, 10])->count();
-        $inactiveEmployees = Employee::whereIn('status', [0, 3, 4, 5, 6, 7, 8, 9])->count();
+        $activeEmployees = Employee::whereIn('status_id', [1, 11])->count();
+        $onleaveEmployees = Employee::whereIn('status_id', [2, 10])->count();
+        $inactiveEmployees = Employee::whereIn('status_id', [3, 4, 5, 6, 7, 8, 9, 12])->count();
+
+        $employeeStatuses = employee_status::orderBy('name')->get();
+        $positions = position::orderBy('name')->get();
 
         $docTypes = document_type::where('is_active', 1)->get();
 
         // If status or location is selected and search exists, redirect without search
-        if (($status || $searchloc || $searchtype) && $search) {
+        if (($searchStatus || $searchloc || $searchtype || $searchPosition) && $search) {
             return redirect()->route('employee.index', [
-                'status' => $status,
+                'searchStatus' => $searchStatus,
                 'searchloc' => $searchloc,
-                'searchtype' => $searchtype
+                'searchtype' => $searchtype,
+                'searchPosition' => $searchPosition
             ]);
         }
 
@@ -85,8 +92,8 @@ class EmployeeController extends Controller
             $query->where('location_id', $searchloc);
         }
 
-        if ($status !== null && $status !== '') {
-            $query->where('status', $status);
+        if ($searchStatus !== null && $searchStatus !== '') {
+            $query->where('status_id', $searchStatus);
         }
 
         if ($searchtype !== null && $searchtype !== '') {
@@ -99,6 +106,10 @@ class EmployeeController extends Controller
             });
         }
 
+        if ($searchPosition !== null && $searchPosition !== '') {
+            $query->where('position_id', $searchPosition);
+        }
+
         $employees = $query->orderBy('last_name')
             ->orderBy('first_name')
             ->orderBy('middle_name')
@@ -106,19 +117,22 @@ class EmployeeController extends Controller
             ->appends([
                 'search' => $search,
                 'searchloc' => $searchloc,
-                'status' => $status,
-                'searchtype' => $searchtype
+                'searchStatus' => $searchStatus,
+                'searchtype' => $searchtype,
+                'searchPosition' => $searchPosition
             ]);
 
         return view('employee.index', compact(
             'employees',
             'locations',
+            'employeeStatuses',
+            'positions',
             'totalEmployees',
             'activeEmployees',
             'onleaveEmployees',
             'inactiveEmployees',
             'search',
-            'status',
+            'searchStatus',
             'searchloc',
             'docTypes',
             'canCreate',
@@ -189,6 +203,8 @@ class EmployeeController extends Controller
             'canUpdate' => $canUpdate,
             'canDelete' => $canDelete,
             'locations' => Location::orderByRaw('LTRIM(RTRIM(name)) ASC')->get(),
+            'positions' => position::where('is_active', 1)->orderBy('name')->get(),
+            'employeeStatuses' => employee_status::where('is_active', 1)->orderBy('name')->get(),
         ]);
     }
 
@@ -207,6 +223,8 @@ class EmployeeController extends Controller
             'locations' => Location::orderByRaw('LTRIM(RTRIM(name)) ASC')->get(),
             'idTypes' => IdType::where('is_active', 1)->get(),
             'employeeIds' => EmployeeId::where('employee_id', $employee->id)->get(),
+            'positions' => position::where('is_active', 1)->orderBy('name')->get(),
+            'employeeStatuses' => employee_status::where('is_active', 1)->orderBy('name')->get(),
         ]);
     }
 
@@ -220,9 +238,10 @@ class EmployeeController extends Controller
             'mname' => 'nullable|string|max:50',
             'lname' => 'required|string|max:50',
             'date' => 'nullable|date',
+            'rehirable' => 'nullable|boolean',
             'termination_date' => 'nullable|date',
             'gender' => 'required|integer|in:1,2',
-            'marital_status' => 'required|integer|in:1,2,3',
+            'marital_status' => 'required|integer|in:1,2,3,4',
             'bday' => 'nullable|date',
             'email' => 'nullable|email|max:100',
             'mobile' => 'nullable|string|max:15',
@@ -245,8 +264,13 @@ class EmployeeController extends Controller
             'year_attended' => 'nullable|string|max:50',
             'emergency' => 'nullable|string|max:50',
             'e_no' => 'nullable|string|max:15',
-            'status' => 'required|integer|in:0,1,2,3,4,5,6,7,8,9,10',
-            'employee_path' => 'nullable|string'
+            'status_id' => 'required|integer|exists:employee_statuses,id',
+            'employee_path' => 'nullable|string',
+            'egovph_id' => 'nullable|string|max:3000',
+            'facebook' => 'nullable|string|max:3000',
+            'linked_in' => 'nullable|string|max:3000',
+            'twitter' => 'nullable|string|max:3000',
+            'instagram' => 'nullable|string|max:3000',
         ]);
 
         $photoPath = null;
@@ -272,6 +296,7 @@ class EmployeeController extends Controller
 
             Employee::create([
                 'employee_code' => $request->idno,
+                'rehirable' => $request->boolean('rehirable'),
                 'first_name' => $request->fname,
                 'middle_name' => $request->mname,
                 'last_name' => $request->lname,
@@ -301,8 +326,13 @@ class EmployeeController extends Controller
                 'year_attended' => $request->year_attended,
                 'emergency_contact' => $request->emergency,
                 'emergency_phone' => $request->e_no,
-                'status' => $request->status,
+                'status_id' => $request->status_id,
                 'photo_path' => $photoPath,
+                'egovph_id' => $request->egovph_id,
+                'facebook' => $request->facebook,
+                'linked_in' => $request->linked_in,
+                'twitter' => $request->twitter,
+                'instagram' => $request->instagram,
                 'created_by' => Auth::id(),
             ]);
 
@@ -336,9 +366,10 @@ class EmployeeController extends Controller
             'mname' => 'nullable|string|max:50',
             'lname' => 'required|string|max:50',
             'date' => 'nullable|date',
+            'rehirable' => 'nullable|boolean',
             'termination_date' => 'nullable|date',
             'gender' => 'required|integer|in:1,2',
-            'marital_status' => 'required|integer|in:1,2,3',
+            'marital_status' => 'required|integer|in:1,2,3,4',
             'bday' => 'nullable|date',
             'email' => 'nullable|email|max:100',
             'mobile' => 'nullable|string|max:15',
@@ -357,12 +388,17 @@ class EmployeeController extends Controller
             'zip' => 'nullable|string|max:20',
             'emergency' => 'nullable|string|max:50',
             'e_no' => 'nullable|string|max:15',
-            'status' => 'required|integer|in:0,1,2,3,4,5,6,7,8,9,10',
+            'status_id' => 'required|integer|exists:employee_statuses,id',
             'employee_path' => 'nullable|string',
             'highest_education' => 'nullable|string|max:150',
             'school' => 'nullable|string|max:150',
             'course' => 'nullable|string|max:150',
-            'year_attended' => 'nullable|string|max:50'
+            'year_attended' => 'nullable|string|max:50',
+            'egovph_id' => 'nullable|string|max:3000',
+            'facebook' => 'nullable|string|max:3000',
+            'linked_in' => 'nullable|string|max:3000',
+            'twitter' => 'nullable|string|max:3000',
+            'instagram' => 'nullable|string|max:3000',
         ]);
 
         $photoPath = $employee->photo_path;
@@ -395,6 +431,7 @@ class EmployeeController extends Controller
 
             $employee->update([
                 'employee_code' => $request->idno,
+                'rehirable' => $request->boolean('rehirable'),
                 'first_name' => $request->fname,
                 'middle_name' => $request->mname,
                 'last_name' => $request->lname,
@@ -424,8 +461,13 @@ class EmployeeController extends Controller
                 'year_attended' => $request->year_attended,
                 'emergency_contact' => $request->emergency,
                 'emergency_phone' => $request->e_no,
-                'status' => $request->status,
+                'status_id' => $request->status_id,
                 'photo_path' => $photoPath,
+                'egovph_id' => $request->egovph_id,
+                'facebook' => $request->facebook,
+                'linked_in' => $request->linked_in,
+                'twitter' => $request->twitter,
+                'instagram' => $request->instagram,
                 'updated_by' => Auth::id(),
             ]);
 

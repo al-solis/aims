@@ -139,7 +139,25 @@
                                 </option>
                             @endforeach
                         </select>
-                        <select name="status" class="ft-field flex-1" onchange="this.form.submit()">
+                        <select name="searchStatus" class="ft-field flex-1" onchange="this.form.submit()">
+                            <option value="">All Statuses</option>
+                            @foreach ($employeeStatuses as $status)
+                                <option value="{{ $status->id }}"
+                                    {{ request('searchStatus') == $status->id ? 'selected' : '' }}>
+                                    {{ $status->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <select name="searchPosition" class="ft-field flex-1" onchange="this.form.submit()">
+                            <option value="">All Positions</option>
+                            @foreach ($positions as $position)
+                                <option value="{{ $position->id }}"
+                                    {{ request('searchPosition') == $position->id ? 'selected' : '' }}>
+                                    {{ $position->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        {{-- <select name="status" class="ft-field flex-1" onchange="this.form.submit()">
                             <option value="">All Status</option>
                             <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>Active</option>
                             <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>Inactive</option>
@@ -152,7 +170,7 @@
                             <option value="8" {{ request('status') === '8' ? 'selected' : '' }}>Dropped</option>
                             <option value="9" {{ request('status') === '9' ? 'selected' : '' }}>Labor</option>
                             <option value="10" {{ request('status') === '10' ? 'selected' : '' }}>Floating</option>
-                        </select>
+                        </select> --}}
                         <select name="searchtype" class="ft-field flex-1" onchange="this.form.submit()">
                             <option value="">All Types</option>
                             <option value="1" {{ request('searchtype') === '1' ? 'selected' : '' }}>Regular</option>
@@ -210,7 +228,7 @@
                                     <td>
                                         @php
                                             $statuses = [
-                                                0 => ['class' => 'ft-badge-no', 'label' => 'Inactive'],
+                                                12 => ['class' => 'ft-badge-no', 'label' => 'Inactive'],
                                                 1 => ['class' => 'ft-badge-ok', 'label' => 'Active'],
                                                 2 => [
                                                     'class' => 'ft-badge',
@@ -247,7 +265,15 @@
                                                         'background: var(--ft-warning-bg); color: var(--ft-warning-text);',
                                                 ],
                                             ];
-                                            $status = $statuses[$employee->status] ?? [
+                                            // $statuses = [];
+                                            // foreach ($employeeStatuses as $status) {
+                                            //     $statuses[$status->id] = [
+                                            //         'class' => 'ft-badge',
+                                            //         'label' => $status->name,
+                                            //         'style' => "background: {$status->bg_color}; color: {$status->text_color};",
+                                            //     ];
+                                            // }
+                                            $status = $statuses[$employee->status_id] ?? [
                                                 'class' => 'ft-badge-na',
                                                 'label' => 'Unknown',
                                             ];
