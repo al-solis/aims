@@ -8,165 +8,6 @@
     <meta charset="utf-8">
     <title>Accountability Form</title>
 
-    <style>
-        @page {
-            margin-top: 0.1in;
-            margin-right: 0.5in;
-            margin-bottom: 0.2in;
-            margin-left: 0.5in;
-        }
-
-        body {
-            /* font-family: DejaVu Sans, sans-serif;  */
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 12px;
-            color: #333;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .title {
-            font-size: 18px;
-            font-weight: bold;
-            margin-top: 5px;
-        }
-
-        .sub-title {
-            font-size: 12px;
-            color: #555;
-        }
-
-        .section {
-            margin-top: 20px;
-        }
-
-        .section-title {
-            font-weight: bold;
-            margin-bottom: 8px;
-            border-bottom: 1px solid #000;
-            padding-bottom: 3px;
-        }
-
-        .no-border-table {
-            border: none;
-        }
-
-        .no-border-table th,
-        .no-border-table td {
-            border: none !important;
-            padding: 4px 6px;
-        }
-
-        .no-border-table {
-            margin-top: 0;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-
-        table th,
-        table td {
-            border: 1px solid #ccc;
-            padding: 6px;
-            text-align: left;
-        }
-
-        table th {
-            background-color: #f2f2f2;
-        }
-
-        .text-right {
-            text-align: right;
-        }
-
-        .footer {
-            margin-top: 40px;
-        }
-
-        .footer {
-            width: 100%;
-            margin-top: 40px;
-            text-align: center;
-        }
-
-        .signature {
-            position: relative;
-            width: 45%;
-            display: inline-block;
-            vertical-align: top;
-            text-align: center;
-        }
-
-        .signature-label {
-            margin-bottom: 5px;
-            text-align: left;
-        }
-
-        .signature-area {
-            position: relative;
-            width: 260px;
-            height: 75px;
-            margin: 0 auto;
-        }
-
-        .signature-line {
-            position: absolute;
-            width: 260px;
-            left: 0;
-            bottom: 25px;
-            border-bottom: 1px solid #000;
-            z-index: 1;
-        }
-
-        .signature-image {
-            position: absolute;
-            width: 80px;
-            height: auto;
-            left: 50%;
-            bottom: 10px;
-            transform: translateX(-50%);
-            z-index: 3;
-        }
-
-        .signature-name {
-            position: absolute;
-            width: 100%;
-            left: 0;
-            bottom: 0;
-            text-align: center;
-            z-index: 2;
-        }
-
-        .signature-position {
-            margin-top: 2px;
-        }
-
-        .status-returned {
-            color: green;
-            font-weight: bold;
-        }
-
-        .status-damaged {
-            color: orange;
-            font-weight: bold;
-        }
-
-        .status-lost {
-            color: red;
-            font-weight: bold;
-        }
-
-        .status-pending {
-            color: gray;
-            font-weight: bold;
-        }
-    </style>
     @include('reports._style')
 </head>
 
@@ -368,6 +209,22 @@
 
     </div>
 
+    <script type="text/php">
+        if (isset($pdf)) {
+            $font = $fontMetrics->getFont('Helvetica', 'normal');
+            $size = 8;
+            $y    = $pdf->get_height() - 30;
+
+            // Left: date and time generated
+            $generated = "Generated: " . \Carbon\Carbon::now()->format('F j, Y g:i A');
+            $pdf->page_text(36, $y, $generated, $font, $size, [0.2, 0.2, 0.2]);
+
+            // Right: page number
+            $text = "Page {PAGE_NUM} of {PAGE_COUNT}";
+            $x    = $pdf->get_width() - 80;
+            $pdf->page_text($x, $y, $text, $font, $size, [0.2, 0.2, 0.2]);
+        }
+    </script>
 </body>
 
 </html>

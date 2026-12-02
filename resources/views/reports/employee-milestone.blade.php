@@ -138,6 +138,23 @@
         @endforelse
     </div>
     <p style="text-align: center; font-size: 8px; color:#555"><i>***Nothing Follows***</i></p>
+
+    <script type="text/php">
+        if (isset($pdf)) {
+            $font = $fontMetrics->getFont('Helvetica', 'normal');
+            $size = 8;
+            $y    = $pdf->get_height() - 30;
+
+            // Left: date and time generated
+            $generated = "Generated: " . \Carbon\Carbon::now()->format('F j, Y g:i A');
+            $pdf->page_text(36, $y, $generated, $font, $size, [0.2, 0.2, 0.2]);
+
+            // Right: page number
+            $text = "Page {PAGE_NUM} of {PAGE_COUNT}";
+            $x    = $pdf->get_width() - 80;
+            $pdf->page_text($x, $y, $text, $font, $size, [0.2, 0.2, 0.2]);
+        }
+    </script>
 </body>
 
 </html>
