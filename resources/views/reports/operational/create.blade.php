@@ -6,7 +6,7 @@
         use Carbon\Carbon;
 
         $isEdit = isset($record) && $record;
-        $isMove = in_array($type, ['assignment-order', 'relieved-order', 'back-to-work']);
+        $isMove = in_array($type, ['assignment-order', 'relieved-order', 'back-to-work', 'awol-order']);
         $isLeave = $type === 'leave-form';
         $formAction = $isEdit
             ? route('reports.operational.update', [$type, $record->id])
@@ -83,7 +83,7 @@
                                     <div class="grid grid-cols-2 gap-4">
                                         <div>
                                             <label
-                                                class="ft-label">{{ $type === 'relieved-order' ? 'Relieved From' : 'From Location' }}</label>
+                                                class="ft-label">{{ $type === 'relieved-order' || $type === 'awol-order' ? 'Relieved From' : 'From Location' }}</label>
                                             <select id="from_location_id" name="from_location_id" class="ft-field select2"
                                                 @if ($isEdit) disabled @endif>
                                                 <option value="">Auto-detect from employee</option>
@@ -100,7 +100,7 @@
                                         </div>
                                         <div>
                                             <label class="ft-label">
-                                                {{ $type === 'relieved-order' ? 'Reassigned / Report To' : 'To Location' }}
+                                                {{ $type === 'relieved-order' || $type === 'awol-order' ? 'Reassigned / Report To' : 'To Location' }}
                                                 @if ($type === 'assignment-order' || $type === 'back-to-work')
                                                     <span class="text-red-600">*</span>
                                                 @endif
@@ -108,7 +108,7 @@
                                             <select name="to_location_id" class="ft-field select2"
                                                 @if ($type === 'assignment-order') required @endif>
                                                 <option value="">
-                                                    {{ $type === 'relieved-order' ? 'None (report to office)' : 'Select new location' }}
+                                                    {{ $type === 'relieved-order' || $type === 'awol-order' ? 'None (report to office)' : 'Select new location' }}
                                                 </option>
                                                 @foreach ($locations as $location)
                                                     <option value="{{ $location->id }}" @selected(($record->to_location_id ?? '') == $location->id)>
@@ -122,8 +122,14 @@
                                     @if ($type === 'assignment-order' || $type === 'back-to-work')
                                         <div>
                                             <label class="ft-label">New Position/Designation</label>
-                                            <input type="text" name="position" value="{{ $record->position ?? '' }}"
-                                                class="ft-field">
+                                            <select name="position_id" class="ft-field select2">
+                                                <option value="">Select new position</option>
+                                                @foreach ($positions as $position)
+                                                    <option value="{{ $position->id }}" @selected(($record->position_id ?? '') == $position->id)>
+                                                        {{ $position->name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
                                         </div>
                                     @endif
 

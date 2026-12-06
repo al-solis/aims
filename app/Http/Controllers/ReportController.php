@@ -11,6 +11,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\DispositionReportExport;
 use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 use App\Models\odometer as Odometer;
 use App\Models\asset as Asset;
 use App\Models\employee as Employee;
@@ -33,6 +34,8 @@ use App\Models\User;
 use App\Models\budget_routing;
 use App\Models\budget_approval;
 use App\Models\mdr_exc_loc;
+use App\Models\NumberSequence;
+use App\Models\report_file;
 
 class ReportController extends Controller
 {
@@ -1385,62 +1388,6 @@ class ReportController extends Controller
                 );
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | UNION QUERY
-        |--------------------------------------------------------------------------
-        */
-
-        // $unionQuery = DB::table('employees as c')
-        //     ->leftJoin('assets as d', function ($join) {
-        //         $join->on('d.assigned_to', '=', 'c.id')
-        //             ->where('d.category_id', 1);
-        //     })
-        //     ->leftJoin('asset_licenses as e', 'e.asset_id', '=', 'd.id')
-        //     ->leftJoin('locations as l', 'd.location_id', '=', 'l.id')
-
-        //     ->where('c.status', 1)
-        //     ->where('c.employee_code', 99999)
-        //     ->where('d.location_id', $request->location)
-
-        //     ->select(
-        //         'c.id as employee_id',
-        //         DB::raw("'' as last_name"),
-        //         DB::raw("'' as first_name"),
-        //         DB::raw("'' as middle_name"),
-        //         'c.position',
-
-        //         'l.name as location_name',
-        //         'l.address as location_address',
-
-        //         'd.id as asset_id',
-        //         'd.subcategory',
-        //         'd.caliber',
-        //         'd.manufacturer',
-        //         'd.model',
-        //         'd.name as asset_name',
-        //         'd.serial',
-
-        //         DB::raw("FORMAT(MAX(e.expiration_date), 'MMMM d, yyyy') as expiration_date")
-        //     )
-
-        //     ->groupBy(
-        //         'c.id',
-        //         'c.last_name',
-        //         'c.first_name',
-        //         'c.middle_name',
-        //         'c.position',
-        //         'l.name',
-        //         'l.address',
-        //         'd.id',
-        //         'd.subcategory',
-        //         'd.caliber',
-        //         'd.model',
-        //         'd.manufacturer',
-        //         'd.name',
-        //         'd.serial'
-        //     );
-
         $unionQuery = DB::table('assets as d')
             ->join('locations as l', 'd.location_id', '=', 'l.id')
             ->leftJoin('asset_licenses as e', 'e.asset_id', '=', 'd.id')
@@ -1508,44 +1455,49 @@ class ReportController extends Controller
         if ($request->draft) {
             $ddoFormatted = 'DRAFT - ' . Carbon::parse($request->from_date)->format('F Y');
         } else {
-            $ddoseq = numseq::where('name', 'ddo')
-                ->where('month', Carbon::parse($request->from_date)->month)
-                ->where('year', Carbon::parse($request->from_date)->year)
-                ->first();
+            //old number series logic
+            // $ddoseq = numseq::where('name', 'ddo')
+            //     ->where('month', Carbon::parse($request->from_date)->month)
+            //     ->where('year', Carbon::parse($request->from_date)->year)
+            //     ->first();
 
-            if ($ddoseq) {
-                $ddoseq->current_number += 1;
-                $ddoseq->save();
-            } else {
-                $ddoseq = numseq::create([
-                    'name' => 'ddo',
-                    'month' => Carbon::parse($request->from_date)->month,
-                    'year' => Carbon::parse($request->from_date)->year,
-                    'current_number' => 1,
-                    'number_length' => 5,
-                    'created_by' => Auth::user()->id,
-                    'created_at' => now(),
-                ]);
-            }
+            // if ($ddoseq) {
+            //     $ddoseq->current_number += 1;
+            //     $ddoseq->save();
+            // } else {
+            //     $ddoseq = numseq::create([
+            //         'name' => 'ddo',
+            //         'month' => Carbon::parse($request->from_date)->month,
+            //         'year' => Carbon::parse($request->from_date)->year,
+            //         'current_number' => 1,
+            //         'number_length' => 5,
+            //         'created_by' => Auth::user()->id,
+            //         'created_at' => now(),
+            //     ]);
+            // }
 
-            $monthYear = Carbon::parse($request->from_date)->format('F Y'); // April 2026
-            $sequence = str_pad($ddoseq->current_number, 3, '0', STR_PAD_LEFT); // 004
+            // $monthYear = Carbon::parse($request->from_date)->format('F Y'); // April 2026
+            // $sequence = str_pad($ddoseq->current_number, 3, '0', STR_PAD_LEFT); // 004
 
-            $ddoFormatted = $monthYear . '-' . $sequence;
+            // $ddoFormatted = $monthYear . '-' . $sequence;
+            $ddoFormatted = $this->nextControlNumber('DDO');
         }
 
+        $reportFile = $this->getReportFileName('DDO');
+        $formSeries = $this->getFormSeries('DDO');
         $pdf = Pdf::loadView(
-            'reports.duty-detail-order',
+            'reports.' . $reportFile,
             compact(
                 'employees',
                 'pFromDate',
                 'pToDate',
                 'pLocation',
-                'ddoFormatted'
+                'ddoFormatted',
+                'formSeries'
             )
         )->setPaper('letter', 'portrait');
 
-        return $pdf->stream('duty-detail-order.pdf');
+        return $pdf->stream($reportFile . '.pdf');
     }
 
 
@@ -2122,5 +2074,37 @@ class ReportController extends Controller
         ];
     }
 
+    private function nextControlNumber(string $code): string
+    {
+        $sequence = NumberSequence::whereRaw('LOWER(form_code) = LOWER(?)', [$code])
+            ->lockForUpdate()
+            ->first();
+
+        if (!$sequence) {
+            throw ValidationException::withMessages([
+                'control_number' => "Number sequence '{$code}' is not set up. Please configure it in Number Series first.",
+            ]);
+        }
+
+        return $sequence->generateNextNumber();
+    }
+
+    private function getReportFileName(string $formCode): string
+    {
+        $reportFile = report_file::whereRaw('LOWER(form_code) = LOWER(?)', [$formCode])->first();
+        if (!$reportFile) {
+            throw ValidationException::withMessages([
+                'report_file' => "Report file for form code '{$formCode}' is not set up. Please configure it in Report Files first.",
+            ]);
+        }
+
+        return $reportFile->alternate_file ?? $reportFile->file_name;
+    }
+
+    private function getFormSeries(string $formCode)
+    {
+        $series = NumberSequence::whereRaw('LOWER(form_code) = LOWER(?)', [$formCode])->first();
+        return $series ? $series->prefix : '';
+    }
 
 }

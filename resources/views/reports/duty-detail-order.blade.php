@@ -217,6 +217,8 @@
 
     @include('reports._header')
 
+    <div class="info-bar">{{ $formSeries }}</div>
+
     <div style="display: flex; justify-content: space-between; align-items: center;">
         <div>
             <strong>
@@ -256,14 +258,14 @@
     {{-- DETAILS --}}
     <div>
         @forelse ($pages as $pageIndex => $pageUnits)
-            <table class="ddo-table {{ $pageIndex > 0 ? 'page-break' : '' }}" border="1" cellspacing="0" cellpadding="5"
-                style="width:100%; border-collapse:collapse; text-align:center;">
+            <table class="ddo-table {{ $pageIndex > 0 ? 'page-break' : '' }}" border="1" cellspacing="0"
+                cellpadding="5" style="width:100%; border-collapse:collapse; text-align:center;">
                 <thead>
                     <tr>
                         <th rowspan="2">NAME OF GUARDS</th>
                         <th rowspan="2">DESIGNATION</th>
                         <th rowspan="2">SPECIFIC POST/ STATION</th>
-                        <th rowspan="2" style="text-align: center">TIME OF SHIFT</th>
+                        <th rowspan="2" style="text-align: center; width: 150px">TIME OF SHIFT</th>
                         <th colspan="4" style="text-align: center">FIREARMS INFORMATION</th>
                     </tr>
                     <tr>
@@ -327,7 +329,7 @@
                                     <td>{{ $row->subcategory ?? '' }}</td>
                                     <td>{{ $row->caliber ?? '' }}</td>
                                     <td>{{ $row->serial ?? '' }}</td>
-                                    <td>{{ $row->expiration_date ?? '' }}</td>
+                                    <td>{{ Carbon::parse($row->expiration_date ?? '')->format('m/d/Y') }}</td>
 
                                 </tr>
                             @endforeach

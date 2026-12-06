@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AssignmentOrder;
+use App\Models\awol_order;
 use App\Models\employee;
 use App\Models\LeaveForm;
 use App\Models\Location;
@@ -15,6 +16,10 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Models\Position;
+use App\Models\User;
+
+
 
 class OperationalReportController extends Controller
 {
@@ -40,6 +45,15 @@ class OperationalReportController extends Controller
                 'file' => 'Relieved-Order',
                 'code' => 'RELIEVED_ORDER',
                 'view' => 'relieved-order',
+                'with' => ['employee', 'fromLocation', 'toLocation', 'creator', 'receiver', 'preparer', 'approver'],
+            ],
+            'awol-order' => [
+                'model' => awol_order::class,
+                'title' => 'AWOL Orders',
+                'label' => 'AWOL Order',
+                'file' => 'AWOL-Order',
+                'code' => 'AWOL_ORDER',
+                'view' => 'awol-order',
                 'with' => ['employee', 'fromLocation', 'toLocation', 'creator', 'receiver', 'preparer', 'approver'],
             ],
             'back-to-work' => [
@@ -92,7 +106,7 @@ class OperationalReportController extends Controller
 
         if ($type === 'assignment-order' || $type === 'back-to-work') {
             $rules['to_location_id'] = 'required|exists:locations,id';
-            $rules['position'] = 'nullable|string|max:255';
+            $rules['position_id'] = 'nullable|exists:positions,id'; // New designation is optional
             $rules['received_by'] = 'nullable|exists:employees,id';
             $rules['prepared_by'] = 'nullable|exists:employees,id';
             $rules['approved_by'] = 'nullable|exists:employees,id';
@@ -112,7 +126,9 @@ class OperationalReportController extends Controller
      */
     private function nextControlNumber(string $code): string
     {
-        $sequence = NumberSequence::where('form_code', $code)->lockForUpdate()->first();
+        $sequence = NumberSequence::whereRaw('LOWER(form_code) = LOWER(?)', [$code])
+            ->lockForUpdate()
+            ->first();
 
         if (!$sequence) {
             throw ValidationException::withMessages([
@@ -134,7 +150,7 @@ class OperationalReportController extends Controller
             ->orderByDesc('id')
             ->value('id');
 
-        if ($latestId === $order->id) {
+        if ($latestId === $order->id && $order->effectivity_date <= now()->toDateString()) {
             $updateData = [];
 
             if ($order->to_location_id) {
@@ -142,13 +158,16 @@ class OperationalReportController extends Controller
             }
 
             // Update position if provided in the document
-            if (!empty($order->position)) {
-                $updateData['position'] = $order->position;
+            if (!empty($order->position_id)) {
+                $updateData['position_id'] = $order->position_id;
             }
 
             if (!empty($updateData)) {
                 employee::whereKey($order->employee_id)->update($updateData);
             }
+
+            $order->push_update = 0; // Mark as pushed to prevent re-syncing
+            $order->save();
         }
     }
 
@@ -162,7 +181,8 @@ class OperationalReportController extends Controller
 
         return [
             'employees' => $employees,
-            'locations' => Location::orderBy('name')->get(),
+            'locations' => Location::where('status', 1)->orderBy('name')->get(),
+            'positions' => Position::where('is_active', 1)->orderBy('name')->get(),
         ];
     }
 
@@ -170,7 +190,8 @@ class OperationalReportController extends Controller
     {
         $cfg = $this->config($type);
         $record->loadMissing($cfg['with']);
-        $sequence = NumberSequence::where('form_code', $cfg['code'])->first();
+        $sequence = NumberSequence::whereRaw('LOWER(form_code) = LOWER(?)', [$cfg['code']])
+            ->first();
 
         $file = $cfg['file'] . '-' . preg_replace('/[^\w\-]/', '-', $record->control_number) . '.pdf';
         // dd($file);
@@ -181,13 +202,64 @@ class OperationalReportController extends Controller
 
     /* --------------------------------------------------------------------- */
 
-    public function index($type)
+    public function index(Request $request, $type)
     {
         $cfg = $this->config($type);
         $title = $cfg['title'];
-        $records = $cfg['model']::with($cfg['with'])->orderByDesc('created_at')->get();
+        $isLeave = $type === 'leave-form';
+        $hasLocations = in_array($type, ['assignment-order', 'back-to-work', 'relieved-order']);
 
-        return view('reports.operational.index', compact('records', 'title', 'type'));
+        $query = $cfg['model']::with($cfg['with']);
+
+        // Search: control no., remarks/reason, or employee name
+        if ($search = trim((string) $request->query('search'))) {
+            $textColumn = $isLeave ? 'reason' : 'remarks';
+
+            $query->where(function ($q) use ($search, $textColumn) {
+                $q->where('control_number', 'like', "%{$search}%")
+                    ->orWhere($textColumn, 'like', "%{$search}%")
+                    ->orWhereHas('employee', function ($e) use ($search) {
+                        $e->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('last_name', 'like', "%{$search}%")
+                            ->orWhere('employee_code', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Employee
+        if ($request->filled('searchemp')) {
+            $query->where('employee_id', $request->searchemp);
+        }
+
+        // From / To location (only for the document types that have them)
+        if ($hasLocations) {
+            if ($request->filled('searchfromloc')) {
+                $query->where('from_location_id', $request->searchfromloc);
+            }
+            if ($request->filled('searchtoloc')) {
+                $query->where('to_location_id', $request->searchtoloc);
+            }
+        }
+
+        // Status: 1 = Active, 2 = Void
+        if ($request->filled('status')) {
+            if ($isLeave) {
+                // Leave forms store a string status ('Pending', 'Approved', 'Void', ...)
+                $request->status === '2'
+                    ? $query->where('status', 'Void')
+                    : $query->where('status', '!=', 'Void');
+            } else {
+                $query->where('status', (int) $request->status);
+            }
+        }
+
+        $records = $query->orderByDesc('created_at')->get();
+
+        $locations = Location::where('status', 1)->orderBy('name')->get();
+        $employees = employee::orderByRaw("CONCAT(last_name, ', ', first_name, ' ', COALESCE(middle_name, ''))")
+            ->get();
+
+        return view('reports.operational.index', compact('records', 'title', 'type', 'locations', 'employees'));
     }
 
     public function create($type)
@@ -217,13 +289,15 @@ class OperationalReportController extends Controller
                 // If no "From" was chosen, use the employee's current location BEFORE it changes.
                 $employee = employee::findOrFail($data['employee_id']);
                 $data['from_location_id'] = $data['from_location_id'] ?? $employee->location_id;
+                $data['old_position_id'] = $employee->position_id ?? null;
                 $data['status'] = 1;
+                $data['push_update'] = 1;
             }
 
             $record = $cfg['model']::create($data);
 
             // Sync employee location and position for Assignment Orders and Back to Work
-            if ($type === 'assignment-order' || $type === 'back-to-work') {
+            if ($type === 'assignment-order' || $type === 'back-to-work' || $type === 'relieved-order' || $type === 'awol-order') {
                 $this->syncEmployeeLocation($record);
             }
 
@@ -261,7 +335,7 @@ class OperationalReportController extends Controller
         DB::transaction(function () use ($type, $record, $data) {
             $record->update($data);
 
-            if ($type === 'assignment-order' || $type === 'back-to-work') {
+            if ($type === 'assignment-order' || $type === 'back-to-work' || $type === 'relieved-order' || $type === 'awol-order') {
                 $this->syncEmployeeLocation($record);
             }
         });

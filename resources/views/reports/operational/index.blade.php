@@ -32,6 +32,84 @@
                 </div>
             </div>
 
+            {{-- Filters --}}
+            <form action="{{ url()->current() }}" method="GET" id="filterForm"
+                class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+                    {{-- Search (full row) --}}
+                    <div class="sm:col-span-2 lg:col-span-4">
+                        <label for="searchInput" class="block text-xs font-semibold text-gray-600 mb-1">Search</label>
+                        <input type="text" id="searchInput" name="search" class="ft-field w-full"
+                            placeholder="Search by control no., name or description..." value="{{ request('search') }}">
+                    </div>
+
+                    {{-- Employee: wider when there are no location filters --}}
+                    @php $hasLoc = in_array($type, ['assignment-order', 'back-to-work', 'relieved-order', 'awol-order']); @endphp
+                    <div class="{{ $hasLoc ? '' : 'sm:col-span-2' }}">
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Employee</label>
+                        <select name="searchemp" class="ft-field w-full min-w-0" onchange="this.form.submit()">
+                            <option value="">All Employees</option>
+                            @foreach ($employees as $employee)
+                                <option value="{{ $employee->id }}"
+                                    {{ request('searchemp') == $employee->id ? 'selected' : '' }}>
+                                    {{ $employee->last_name }}, {{ $employee->first_name }} —
+                                    {{ $employee->employee_code }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    @if ($hasLoc)
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">From Location</label>
+                            <select name="searchfromloc" class="ft-field w-full min-w-0" onchange="this.form.submit()">
+                                <option value="">All From Locations</option>
+                                @foreach ($locations as $location)
+                                    <option value="{{ $location->id }}"
+                                        {{ request('searchfromloc') == $location->id ? 'selected' : '' }}>
+                                        {{ $location->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">To Location</label>
+                            <select name="searchtoloc" class="ft-field w-full min-w-0" onchange="this.form.submit()">
+                                <option value="">All To Locations</option>
+                                @foreach ($locations as $location)
+                                    <option value="{{ $location->id }}"
+                                        {{ request('searchtoloc') == $location->id ? 'selected' : '' }}>
+                                        {{ $location->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Status</label>
+                        <select name="status" class="ft-field w-full min-w-0" onchange="this.form.submit()">
+                            <option value="">All Status</option>
+                            <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>Active</option>
+                            <option value="2" {{ request('status') === '2' ? 'selected' : '' }}>Void</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 mt-4">
+                    @if (request()->hasAny(['search', 'searchemp', 'searchfromloc', 'searchtoloc', 'status']))
+                        <a href="{{ url()->current() }}" class="ft-btn ft-btn-ghost">
+                            <i class="bi bi-x-lg mr-1"></i> Reset
+                        </a>
+                    @endif
+                    <button type="submit" class="ft-btn ft-btn-primary">
+                        <i class="bi bi-funnel mr-1"></i> Filter
+                    </button>
+                </div>
+            </form>
+
             <div class="ft-body space-y-6">
                 @if (session('success'))
                     <div class="ft-alert ft-alert-success">{{ session('success') }}</div>
@@ -63,7 +141,7 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @if ($type === 'assignment-order' || $type === 'back-to-work')
+                                        @if ($type === 'assignment-order' || $type === 'back-to-work' || $type === 'awol-order')
                                             To: {{ $record->toLocation->name ?? 'N/A' }}
                                             <div class="text-xs text-gray-500">Effective
                                                 {{ \Carbon\Carbon::parse($record->effectivity_date)->format('M d, Y') }}
@@ -126,4 +204,22 @@
             </div>
         </div>
     </div>
+
+    @push('scripts')
+        <script>
+            (function() {
+                const input = document.getElementById('searchInput');
+                let t;
+                input.addEventListener('input', () => {
+                    clearTimeout(t);
+                    t = setTimeout(() => input.form.submit(), 600);
+                });
+                // Keep the cursor at the end after the page reloads with a search value
+                if (input.value) {
+                    input.focus();
+                    input.setSelectionRange(input.value.length, input.value.length);
+                }
+            })();
+        </script>
+    @endpush
 @endsection

@@ -16,6 +16,7 @@ class RelievedOrder extends Model
         'effectivity_date',
         'remarks',
         'status',
+        'push_update',
         'received_by',
         'prepared_by',
         'approved_by',
@@ -58,11 +59,11 @@ class RelievedOrder extends Model
         return $this->belongsTo(employee::class, 'received_by');
     }
 
-    /* ---- Status helpers (1 = Active, 0 = Void) ---- */
+    /* ---- Status helpers (1 = Active, 2 = Void) ---- */
 
     public function isVoid(): bool
     {
-        return (int) $this->status === 0;
+        return (int) $this->status === 2;
     }
 
     public function isEditable(): bool
@@ -77,6 +78,6 @@ class RelievedOrder extends Model
 
     public function markVoid(?int $userId): void
     {
-        $this->update(['status' => 0, 'updated_by' => $userId]);
+        $this->update(['status' => 2, 'updated_by' => $userId]);
     }
 }

@@ -167,7 +167,7 @@
         </tr>
     </table> --}}
 
-    <table class="meta-table">
+    <table class="meta-table no-border-table">
         <tr>
             <td style="width: 55%;">Control No.: <span class="control-val">{{ $record->control_number }}</span></td>
             {{-- <td style="width: 45%;">
@@ -189,7 +189,7 @@
         </tr>
     </table>
 
-    <table class="leave-type-table">
+    <table class="leave-type-table no-border-table">
         <tr>
             <td style="width: 32%;">TYPE OF LEAVE</td>
             <td style="width: 42%;">EMERGENCY LEAVE:</td>
@@ -283,7 +283,7 @@
         </tbody>
     </table>
 
-    <table class="signature-section" style="margin-top: 40px;">
+    <table class="signature-section no-border-table" style="margin-top: 40px;">
         <tr class="sig-row">
             <td style="width: 33%;">
                 Requested by:

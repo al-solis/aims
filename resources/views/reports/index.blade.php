@@ -42,6 +42,26 @@
             'query_rows' => $u->accessibleSubModules('REP', main: false)->pluck('sub_modules.code'),
         ]);
     @endphp --}}
+
+    {{-- Report Validation/Error Messages --}}
+    <div id="reportError"
+        class="hidden mt-4 ml-4 mr-4 mb-4 p-4 text-sm text-red-800 rounded-lg bg-red-50 border border-red-200 dark:bg-gray-800 dark:text-red-400 dark:border-red-800"
+        role="alert">
+
+        <div class="flex items-start">
+            <i class="bi bi-exclamation-triangle-fill text-lg mr-3"></i>
+
+            <div class="flex-1">
+                <p class="font-semibold mb-1">Unable to Generate Report</p>
+                <ul id="reportErrorMessages" class="list-disc pl-5 space-y-1"></ul>
+            </div>
+
+            <button type="button" onclick="clearReportError()" class="ml-3 text-red-500 hover:text-red-700">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+
     <div class="container mx-auto px-2 sm:px-4 lg:px-4 py-2">
         <!-- Header -->
         {{-- <div class="mb-2">
@@ -188,6 +208,14 @@
                             <div class="text-xs text-gray-500">Manage Relieved Orders</div>
                         </div>
                     </button>
+                    <button onclick="loadOperationalList('awol-order')"
+                        class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border rounded-lg flex items-center transition">
+                        <i class="bi bi-person-exclamation text-yellow-600 text-xl mr-3"></i>
+                        <div>
+                            <div class="font-semibold text-gray-900 dark:text-white">AWOL Order</div>
+                            <div class="text-xs text-gray-500">Manage AWOL Orders</div>
+                        </div>
+                    </button>
                     <button onclick="loadOperationalList('back-to-work')"
                         class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border rounded-lg flex items-center transition">
                         <i class="bi bi-arrow-return-left text-green-600 text-xl mr-3"></i>
@@ -215,7 +243,8 @@
         <div class="relative p-4 w-full max-w-2xl h-full md:h-auto">
             <div class="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">
                 <div class="flex justify-between items-center pb-4 mb-4 rounded-t border-b dark:border-gray-600">
-                    <h3 id="operationalFormTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Document Form
+                    <h3 id="operationalFormTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Document
+                        Form
                     </h3>
                     <button type="button" onclick="closeOperationalForm()"
                         class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white">
@@ -371,6 +400,38 @@
     </div>
 
     <script>
+        clearReportError();
+
+        function displayReportError(messages) {
+            const errorBox = document.getElementById('reportError');
+            const errorList = document.getElementById('reportErrorMessages');
+
+            errorList.innerHTML = '';
+
+            if (!Array.isArray(messages)) {
+                messages = [messages];
+            }
+
+            messages.forEach(message => {
+                const li = document.createElement('li');
+                li.textContent = message;
+                errorList.appendChild(li);
+            });
+
+            errorBox.classList.remove('hidden');
+
+            // Scroll to the error message
+            errorBox.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+
+        function clearReportError() {
+            document.getElementById('reportError').classList.add('hidden');
+            document.getElementById('reportErrorMessages').innerHTML = '';
+        }
+
         // Report configurations
         const reportConfigs = {
             'asset-summary': {
@@ -1325,12 +1386,29 @@
             try {
                 const response = await fetch(url, {
                     headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
                     },
                     credentials: 'same-origin'
                 });
 
+                // Check for errors
                 if (!response.ok) {
+
+                    const contentType = (response.headers.get('Content-Type') || '').toLowerCase();
+
+                    if (contentType.includes('application/json')) {
+                        const data = await response.json();
+
+                        // Laravel ValidationException (422)
+                        if (response.status === 422 && data.errors) {
+                            const messages = Object.values(data.errors).flat();
+                            throw new Error(JSON.stringify(messages));
+                        }
+
+                        throw new Error(data.message || 'An unexpected error occurred.');
+                    }
+
                     throw new Error(
                         response.status === 403 ? 'You are not allowed to generate this report.' :
                         response.status === 419 ? 'Your session has expired. Please refresh the page.' :
@@ -1340,7 +1418,6 @@
 
                 const contentType = (response.headers.get('Content-Type') || '').toLowerCase();
 
-                // An HTML page here means a redirect (login, validation) instead of a file
                 if (contentType.includes('text/html')) {
                     throw new Error('The server did not return a file. Please check your parameters or log in again.');
                 }
@@ -1373,8 +1450,19 @@
 
                 setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
             } catch (err) {
+
                 if (previewTab) previewTab.close();
-                alert('Failed to generate the report. ' + err.message);
+
+                let messages;
+
+                try {
+                    messages = JSON.parse(err.message);
+                } catch {
+                    messages = [err.message];
+                }
+
+                displayReportError(messages);
+
             } finally {
                 reportBusy = false;
                 hideReportLoading();

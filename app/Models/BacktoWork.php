@@ -15,9 +15,12 @@ class BacktoWork extends Model
         'employee_id',
         'from_location_id',
         'to_location_id',
+        'old_position_id',
+        'position_id',
         'effectivity_date',
         'remarks',
         'status',
+        'push_update',
         'received_by',
         'prepared_by',
         'approved_by',
@@ -60,11 +63,11 @@ class BacktoWork extends Model
         return $this->belongsTo(employee::class, 'received_by');
     }
 
-    /* ---- Status helpers (1 = Active, 0 = Void) ---- */
+    /* ---- Status helpers (1 = Active, 2 = Void) ---- */
 
     public function isVoid(): bool
     {
-        return (int) $this->status === 0;
+        return (int) $this->status === 2;
     }
 
     public function isEditable(): bool
@@ -79,6 +82,6 @@ class BacktoWork extends Model
 
     public function markVoid(?int $userId): void
     {
-        $this->update(['status' => 0, 'updated_by' => $userId]);
+        $this->update(['status' => 2, 'updated_by' => $userId]);
     }
 }

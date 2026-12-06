@@ -9,6 +9,8 @@
 
 <body>
     @php
+        use App\Models\CompanyInformation;
+
         $sigName = fn($e, $fallback = '') => $e
             ? strtoupper(
                 trim(
@@ -19,6 +21,8 @@
                 ),
             )
             : $fallback;
+
+        $company = CompanyInformation::current();
     @endphp
 
     @include('reports._header')
@@ -27,7 +31,7 @@
 
     <div class="title-bar">ASSIGNMENT ORDER</div>
 
-    <table class="control-section">
+    <table class="control-section no-border-table">
         <tr>
             <td style="width: 50%;">
                 S.O. No.: <span class="control-val">{{ $record->control_number }}</span>
@@ -45,7 +49,8 @@
             <li>Relieved security guard(s) should report immediately to his new assignment without fail.</li>
             <li>Security guards who fail to comply to instruction No. 1 &amp; 2 shall be penalized for Absence Without
                 Leave (AWOL).</li>
-            <li>Security guards who came from a Leave of Absence should report to the PSAI office and acquire assignment
+            <li>Security guards who came from a Leave of Absence should report to the {{ $company->trade_name ?? '' }}
+                office and acquire assignment
                 orders before assuming his post.</li>
         </ol>
     </div>
@@ -65,7 +70,8 @@
                     {{ $record->employee->last_name }}, {{ $record->employee->first_name }}
                     {{ $record->employee->middle_name ? substr($record->employee->middle_name, 0, 1) . '.' : '' }}
                 </td>
-                <td>{{ $record->fromLocation->name ?? 'PSAI Headquarters' }}</td>
+                <td>{{ $record->fromLocation->name ?? ($company->trade_name ? $company->trade_name . ' Headquarters' : 'Headquarters') }}
+                </td>
                 <td>{{ $record->toLocation->name ?? '-' }}
                     @if ($record->position)
                         <div style="font-size: 10px;">({{ $record->position }})</div>
@@ -83,7 +89,8 @@
 
     <div class="nothing-follows">NOTHING FOLLOWS</div>
 
-    <table class="signature-section">
+    <br>
+    <table class="signature-section no-border-table">
         <tr>
             <td style="width: 50%;">Received by:</td>
             <td style="width: 50%;">Prepared by:</td>

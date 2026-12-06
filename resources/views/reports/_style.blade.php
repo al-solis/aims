@@ -4,7 +4,7 @@
     } */
 
     @page {
-        margin-top: 0.1in;
+        margin-top: 0.5in;
         margin-right: 0.5in;
         margin-bottom: 0.45in;
         margin-left: 0.5in;
@@ -27,6 +27,7 @@
         color: #005b96;
         margin: 0;
         line-height: 1.1;
+        margin-top: 0;
     }
 
     .header-sub {
@@ -77,7 +78,7 @@
     }
 
     .instructions {
-        border-bottom: 1px solid #000;
+        /* border-bottom: 1px solid #000; */
         padding: 5px;
     }
 
@@ -224,7 +225,8 @@
 
     table th,
     table td {
-        border: 1px solid #ccc;
+        border-top: 1px solid #000;
+        /* #ccc; */
         padding: 6px;
         text-align: left;
     }
@@ -239,60 +241,52 @@
 
     .footer {
         width: 100%;
-        margin-top: 20px;
+        margin-top: 30px;
         text-align: center;
     }
 
     .signature {
-        position: relative;
         width: 45%;
         display: inline-block;
         vertical-align: top;
         text-align: center;
     }
 
-    .signature-label {
-        margin-bottom: 5px;
-        text-align: left;
-    }
-
     .signature-area {
         position: relative;
         width: 260px;
-        height: 75px;
+        height: 85px;
         margin: 0 auto;
     }
 
     .signature-line {
         position: absolute;
-        width: 260px;
+        width: 100%;
         left: 0;
         bottom: 25px;
         border-bottom: 1px solid #000;
-        z-index: 1;
     }
 
     .signature-image {
         position: absolute;
-        width: 80px;
+        width: 100px;
         height: auto;
+        max-height: 65px;
         left: 50%;
-        bottom: 10px;
+        bottom: 5px;
         transform: translateX(-50%);
-        z-index: 3;
-    }
-
-    .signature-name {
-        position: absolute;
-        width: 100%;
-        left: 0;
-        bottom: 0;
-        text-align: center;
         z-index: 2;
     }
 
+    .signature-name {
+        font-weight: bold;
+        text-transform: uppercase;
+        text-align: center;
+    }
+
     .signature-position {
-        margin-top: 2px;
+        text-align: center;
+        font-size: 10px;
     }
 
     .status-returned {
@@ -313,5 +307,11 @@
     .status-pending {
         color: gray;
         font-weight: bold;
+    }
+
+    .no-space p {
+        margin: 0;
+        padding: 0;
+        text-align: justify;
     }
 </style>

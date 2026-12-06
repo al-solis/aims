@@ -22,7 +22,8 @@
     $fullContact = implode(' / ', $contactParts);
 @endphp
 
-<table width="100%" style="border: 0;">
+<table width="100%" cellspacing="0" cellpadding="0"
+    style="border:0; margin:0; padding:0; border-collapse:collapse; margin-top: 0;">
     <tr>
         <td style="width: 12%; vertical-align: middle; border: 0;">
             @if ($logoFsPath && file_exists($logoFsPath))

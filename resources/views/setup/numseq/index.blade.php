@@ -51,7 +51,7 @@
 
                                         <td class="py-3 px-3">
                                             <input type="text" name="prefix" class="ft-field text-xs"
-                                                value="{{ old('prefix', $seq->prefix) }}" placeholder="e.g. PALU-FO-14">
+                                                value="{{ old('prefix', $seq->prefix) }}" placeholder="e.g. FORM-26-REV">
                                         </td>
 
                                         <td class="py-3 px-3">
