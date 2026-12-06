@@ -6,7 +6,7 @@ use App\Models\AssignmentOrder;
 use App\Models\awol_order;
 use App\Models\employee;
 use App\Models\LeaveForm;
-use App\Models\Location;
+use App\Models\location;
 use App\Models\NumberSequence;
 use App\Models\RelievedOrder;
 use App\Models\BacktoWork;
@@ -16,7 +16,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use App\Models\Position;
+use App\Models\position;
 use App\Models\User;
 
 
@@ -181,8 +181,8 @@ class OperationalReportController extends Controller
 
         return [
             'employees' => $employees,
-            'locations' => Location::where('status', 1)->orderBy('name')->get(),
-            'positions' => Position::where('is_active', 1)->orderBy('name')->get(),
+            'locations' => location::where('status', 1)->orderBy('name')->get(),
+            'positions' => position::where('is_active', 1)->orderBy('name')->get(),
         ];
     }
 
@@ -255,7 +255,7 @@ class OperationalReportController extends Controller
 
         $records = $query->orderByDesc('created_at')->get();
 
-        $locations = Location::where('status', 1)->orderBy('name')->get();
+        $locations = location::where('status', 1)->orderBy('name')->get();
         $employees = employee::orderByRaw("CONCAT(last_name, ', ', first_name, ' ', COALESCE(middle_name, ''))")
             ->get();
 
