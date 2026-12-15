@@ -6,24 +6,27 @@
 @if ($canCreate)
     <div id="atdChargeModal"
         class="hidden fixed inset-0 z-[60] items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="relative w-full max-w-3xl max-h-[90vh] flex flex-col bg-white rounded-xl shadow-lg border border-[var(--ft-line)]">
+        <div
+            class="relative w-full max-w-3xl max-h-[90vh] flex flex-col bg-white rounded-xl shadow-lg border border-[var(--ft-line)]">
             <div class="flex justify-between items-center p-4 border-b border-[var(--ft-line)]">
                 <div>
                     <h3 class="text-base font-bold" style="color: var(--ft-ink);">New ATD</h3>
                     <p id="atdChargeEmployee" class="text-xs text-gray-500"></p>
                 </div>
                 <button type="button" onclick="closeAtdCharge()"
-                    class="text-gray-400 hover:text-gray-900 text-xl leading-none px-2" aria-label="Close">&times;</button>
+                    class="text-gray-400 hover:text-gray-900 text-xl leading-none px-2"
+                    aria-label="Close">&times;</button>
             </div>
 
-            <div class="p-4 space-y-4 overflow-y-auto">
+            <div class="p-4 space-y-4 overflow-y-auto flex-1 min-h-0">
                 @if ($withPicker)
                     <div class="relative">
                         <label for="acEmpSearch" class="ft-label">Employee <span class="text-red-600">*</span></label>
                         <input type="text" id="acEmpSearch" class="ft-field" autocomplete="off"
                             placeholder="Type name or employee code...">
                         <div id="acEmpResults"
-                            class="hidden absolute z-10 mt-1 w-full max-h-56 overflow-y-auto bg-white border border-[var(--ft-line)] rounded-lg shadow-lg"></div>
+                            class="hidden absolute z-10 mt-1 w-full max-h-56 overflow-y-auto bg-white border border-[var(--ft-line)] rounded-lg shadow-lg">
+                        </div>
                         <p id="acEmpPicked" class="hidden text-sm mt-1 font-semibold" style="color: var(--ft-ink);"></p>
                     </div>
                 @endif
@@ -32,7 +35,8 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" id="acAddAsset" class="ft-btn ft-btn-ghost">+ Lost / damaged asset</button>
+                        <button type="button" id="acAddAsset" class="ft-btn ft-btn-ghost">+ Lost / damaged
+                            asset</button>
                         <button type="button" id="acAddOther" class="ft-btn ft-btn-ghost">+ Other chargeable</button>
                     </div>
                     <p id="acSummary" class="text-sm font-semibold" style="color: var(--ft-ink);"></p>
@@ -200,7 +204,8 @@
             }
 
             function pickDefaultAsset(row, preselect) {
-                const taken = rows().filter(r => r !== row && r.dataset.kind === 'asset').map(r => f(r, 'asset_id').value);
+                const taken = rows().filter(r => r !== row && r.dataset.kind === 'asset').map(r => f(r, 'asset_id')
+                    .value);
                 const free = assets().find(a => !a.charged && !taken.includes(String(a.id)));
                 const sel = f(row, 'asset_id');
                 sel.value = preselect ? String(preselect) : (free ? String(free.id) : '');
@@ -222,7 +227,8 @@
                     f(row, 'justify').classList.toggle('hidden', !differs);
                     f(row, 'doc_req').classList.toggle('hidden', !differs);
                 } else {
-                    const t = (parseFloat(f(row, 'quantity').value) || 0) * (parseFloat(f(row, 'unit_cost').value) || 0);
+                    const t = (parseFloat(f(row, 'quantity').value) || 0) * (parseFloat(f(row, 'unit_cost').value) ||
+                    0);
                     f(row, 'total').value = t > 0 ? peso(t) : '';
                 }
             }
@@ -335,14 +341,17 @@
                     }
                     timer = setTimeout(async () => {
                         try {
-                            const res = await fetch(`/atd-masterlist/employees?q=${encodeURIComponent(q)}`, {
-                                headers: {
-                                    'Accept': 'application/json'
-                                }
-                            });
+                            const res = await fetch(
+                                `/atd-masterlist/employees?q=${encodeURIComponent(q)}`, {
+                                    headers: {
+                                        'Accept': 'application/json'
+                                    }
+                                });
                             const data = await res.json();
                             $('acEmpResults').innerHTML = data.results.length ?
-                                data.results.map(e => `<button type="button" class="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100" data-id="${e.id}" data-name="${esc(e.name)}">${esc(e.name)} <span class="text-xs text-gray-500">${esc(e.employee_code)}</span></button>`).join('') :
+                                data.results.map(e =>
+                                    `<button type="button" class="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100" data-id="${e.id}" data-name="${esc(e.name)}">${esc(e.name)} <span class="text-xs text-gray-500">${esc(e.employee_code)}</span></button>`
+                                    ).join('') :
                                 '<div class="px-3 py-2 text-sm text-gray-500">No employees found.</div>';
                             $('acEmpResults').classList.remove('hidden');
                         } catch (err) {
@@ -375,7 +384,8 @@
                         toast('Failed to load assigned assets', 'error');
                     }
                     // a different employee => every asset row starts over with that employee's assets
-                    rows().filter(r => r.dataset.kind === 'asset').forEach(r => f(r, 'asset_id').innerHTML = '');
+                    rows().filter(r => r.dataset.kind === 'asset').forEach(r => f(r, 'asset_id').innerHTML =
+                        '');
                     rows().filter(r => r.dataset.kind === 'asset').forEach(r => {
                         syncAssetSelects();
                         pickDefaultAsset(r, null);
@@ -401,12 +411,14 @@
                         fd.append(`${p}[asset_id]`, f(row, 'asset_id').value);
                         fd.append(`${p}[incident_date]`, f(row, 'incident_date').value);
                         fd.append(`${p}[amount]`, f(row, 'amount').value);
-                        fd.append(`${p}[adjustment_reason]`, f(row, 'adjustment_reason').value.trim());
+                        fd.append(`${p}[adjustment_reason]`, f(row, 'adjustment_reason').value
+                        .trim());
                         fd.append(`${p}[mark_asset_status]`, f(row, 'mark_status').checked ? 1 : 0);
                     } else {
                         fd.append(`${p}[item_type]`, 'other');
                         fd.append(`${p}[charge_category]`, f(row, 'charge_category').value);
-                        fd.append(`${p}[item_description]`, f(row, 'item_description').value.trim());
+                        fd.append(`${p}[item_description]`, f(row, 'item_description').value
+                    .trim());
                         fd.append(`${p}[incident_date]`, f(row, 'incident_date').value);
                         fd.append(`${p}[quantity]`, f(row, 'quantity').value);
                         fd.append(`${p}[unit_cost]`, f(row, 'unit_cost').value);
@@ -427,9 +439,11 @@
                     });
                     const data = await res.json().catch(() => ({}));
                     if (!res.ok) {
-                        let msg = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Request failed');
+                        let msg = data.errors ? Object.values(data.errors)[0][0] : (data.message ||
+                            'Request failed');
                         // "items.2.amount" -> "item 3 amount"
-                        msg = msg.replace(/items\.(\d+)\.([a-z_]+)/g, (m, i, name) => `item ${+i + 1} ${name.replace(/_/g, ' ')}`);
+                        msg = msg.replace(/items\.(\d+)\.([a-z_]+)/g, (m, i, name) =>
+                            `item ${+i + 1} ${name.replace(/_/g, ' ')}`);
                         throw new Error(msg);
                     }
                     closeAtdCharge();
