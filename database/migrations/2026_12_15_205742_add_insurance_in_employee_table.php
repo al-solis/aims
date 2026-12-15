@@ -14,7 +14,7 @@ return new class extends Migration {
             if (!Schema::hasColumn('employees', 'policy_name')) {
                 $table->string('policy_name')->nullable();
                 $table->string('policy_no')->nullable();
-                $table->decimal('policy_coverage')->default(0);
+                $table->decimal('policy_coverage', 15, 2)->default(0);
                 $table->date('policy_start')->nullable();
                 $table->date('policy_end')->nullable();
             }

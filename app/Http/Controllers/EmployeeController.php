@@ -239,7 +239,7 @@ class EmployeeController extends Controller
         $this->authorizeEmployee('create');
 
         $request->validate([
-            'idno' => ['required', 'regex:/^[0-9]{4,10}$/', Rule::unique('employees', 'employee_code')],
+            'idno' => ['required', 'regex:/^[0-9]{4,10}$/', 'unique:employees,employee_code'],
             'fname' => 'required|string|max:50',
             'mname' => 'nullable|string|max:50',
             'lname' => 'required|string|max:50',
@@ -251,9 +251,9 @@ class EmployeeController extends Controller
             'bday' => 'nullable|date',
             'email' => 'nullable|email|max:100',
             'mobile' => 'nullable|string|max:15',
-            'position_id' => 'nullable|exist:positions,id',
-            'location_id' => 'nullable|exist:locations,id',
-            'department_id' => 'nullable|exist:departments,id',
+            'position_id' => 'nullable|exists:positions,id',
+            'location_id' => 'nullable|exists:locations,id',
+            'department_id' => 'nullable|exists:departments,id',
             'employment_type' => 'required|integer|in:1,2,3,4',
             'monthly_salary' => 'nullable|numeric|min:0',
             'daily_rate' => 'nullable|numeric|min:0',
@@ -320,7 +320,7 @@ class EmployeeController extends Controller
                 'pagibig_rate' => $request->pagibig_rate,
                 'policy_name' => $request->policy_name,
                 'policy_no' => $request->policy_no,
-                'policy_coverage' => $request->policy_coverage,
+                'policy_coverage' => $request->policy_coverage ?? 0,
                 'policy_start' => $request->policy_start,
                 'policy_end' => $request->policy_end,
                 'email' => $request->email,
@@ -376,7 +376,7 @@ class EmployeeController extends Controller
         $this->authorizeEmployee('update');
 
         $request->validate([
-            'idno' => ['required', 'regex:/^[0-9]{4,10}$/', Rule::unique('employees', 'employee_code')->ignore($employee->id ?? null)],
+            'idno' => ['required', 'regex:/^[0-9]{4,10}$/', 'exists:employees,employee_code'],
             'fname' => 'required|string|max:50',
             'mname' => 'nullable|string|max:50',
             'lname' => 'required|string|max:50',
