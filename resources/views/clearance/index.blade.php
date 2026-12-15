@@ -5,7 +5,7 @@
         use Illuminate\Support\Facades\Auth;
         use Illuminate\Support\Str;
     @endphp
-    <div class="ft-page p-6 space-y-6 max-w-7xl mx-auto">
+    <div class="ft-page p-6 space-y-6 max-w-8xl mx-auto">
 
         <div class="ft-card">
             <div class="ft-card-head">
@@ -145,15 +145,15 @@
                     <table class="ft-table">
                         <thead>
                             <tr>
-                                <th scope="col" class="w-[90px]">Request ID</th>
+                                <th scope="col" class="w-[110px]">Request ID</th>
                                 <th scope="col" class="w-[180px]">Employee</th>
                                 <th scope="col" class="w-[150px]">Department</th>
                                 <th scope="col" class="w-[200px]">Type</th>
                                 <th scope="col" class="w-[80px]">Expected Date</th>
-                                <th scope="col" class="w-[100px]">Status</th>
-                                <th scope="col" class="w-[120px]">Approver</th>
-                                <th scope="col" class="w-[22    0px]">Current Approver</th>
-                                <th scope="col" class="text-right w-[60px]">Assets</th>
+                                <th scope="col" class="w-[170px]">Status</th>
+                                <th scope="col" class="w-[170px]">Approver</th>
+                                <th scope="col" class="w-[180px]">Current Approver</th>
+                                <th scope="col" class="text-right w-[50px]">Assets</th>
                                 <th scope="col" class="text-right w-[180px]">Value</th>
                                 <th scope="col" class="text-center w-[50px]">Actions</th>
                             </tr>
@@ -456,7 +456,8 @@
                             <div class="sm:col-span-1">
                                 <label for="expected_date" class="ft-label">Expected Date <span
                                         class="text-red-600">*</span></label>
-                                <input type="date" name="expected_date" id="expected_date" class="ft-field" required>
+                                <input type="date" name="expected_date" id="expected_date" class="ft-field"
+                                    value="{{ now()->format('Y-m-d') }}" required>
                             </div>
 
                             <div class="sm:col-span-2">

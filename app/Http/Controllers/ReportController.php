@@ -36,6 +36,7 @@ use App\Models\budget_approval;
 use App\Models\mdr_exc_loc;
 use App\Models\NumberSequence;
 use App\Models\report_file;
+use App\Models\employee_status;
 
 class ReportController extends Controller
 {
@@ -51,10 +52,25 @@ class ReportController extends Controller
         })->get();
         $suppliers = Supplier::orderBy('name')->get();
         $employees = Employee::orderBy('last_name')->get();
+        $sig1 = Employee::orderByRaw('last_name ASC, first_name ASC, middle_name ASC')->get();
+        $sig2 = Employee::orderByRaw('last_name ASC, first_name ASC, middle_name ASC')->get();
+        $sig3 = Employee::orderByRaw('last_name ASC, first_name ASC, middle_name ASC')->get();
+        $employeeStatuses = employee_status::orderBy('name')->get();
 
         return view(
             'reports.index',
-            compact('categories', 'suppliesCategories', 'locations', 'vehicles', 'suppliers', 'employees')
+            compact(
+                'categories',
+                'suppliesCategories',
+                'locations',
+                'vehicles',
+                'suppliers',
+                'employees',
+                'sig1',
+                'sig2',
+                'sig3',
+                'employeeStatuses',
+            )
         );
     }
 
@@ -1270,10 +1286,19 @@ class ReportController extends Controller
     public function dutyDetailOrderReport(Request $request)
     {
         $this->authorizeReport('duty-detail-order');
-        // dd($request->all());
+        $request->validate([
+            'location' => 'required|exists:locations,id',
+            'from_date' => 'required|date',
+            'to_date' => 'required|date|after_or_equal:from_date',
+            'sig1' => 'nullable|exists:employees,id',
+            'sig2' => 'nullable|exists:employees,id',
+        ]);
+
         $pLocation = Location::find($request->location)->name ?? 'All Locations';
         $pFromDate = $request->from_date ?? '';
         $pToDate = $request->to_date ?? '';
+        $sig1 = $this->resolveSignatureEmployee($request->sig1);
+        $sig2 = $this->resolveSignatureEmployee($request->sig2);
 
         $withDDOSetup = ddo_header::where('location_id', $request->location)
             ->exists();
@@ -1493,7 +1518,9 @@ class ReportController extends Controller
                 'pToDate',
                 'pLocation',
                 'ddoFormatted',
-                'formSeries'
+                'formSeries',
+                'sig1',
+                'sig2',
             )
         )->setPaper('letter', 'portrait');
 
@@ -2105,6 +2132,25 @@ class ReportController extends Controller
     {
         $series = NumberSequence::whereRaw('LOWER(form_code) = LOWER(?)', [$formCode])->first();
         return $series ? $series->prefix : '';
+    }
+
+    private function resolveSignatureEmployee($employeeId): ?Employee
+    {
+        if (!$employeeId) {
+            return null;
+        }
+
+        return Employee::select(
+            'id',
+            'employee_code',
+            'first_name',
+            'middle_name',
+            'last_name',
+            'position_id',
+            'location_id',
+        )
+            ->with('location:id,name')
+            ->find($employeeId);
     }
 
 }

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use App\Models\employee as Employee;
 use App\Models\location as Location;
 use App\Models\id_type as IdType;
@@ -21,6 +22,7 @@ use App\Models\unused_sequence;
 use App\Models\document_type;
 use App\Models\employee_status;
 use App\Models\position;
+use App\Models\department;
 
 class EmployeeController extends Controller
 {
@@ -51,7 +53,7 @@ class EmployeeController extends Controller
         $searchtype = $request->query('searchtype');
         $searchPosition = $request->query('searchPosition');
 
-        $locations = Location::orderByRaw('LTRIM(RTRIM(name)) ASC')->get();
+        $locations = Location::where('status', 1)->orderByRaw('LTRIM(RTRIM(name)) ASC')->get();
         $query = Employee::query();
         $totalEmployees = Employee::count();
         $activeEmployees = Employee::whereIn('status_id', [1, 11])->count();
@@ -59,7 +61,8 @@ class EmployeeController extends Controller
         $inactiveEmployees = Employee::whereIn('status_id', [3, 4, 5, 6, 7, 8, 9, 12])->count();
 
         $employeeStatuses = employee_status::orderBy('name')->get();
-        $positions = position::orderBy('name')->get();
+        $positions = position::where('is_active', 1)->orderBy('name')->get();
+        $departments = department::where('is_active', 1)->orderBy('name')->get();
 
         $docTypes = document_type::where('is_active', 1)->get();
 
@@ -75,16 +78,16 @@ class EmployeeController extends Controller
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('last_name', 'like', '%' . $search . '%');
-                $q->orWhere('first_name', 'like', '%' . $search . '%');
-                $q->orWhere('middle_name', 'like', '%' . $search . '%');
-                $q->orWhere('employee_code', 'like', '%' . $search . '%');
-                $q->orWhere('position', 'like', '%' . $search . '%');
+                $q->whereLike('last_name', "%{$search}%");
+                $q->orWhereLike('first_name', "%{$search}%");
+                $q->orWhereLike('middle_name', "%{$search}%");
+                $q->orWhereLike('employee_code', "%{$search}%");
+                $q->orWhereLike('position', "%{$search}%");
                 // $q->orWhereHas('location', function ($locQuery) use ($search) {
                 //     $locQuery->where('name', 'like', '%' . $search . '%');
                 // }, '=', 0);
-                $q->orWhere('email', 'like', '%' . $search . '%');
-                $q->orWhere('mobile', 'like', '%' . $search . '%');
+                $q->orWhereLike('email', "%{$search}%");
+                $q->orWhereLike('mobile', "%{$search}%");
             });
         }
 
@@ -125,6 +128,7 @@ class EmployeeController extends Controller
         return view('employee.index', compact(
             'employees',
             'locations',
+            'departments',
             'employeeStatuses',
             'positions',
             'totalEmployees',
@@ -204,6 +208,7 @@ class EmployeeController extends Controller
             'canDelete' => $canDelete,
             'locations' => Location::orderByRaw('LTRIM(RTRIM(name)) ASC')->get(),
             'positions' => position::where('is_active', 1)->orderBy('name')->get(),
+            'departments' => department::where('is_active', 1)->orderBy('name')->get(),
             'employeeStatuses' => employee_status::where('is_active', 1)->orderBy('name')->get(),
         ]);
     }
@@ -224,6 +229,7 @@ class EmployeeController extends Controller
             'idTypes' => IdType::where('is_active', 1)->get(),
             'employeeIds' => EmployeeId::where('employee_id', $employee->id)->get(),
             'positions' => position::where('is_active', 1)->orderBy('name')->get(),
+            'departments' => department::where('is_active', 1)->orderBy('name')->get(),
             'employeeStatuses' => employee_status::where('is_active', 1)->orderBy('name')->get(),
         ]);
     }
@@ -233,7 +239,7 @@ class EmployeeController extends Controller
         $this->authorizeEmployee('create');
 
         $request->validate([
-            'idno' => 'required|string|max:20|unique:employees,employee_code',
+            'idno' => ['required', 'regex:/^[0-9]{4,10}$/', Rule::unique('employees', 'employee_code')],
             'fname' => 'required|string|max:50',
             'mname' => 'nullable|string|max:50',
             'lname' => 'required|string|max:50',
@@ -245,14 +251,17 @@ class EmployeeController extends Controller
             'bday' => 'nullable|date',
             'email' => 'nullable|email|max:100',
             'mobile' => 'nullable|string|max:15',
-            'position' => 'nullable|string|max:60',
-            'department' => 'nullable',
+            'position_id' => 'nullable|exist:positions,id',
+            'location_id' => 'nullable|exist:locations,id',
+            'department_id' => 'nullable|exist:departments,id',
             'employment_type' => 'required|integer|in:1,2,3,4',
             'monthly_salary' => 'nullable|numeric|min:0',
             'daily_rate' => 'nullable|numeric|min:0',
             'sss_rate' => 'nullable|numeric|min:0',
             'philhealth_rate' => 'nullable|numeric|min:0',
             'pagibig_rate' => 'nullable|numeric|min:0',
+            'policy_name' => 'nullable|string|max:255',
+            'policy_no' => 'nullable|string|max:50',
             'address' => 'nullable|string|max:255',
             'city' => 'nullable|string|max:50',
             'state' => 'nullable|string|max:50',
@@ -300,14 +309,20 @@ class EmployeeController extends Controller
                 'first_name' => $request->fname,
                 'middle_name' => $request->mname,
                 'last_name' => $request->lname,
-                'position' => $request->position,
-                'location_id' => $request->department ?? null,
+                'position_id' => $request->position_id,
+                'location_id' => $request->location_id ?? null,
+                'department_id' => $request->department_id ?? null,
                 'employment_type' => $request->employment_type,
                 'monthly_salary' => $request->monthly_salary,
                 'daily_rate' => $request->daily_rate,
                 'sss_rate' => $request->sss_rate,
                 'philhealth_rate' => $request->philhealth_rate,
                 'pagibig_rate' => $request->pagibig_rate,
+                'policy_name' => $request->policy_name,
+                'policy_no' => $request->policy_no,
+                'policy_coverage' => $request->policy_coverage,
+                'policy_start' => $request->policy_start,
+                'policy_end' => $request->policy_end,
                 'email' => $request->email,
                 'mobile' => $request->mobile,
                 'hire_date' => $request->date,
@@ -361,7 +376,7 @@ class EmployeeController extends Controller
         $this->authorizeEmployee('update');
 
         $request->validate([
-            'idno' => 'required|string|max:20|unique:employees,employee_code,' . $employee->id,
+            'idno' => ['required', 'regex:/^[0-9]{4,10}$/', Rule::unique('employees', 'employee_code')->ignore($employee->id ?? null)],
             'fname' => 'required|string|max:50',
             'mname' => 'nullable|string|max:50',
             'lname' => 'required|string|max:50',
@@ -373,14 +388,17 @@ class EmployeeController extends Controller
             'bday' => 'nullable|date',
             'email' => 'nullable|email|max:100',
             'mobile' => 'nullable|string|max:15',
-            'position' => 'nullable|string|max:60',
-            'department' => 'nullable',
+            'position_id' => 'nullable|exists:positions,id',
+            'department_id' => 'nullable|exists:departments,id',
+            'location_id' => 'nullable|exists:locations,id',
             'employment_type' => 'required|integer|in:1,2,3,4',
             'monthly_salary' => 'nullable|numeric|min:0',
             'daily_rate' => 'nullable|numeric|min:0',
             'sss_rate' => 'nullable|numeric|min:0',
             'philhealth_rate' => 'nullable|numeric|min:0',
             'pagibig_rate' => 'nullable|numeric|min:0',
+            'policy_name' => 'nullable|string|max:255',
+            'policy_no' => 'nullable|string|max:50',
             'address' => 'nullable|string|max:255',
             'city' => 'nullable|string|max:50',
             'state' => 'nullable|string|max:50',
@@ -437,14 +455,20 @@ class EmployeeController extends Controller
                 'last_name' => $request->lname,
                 'gender' => $request->gender,
                 'marital_status' => $request->marital_status,
-                'position' => $request->position,
-                'location_id' => $request->department ?? null,
+                'position_id' => $request->position_id,
+                'location_id' => $request->location_id ?? null,
+                'department_id' => $request->department_id ?? null,
                 'employment_type' => $request->employment_type,
                 'monthly_salary' => $request->monthly_salary,
                 'daily_rate' => $request->daily_rate,
                 'sss_rate' => $request->sss_rate,
                 'philhealth_rate' => $request->philhealth_rate,
                 'pagibig_rate' => $request->pagibig_rate,
+                'policy_name' => $request->policy_name,
+                'policy_no' => $request->policy_no,
+                'policy_coverage' => $request->policy_coverage ?? 0,
+                'policy_start' => $request->policy_start,
+                'policy_end' => $request->policy_end,
                 'email' => $request->email,
                 'mobile' => $request->mobile,
                 'hire_date' => $request->date,

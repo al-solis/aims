@@ -12,7 +12,7 @@ return new class extends Migration {
     {
         Schema::create('duty_orders', function (Blueprint $table) {
             $table->id();
-            $table->string('order_number', 30)->unique(); //e.g. July 2025-001
+            $table->string('order_number', 50)->unique(); //e.g. July 2025-001
             $table->unsignedBigInteger('employee_id');
             $table->foreign('employee_id')->references('id')->on('employees');
             $table->unsignedBigInteger('asset_id');

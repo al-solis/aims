@@ -47,11 +47,11 @@ class LocationController extends Controller
 
         if ($search) {
             $query->where(function (Builder $q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%');
-                $q->orWhere('code', 'like', '%' . $search . '%');
-                $q->orWhere('description', 'like', '%' . $search . '%');
-                $q->orWhere('address', 'like', '%' . $search . '%');
-                $q->orWhere('contact_number', 'like', '%' . $search . '%');
+                $q->whereLike('name', "%{$search}%");
+                $q->orWhereLike('code', "%{$search}%");
+                $q->orWhereLike('description', "%{$search}%");
+                $q->orWhereLike('address', "%{$search}%");
+                $q->orWhereLike('contact_number', "%{$search}%");
             });
         }
 

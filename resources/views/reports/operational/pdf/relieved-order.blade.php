@@ -45,12 +45,14 @@
     {{-- NOTE: placeholder wording - replace with your company's official relieved-order instructions --}}
     <div class="instructions">
         <ol>
-            <li>Subject security guard should report to PSAI HEADQUARTERS for orientation prior fro re-assignment to the
+            <li>Subject security guard should report to {{ $company->trade_name ?? '' }} HEADQUARTERS for orientation
+                prior fro re-assignment to the
                 client.</li>
             <li>Relieved security guard(s) should report immediately to his new assignment without fail.</li>
             <li>Security guards who fail to comply to instruction No. 1 & 2 shall be penalized for Absence Without Leave
                 (AWOL)</li>
-            <li>Security guards who came from a Leave of Absence should report to the PSAI office and acquire assignment
+            <li>Security guards who came from a Leave of Absence should report to the
+                {{ $company->trade_name ?? 'Main' }} office and acquire assignment
                 orders before assuming his post.</li>
         </ol>
     </div>

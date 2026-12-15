@@ -306,7 +306,7 @@ return new class extends Migration {
             'icon' => 'bi bi-collection',
             'img' => null,
             'src' => null,
-            'sequence' => 2,
+            'sequence' => 5,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -321,7 +321,7 @@ return new class extends Migration {
             'icon' => 'bi bi-geo-alt',
             'img' => null,
             'src' => null,
-            'sequence' => 3,
+            'sequence' => 6,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -336,7 +336,7 @@ return new class extends Migration {
             'icon' => 'bi bi-folder',
             'img' => null,
             'src' => null,
-            'sequence' => 4,
+            'sequence' => 7,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -351,7 +351,7 @@ return new class extends Migration {
             'icon' => 'bi bi-key',
             'img' => null,
             'src' => null,
-            'sequence' => 5,
+            'sequence' => 8,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -366,7 +366,7 @@ return new class extends Migration {
             'icon' => 'bi bi-file-earmark',
             'img' => null,
             'src' => null,
-            'sequence' => 6,
+            'sequence' => 9,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -381,7 +381,7 @@ return new class extends Migration {
             'icon' => 'bi bi-person-vcard',
             'img' => null,
             'src' => null,
-            'sequence' => 7,
+            'sequence' => 10,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -396,7 +396,7 @@ return new class extends Migration {
             'icon' => 'bi bi-cart',
             'img' => null,
             'src' => null,
-            'sequence' => 8,
+            'sequence' => 11,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -411,7 +411,7 @@ return new class extends Migration {
             'icon' => 'bi bi-rulers',
             'img' => null,
             'src' => null,
-            'sequence' => 9,
+            'sequence' => 12,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -426,7 +426,7 @@ return new class extends Migration {
             'icon' => 'bi bi-truck',
             'img' => null,
             'src' => null,
-            'sequence' => 10,
+            'sequence' => 13,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -441,7 +441,7 @@ return new class extends Migration {
             'icon' => 'bi bi-geo-alt',
             'img' => null,
             'src' => null,
-            'sequence' => 11,
+            'sequence' => 14,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -456,7 +456,7 @@ return new class extends Migration {
             'icon' => 'bi bi-check-circle',
             'img' => null,
             'src' => null,
-            'sequence' => 12,
+            'sequence' => 15,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -471,7 +471,7 @@ return new class extends Migration {
             'icon' => 'bi bi-wallet',
             'img' => null,
             'src' => null,
-            'sequence' => 13,
+            'sequence' => 16,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -486,7 +486,7 @@ return new class extends Migration {
             'icon' => 'bi bi-person',
             'img' => null,
             'src' => null,
-            'sequence' => 14,
+            'sequence' => 17,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()
@@ -501,7 +501,7 @@ return new class extends Migration {
             'icon' => 'bi bi-shield',
             'img' => null,
             'src' => null,
-            'sequence' => 15,
+            'sequence' => 18,
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now()

@@ -12,7 +12,7 @@ return new class extends Migration {
     {
         Schema::create('transfers', function (Blueprint $table) {
             $table->id();
-            $table->string('code', 20)->unique('code');
+            $table->string('code', 50)->unique('code');
             $table->date('date')->nullable(false);
             $table->string('description', 255)->nullable();
             $table->unsignedBigInteger('created_by');

@@ -47,11 +47,11 @@ class SuppliesController extends Controller
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('code', 'like', '%' . $search . '%')
-                    ->orWhere('description', 'like', '%' . $search . '%')
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('code', "%{$search}%")
+                    ->orWhereLike('description', "%{$search}%")
                     ->orWhereHas('uom', function ($q2) use ($search) {
-                        $q2->where('code', 'like', '%' . $search . '%');
+                        $q2->whereLike('code', "%{$search}%");
                     });
             });
         }
@@ -68,7 +68,8 @@ class SuppliesController extends Controller
             $query->where('status', $searchstatus);
         }
 
-        $supplies = $query->paginate(config('app.paginate'))
+        $supplies = $query->orderBy('created_at', 'desc')
+            ->paginate(config('app.paginate'))
             ->appends('search', $search)
             ->appends('searchcat', $searchcat)
             ->appends('searchsupplier', $searchsupplier)

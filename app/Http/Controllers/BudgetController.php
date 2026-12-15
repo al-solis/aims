@@ -48,9 +48,9 @@ class BudgetController extends Controller
         $query = budget_header::with('location', 'requester');
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('apv_no', 'like', '%' . $search . '%')
-                    ->orWhere('purpose', 'like', '%' . $search . '%')
-                    ->orWhere('remarks', 'like', '%' . $search . '%');
+                $q->whereLike('apv_no', "%{$search}%")
+                    ->orWhereLike('purpose', "%{$search}%")
+                    ->orWhereLike('remarks', "%{$search}%");
             });
         }
         if ($searchLocation) {
@@ -70,7 +70,9 @@ class BudgetController extends Controller
             }
         }
 
-        $budgets = $query->with('budgetDetails')->paginate(config('app.paginate'));
+        $budgets = $query->with('budgetDetails')
+            ->orderBy('created_at', 'desc')
+            ->paginate(config('app.paginate'));
 
         $userLocation = DB::table('users as u')
             ->leftJoin('employees as e', 'u.employee_code', '=', 'e.employee_code')

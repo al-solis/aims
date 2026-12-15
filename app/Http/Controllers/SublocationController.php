@@ -31,9 +31,9 @@ class SublocationController extends Controller
         if ($search) {
             $query->where('location_id', $locationId)
                 ->where(function ($q) use ($search) {
-                    $q->where('name', 'like', '%' . $search . '%')
-                        ->orWhere('code', 'like', '%' . $search . '%')
-                        ->orWhere('description', 'like', '%' . $search . '%');
+                    $q->whereLike('name', "%{$search}%")
+                        ->orWhereLike('code', "%{$search}%")
+                        ->orWhereLike('description', "%{$search}%");
                 });
         } else {
             $query->where('location_id', $locationId);

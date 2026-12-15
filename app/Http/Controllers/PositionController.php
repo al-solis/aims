@@ -39,9 +39,9 @@ class PositionController extends Controller
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%');
-                $q->orWhere('description', 'like', '%' . $search . '%');
-                $q->orWhere('code', 'like', '%' . $search . '%');
+                $q->whereLike('name', "%{$search}%");
+                $q->orWhereLike('description', "%{$search}%");
+                $q->orWhereLike('code', "%{$search}%");
             });
         }
 

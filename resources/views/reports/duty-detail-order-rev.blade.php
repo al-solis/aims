@@ -84,15 +84,16 @@
             <strong>
                 DUTY DETAIL ORDER NO.
                 <u>{{ $ddoFormatted }}</u>
+                Date: {{ Carbon::now()->format('F d, Y') }}
             </strong>
         </div>
 
-        <div style="text-align: right">
+        {{-- <div style="text-align: right">
             Date:
             <strong>
                 <u>{{ Carbon::now()->format('j F Y') }}</u>
             </strong>
-        </div>
+        </div> --}}
     </div>
 
     <div class="no-space">
@@ -111,15 +112,16 @@
             <strong><u>{{ Carbon::parse($pFromDate)->format('F j, Y') }} </u></strong> to
             <strong><u>{{ Carbon::parse($pToDate)->format('F j, Y') }}</u></strong>
         </p>
-        <p>4. The following security guards (SGs) are hereby assigned to render post security service duties in places
+        <p>4. Authorized Bonded Firearms Custodian: <strong><u>MR. ROWIE GUTIERREZ</u></strong></p>
+        <p>5. The following security guards (SGs) are hereby assigned to render post security service duties in places
             indicated and are hereby issued agency/company owned firearms (FA's);</p>
     </div>
 
     {{-- DETAILS --}}
     <div>
         @forelse ($pages as $pageIndex => $pageUnits)
-            <table class="ddo-table {{ $pageIndex > 0 ? 'page-break' : '' }}" border="1" cellspacing="0"
-                cellpadding="5" style="width:100%; border-collapse:collapse; text-align:center;">
+            <table class="ddo-table {{ $pageIndex > 0 ? 'page-break' : '' }}" border="1" cellspacing="0" cellpadding="5"
+                style="width:100%; border-collapse:collapse; text-align:center;">
                 <thead>
                     <tr>
                         <th rowspan="2">NAME OF GUARDS</th>
@@ -245,52 +247,102 @@
         <p>6. For strict compliance.</p>
     </div>
 
-    {{-- SIGNATURES --}}
-    <div class="footer">
+    @php
+        $signatureDataUri = function ($emp) {
+            $code = trim($emp->employee_code ?? '');
 
-        <table style="width: 100%; border: none; margin-top: 20px;">
-            <tr>
-                {{-- LEFT SIGNATORY --}}
-                <td style="width: 50%; border: none; text-align: center; vertical-align: bottom;">
+            if ($code === '') {
+                return null;
+            }
 
-                    <div class="signature-area">
-                        <img src="{{ public_path('images/DDO1.png') }}" class="signature-image">
+            $path = public_path("images/{$code}.png");
 
-                        <div class="signature-line"></div>
+            if (!is_file($path)) {
+                return null;
+            }
+
+            $mime = mime_content_type($path) ?: 'image/png';
+
+            return "data:{$mime};base64," . base64_encode(file_get_contents($path));
+        };
+
+        $sig1Img = $signatureDataUri($sig1);
+        $sig2Img = $signatureDataUri($sig2);
+    @endphp
+
+    @php
+        // Build a display name + position from an Employee model (or null)
+        $sigBlock = function ($emp, $label) {
+            if (!$emp) {
+                return [
+                    'name' => '_________________________',
+                    'position' => $label,
+                ];
+            }
+
+            $name = trim(
+                preg_replace(
+                    '/\s+/',
+                    ' ',
+                    sprintf('%s, %s %s', $emp->last_name, $emp->first_name, $emp->middle_name ?? ''),
+                ),
+            );
+
+            return [
+                'name' => $name,
+                'position' => optional($emp->position)->description ?: $emp->position ?? $label,
+            ];
+        };
+
+        $s1 = $sigBlock($sig1, 'Authorized Bonded Firearms Custodian/ Licensee');
+        $s2 = $sigBlock($sig2, 'Operations Manager');
+    @endphp
+
+    <table width="100%" style="margin-top:40px; border:0;" class="no-border-table">
+        <tr>
+            {{-- ── Signature 1 (always on the left) ─────────────────────── --}}
+            <td width="50%" align="center" style="border:0; vertical-align:bottom; padding:0;">
+                <div style="position: relative; height: 95px; width:100%;">
+
+                    {{-- Printed name + position (drawn first, sits at bottom) --}}
+                    <div style="position:absolute; left:0; right:0; bottom:0; text-align:center;">
+                        <div style="font-weight:bold; text-decoration:underline;">{{ $s1['name'] }}</div>
+                        <div>{{ $s1['position'] }}</div>
                     </div>
 
-                    <div class="signature-name">
-                        {{ env('DDO_SIG1') }}
+                    {{-- Signature image overlapping the name (drawn last) --}}
+                    @if ($sig1Img)
+                        <img src="{{ $sig1Img }}" alt=""
+                            style="position:absolute;
+                                left:50%; margin-left:-90px;
+                                bottom:18px;
+                                width:180px; height:60px;">
+                    @endif
+                </div>
+            </td>
+
+            {{-- ── Signature 2 (right half) — rendered empty if not selected --}}
+            <td width="50%" align="center" style="border:0; vertical-align:bottom; padding:0;">
+                @if ($sig2)
+                    <div style="position: relative; height: 95px; width:100%;">
+
+                        <div style="position:absolute; left:0; right:0; bottom:0; text-align:center;">
+                            <div style="font-weight:bold; text-decoration:underline;">{{ $s2['name'] }}</div>
+                            <div>{{ $s2['position'] }}</div>
+                        </div>
+
+                        @if ($sig2Img)
+                            <img src="{{ $sig2Img }}" alt=""
+                                style="position:absolute;
+                                    left:50%; margin-left:-90px;
+                                    bottom:18px;
+                                    width:180px; height:60px;">
+                        @endif
                     </div>
-
-                    <div class="signature-position">
-                        {{ env('DDO_SIG1_POSITION') }}
-                    </div>
-
-                </td>
-
-                {{-- RIGHT SIGNATORY --}}
-                <td style="width: 50%; border: none; text-align: center; vertical-align: bottom;">
-
-                    <div class="signature-area">
-                        <img src="{{ public_path('images/DDO2.png') }}" class="signature-image">
-
-                        <div class="signature-line"></div>
-                    </div>
-
-                    <div class="signature-name">
-                        {{ env('DDO_SIG2') }}
-                    </div>
-
-                    <div class="signature-position">
-                        {{ env('DDO_SIG2_POSITION') }}
-                    </div>
-
-                </td>
-            </tr>
-        </table>
-
-    </div>
+                @endif
+            </td>
+        </tr>
+    </table>
 
     <script type="text/php">
         if (isset($pdf)) {

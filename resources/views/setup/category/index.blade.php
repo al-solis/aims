@@ -252,7 +252,7 @@
                                 <label for="asset_code" class="ft-label">Asset Code <span
                                         class="text-red-600">*</span></label>
                                 <input type="text" name="asset_code" id="asset_code" class="ft-field"
-                                    placeholder="e.g. FA" required>
+                                    placeholder="e.g. FA" minlength="1" maxlength="10" required>
                             </div>
                             <div class="sm:col-span-1">
                                 <label for="name" class="ft-label">Name <span class="text-red-600">*</span></label>
@@ -329,7 +329,7 @@
                                 <label for="edit_asset_code" class="ft-label">Asset Code <span
                                         class="text-red-600">*</span></label>
                                 <input type="text" name="edit_asset_code" id="edit_asset_code" class="ft-field"
-                                    placeholder="e.g. FA" required>
+                                    placeholder="e.g. FA" minlength="1" maxlength="10" required>
                             </div>
                             <div class="sm:col-span-1">
                                 <label for="edit_name" class="ft-label">Name <span class="text-red-600">*</span></label>

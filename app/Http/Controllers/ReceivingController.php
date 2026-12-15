@@ -45,11 +45,11 @@ class ReceivingController extends Controller
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('transaction_number', 'like', '%' . $search . '%')
-                    ->orWhere('reference', 'like', '%' . $search . '%')
-                    ->orWhere('description', 'like', '%' . $search . '%')
+                $q->whereLike('transaction_number', "%{$search}%")
+                    ->orWhereLike('reference', "%{$search}%")
+                    ->orWhereLike('description', "%{$search}%")
                     ->orWhereHas('supplier', function ($q2) use ($search) {
-                        $q2->where('name', 'like', '%' . $search . '%');
+                        $q2->whereLike('name', "%{$search}%");
                     });
             });
         }

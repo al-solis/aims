@@ -55,9 +55,9 @@ class DdoHeaderController extends Controller
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->whereHas('location', function ($subq) use ($search) {
-                    $subq->where('name', 'like', '%' . $search . '%');
+                    $subq->whereLike('name', "%{$search}%");
                 })
-                    ->orWhere('remarks', 'like', '%' . $search . '%');
+                    ->orWhereLike('remarks', "%{$search}%");
             });
         }
 

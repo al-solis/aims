@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\category;
 use App\Models\location;
 use App\Models\employee;
+use App\Models\supplier;
 
 class asset extends Model
 {
@@ -18,6 +19,14 @@ class asset extends Model
         'category_id',
         'subcategory',
         'cost',
+        'pms_date',
+        'function_test',
+        'supplier_id',
+        'etr_no',
+        'placed_in_service_date',
+        'depreciation_start_months',
+        'useful_life_months',
+        'salvage_value',
         'purchase_date',
         'status',
         'manufacturer',
@@ -62,5 +71,10 @@ class asset extends Model
     public function canBeTransferred()
     {
         return in_array($this->status, [1, 2, 3]);
+    }
+
+    public function supplier()
+    {
+        return $this->belongsTo(supplier::class, 'supplier_id');
     }
 }

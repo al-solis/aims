@@ -12,7 +12,7 @@ return new class extends Migration {
     {
         Schema::create('assets', function (Blueprint $table) {
             $table->id();
-            $table->string('asset_code', 15);
+            $table->string('asset_code', 50);
             $table->string('name', 50);
             $table->string('description', 150)->nullable();
 

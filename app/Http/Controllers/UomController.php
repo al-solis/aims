@@ -37,9 +37,9 @@ class UomController extends Controller
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%');
-                $q->orWhere('code', 'like', '%' . $search . '%');
-                $q->orWhere('base_uom', 'like', '%' . $search . '%');
+                $q->whereLike('name', "%{$search}%");
+                $q->orWhereLike('code', "%{$search}%");
+                $q->orWhereLike('base_uom', "%{$search}%");
             });
         }
 

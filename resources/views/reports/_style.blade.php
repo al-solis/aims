@@ -46,7 +46,7 @@
     }
 
     .title-bar {
-        background-color: #f8cbad;
+        /* background-color: #f8cbad; */
         text-align: center;
         font-weight: bold;
         font-size: 14px;

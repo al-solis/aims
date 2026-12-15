@@ -39,9 +39,9 @@ class CategoryController extends Controller
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%');
-                $q->orWhere('description', 'like', '%' . $search . '%');
-                $q->orWhere('asset_code', 'like', '%' . $search . '%');
+                $q->whereLike('name', "%{$search}%");
+                $q->orWhereLike('description', "%{$search}%");
+                $q->orWhereLike('asset_code', "%{$search}%");
             });
         }
 

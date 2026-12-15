@@ -52,7 +52,7 @@
         }
     </style>
 
-    <div class="ft-page max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-6 mx-auto">
+    <div class="ft-page max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-6 mx-auto">
 
         {{-- Alerts --}}
         @if ($errors->any())
@@ -115,13 +115,19 @@
                                 <li class="me-1" role="presentation">
                                     <button class="ft-tab" id="dependentinfo-tab" data-tabs-target="#dependentinfo"
                                         type="button" role="tab" aria-controls="dependentinfo"
-                                        aria-selected="false">Dependent</button>
+                                        aria-selected="false">Insurance</button>
                                 </li>
 
                                 <li class="me-1" role="presentation">
                                     <button class="ft-tab" id="history-tab" data-tabs-target="#history" type="button"
                                         role="tab" aria-controls="history" aria-selected="false">Employment
                                         History</button>
+                                </li>
+
+                                <li class="me-1" role="presentation">
+                                    <button class="ft-tab" id="credentials-tab" data-tabs-target="#credentials"
+                                        type="button" role="tab" aria-controls="credentials"
+                                        aria-selected="false">Skills &amp; Credentials</button>
                                 </li>
                             @endif
                         </ul>
@@ -179,7 +185,10 @@
                                                     class="text-red-600">*</span></label>
                                             <input type="text" name="idno" id="idno"
                                                 value="{{ old('idno', $employee->employee_code ?? $employeeNumber) }}"
-                                                class="ft-field" placeholder="e.g. 001-26, 2026-00001" required>
+                                                class="ft-field" minlength="4" maxlength="10" inputmode="numeric"
+                                                pattern="[0-9]+"
+                                                oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)"
+                                                placeholder="e.g. 3780" required>
                                             <small id="id-feedback" class="text-red-500 text-xs mb-1 hidden">
                                                 ID number already exists in another record.
                                             </small>
@@ -205,7 +214,7 @@
                                         </div>
 
                                         <div>
-                                            <label for="termination_date" class="ft-label">Termination Date</label>
+                                            <label for="termination_date" class="ft-label">Separated Date</label>
                                             <input type="date" name="termination_date" id="termination_date"
                                                 value="{{ old('termination_date', $employee->termination_date ?? '') }}"
                                                 class="ft-field">
@@ -375,20 +384,31 @@
                                         @endforeach
                                     </select>
                                 </div>
+
                                 <div class="w-full">
-                                    <label for="department" class="ft-label">Department</label>
-                                    <select name="department" id="department" class="ft-field">
-                                        <option selected="" value="">Select Department/ Location</option>
+                                    <label for="department_id" class="ft-label">Department</label>
+                                    <select name="department_id" id="department_id" class="ft-field">
+                                        <option selected="" value="">Select Depatment</option>
+                                        @foreach ($departments as $department)
+                                            <option value="{{ $department->id }}"
+                                                {{ old('department_id', $employee->department_id ?? '') == $department->id ? 'selected' : '' }}>
+                                                {{ $department->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div class="w-full">
+                                    <label for="location_id" class="ft-label">Location/ Post</label>
+                                    <select name="location_id" id="location_id" class="ft-field">
+                                        <option selected="" value="">Select Location/ Post</option>
                                         @foreach ($locations as $location)
                                             <option value="{{ $location->id }}"
-                                                {{ old('department', $employee->location_id ?? '') == $location->id ? 'selected' : '' }}>
+                                                {{ old('location_id', $employee->location_id ?? '') == $location->id ? 'selected' : '' }}>
                                                 {{ $location->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
-                            </div>
 
-                            <div class="grid gap-3 mb-2 sm:grid-cols-1 md:grid-cols-2">
                                 <div>
                                     <label for="employment_type" class="ft-label">Employment Type <span
                                             class="text-red-600">*</span></label>
@@ -400,6 +420,9 @@
                                     </select>
                                 </div>
 
+                            </div>
+
+                            <div class="grid gap-3 mb-2 sm:grid-cols-1 md:grid-cols-2">
                                 <div class="w-full">
                                     <label for="monthly_salary" class="ft-label">Monthly Salary</label>
                                     <input type="number" name="monthly_salary" id="monthly_salary"
@@ -604,6 +627,41 @@
                             <div id="employeeDependentSection" data-employee-id="{{ $employee->id }}">
                                 <div class="hidden" id="dependentinfo" role="tabpanel"
                                     aria-labelledby="dependentinfo-tab">
+
+                                    <h3 class="ft-section-title">Insurance Details</h3>
+
+                                    <div class="grid gap-3 mb-3 sm:grid-cols-1 md:grid-cols-3">
+                                        <div class="w-full">
+                                            <label for="policy_name" class="ft-label">Name</label>
+                                            <input type="text" name="policy_name" id="policy_name" class="ft-field"
+                                                value="{{ old('policy_name', $employee->policy_name ?? '') }}"
+                                                placeholder="e.g. Pru Life Insurance Corporation of U.K.">
+                                        </div>
+                                        <div class="w-full">
+                                            <label for="policy_no" class="ft-label">Policy No.</label>
+                                            <input type="text" name="policy_no" id="policy_no" class="ft-field"
+                                                value="{{ old('policy_no', $employee->policy_no ?? '') }}"
+                                                placeholder="e.g. PL2567-5246">
+                                        </div>
+                                        <div class="w-full">
+                                            <label for="policy_coverage" class="ft-label">Policy Coverage</label>
+                                            <input type="number" name="policy_coverage" id="policy_coverage"
+                                                class="ft-field"
+                                                value="{{ old('policy_coverage', $employee->policy_coverage ?? '') }}"
+                                                placeholder="e.g. 250000">
+                                        </div>
+                                        <div class="w-full">
+                                            <label for="policy_start" class="ft-label">Coverange Start</label>
+                                            <input type="date" name="policy_start" id="policy_start" class="ft-field"
+                                                value="{{ old('policy_start', $employee->policy_start ?? '') }}">
+                                        </div>
+                                        <div class="w-full">
+                                            <label for="policy_end" class="ft-label">Coverange End</label>
+                                            <input type="date" name="policy_end" id="policy_end" class="ft-field"
+                                                value="{{ old('policy_end', $employee->policy_end ?? '') }}">
+                                        </div>
+                                    </div>
+
                                     <h3 class="ft-section-title">Dependents</h3>
 
                                     <div class="grid gap-3 mb-3 sm:grid-cols-1 md:grid-cols-3">
@@ -711,6 +769,9 @@
                                     </table>
                                 </div>
                             </div>
+
+                            {{-- CREDENTIALS  --}}
+                            @include('employee.partials.credentials-tab')
                         @endif
                     </div>
 

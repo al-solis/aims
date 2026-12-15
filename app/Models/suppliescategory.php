@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\supplies;
 
 class SuppliesCategory extends Model
 {
@@ -16,4 +17,9 @@ class SuppliesCategory extends Model
         'created_by',
         'updated_by',
     ];
+
+    public function supplies()
+    {
+        return $this->hasMany(supplies::class, 'category_id');
+    }
 }

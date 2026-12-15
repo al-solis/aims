@@ -387,7 +387,7 @@
     </div>
 
     {{-- SIGNATURES --}}
-    <div class="footer">
+    {{-- <div class="footer">
         <div class="signature">
             <div class="signature-line">
                 <img src="{{ public_path('images/DDO1.png') }}" class="signature-image">
@@ -405,7 +405,104 @@
             <strong>{{ env('DDO_SIG2') }}</strong><br>
             {{ env('DDO_SIG2_POSITION') }}
         </div>
-    </div>
+    </div> --}}
+    @php
+        $signatureDataUri = function ($emp) {
+            $code = trim($emp->employee_code ?? '');
+
+            if ($code === '') {
+                return null;
+            }
+
+            $path = public_path("images/{$code}.png");
+
+            if (!is_file($path)) {
+                return null;
+            }
+
+            $mime = mime_content_type($path) ?: 'image/png';
+
+            return "data:{$mime};base64," . base64_encode(file_get_contents($path));
+        };
+
+        $sig1Img = $signatureDataUri($sig1);
+        $sig2Img = $signatureDataUri($sig2);
+    @endphp
+
+    @php
+        // Build a display name + position from an Employee model (or null)
+        $sigBlock = function ($emp, $label) {
+            if (!$emp) {
+                return [
+                    'name' => '_________________________',
+                    'position' => $label,
+                ];
+            }
+
+            $name = trim(
+                preg_replace(
+                    '/\s+/',
+                    ' ',
+                    sprintf('%s, %s %s', $emp->last_name, $emp->first_name, $emp->middle_name ?? ''),
+                ),
+            );
+
+            return [
+                'name' => $name,
+                'position' => optional($emp->position)->description ?: $emp->position ?? $label,
+            ];
+        };
+
+        $s1 = $sigBlock($sig1, 'Authorized Bonded Firearms Custodian/ Licensee');
+        $s2 = $sigBlock($sig2, 'Operations Manager');
+    @endphp
+
+    <table width="100%" style="margin-top:40px; border:0;" class="no-border-table">
+        <tr>
+            {{-- ── Signature 1 (always on the left) ─────────────────────── --}}
+            <td width="50%" align="center" style="border:0; vertical-align:bottom; padding:0;">
+                <div style="position: relative; height: 95px; width:100%;">
+
+                    {{-- Printed name + position (drawn first, sits at bottom) --}}
+                    <div style="position:absolute; left:0; right:0; bottom:0; text-align:center;">
+                        <div style="font-weight:bold; text-decoration:underline;">{{ $s1['name'] }}</div>
+                        <div>{{ $s1['position'] }}</div>
+                    </div>
+
+                    {{-- Signature image overlapping the name (drawn last) --}}
+                    @if ($sig1Img)
+                        <img src="{{ $sig1Img }}" alt=""
+                            style="position:absolute;
+                                left:50%; margin-left:-90px;
+                                bottom:18px;
+                                width:180px; height:60px;">
+                    @endif
+                </div>
+            </td>
+
+            {{-- ── Signature 2 (right half) — rendered empty if not selected --}}
+            <td width="50%" align="center" style="border:0; vertical-align:bottom; padding:0;">
+                @if ($sig2)
+                    <div style="position: relative; height: 95px; width:100%;">
+
+                        <div style="position:absolute; left:0; right:0; bottom:0; text-align:center;">
+                            <div style="font-weight:bold; text-decoration:underline;">{{ $s2['name'] }}</div>
+                            <div>{{ $s2['position'] }}</div>
+                        </div>
+
+                        @if ($sig2Img)
+                            <img src="{{ $sig2Img }}" alt=""
+                                style="position:absolute;
+                                    left:50%; margin-left:-90px;
+                                    bottom:18px;
+                                    width:180px; height:60px;">
+                        @endif
+                    </div>
+                @endif
+            </td>
+        </tr>
+    </table>
+
     <script type="text/php">
         if (isset($pdf)) {
             $font = $fontMetrics->getFont('Helvetica', 'normal');

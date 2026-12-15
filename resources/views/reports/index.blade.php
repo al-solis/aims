@@ -1016,6 +1016,29 @@
                             </div>
                         </div>
 
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-900 dark:text-white mb-2">First Signatory</label>
+                                <select name="sig1" id="sig1" class="select2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-gray-500 focus:border-gray-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
+                                    <option value="">Select Signatory</option>
+                                    @foreach ($sig1 ?? [] as $sig)
+                                        <option value="{{ $sig->id }}">{{ $sig->last_name }}, {{ $sig->first_name }} {{ $sig->middle_name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-900 dark:text-white mb-2">Second Signatory</label>
+                                <select name="sig2" id="sig2" class="select2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-gray-500 focus:border-gray-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
+                                    <option value="">Select Signatory</option>
+                                    @foreach ($sig2 ?? [] as $sig)
+                                        <option value="{{ $sig->id }}">{{ $sig->last_name }}, {{ $sig->first_name }} {{ $sig->middle_name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        
+
                         <div class="flex items-center space-x-4">
                             <div class="flex items-center">
                                 <input type="checkbox" id="draft" name="draft" checked
@@ -1158,6 +1181,18 @@
                     width: '100%'
                 });
 
+                $('#sig1').select2({
+                    placeholder: "Select signatory",
+                    allowClear: true,
+                    width: '100%'
+                });
+
+                $('#sig2').select2({
+                    placeholder: "Select signatory",
+                    allowClear: true,
+                    width: '100%'
+                });
+
                 $('#location').select2({
                     placeholder: "Select location",
                     allowClear: true,
@@ -1169,21 +1204,34 @@
         // Modal functions
         const allowedReports = @json($allowedReports);
 
+        //     const employeeStatusOptions = `
+    //     <option value="">All Statuses</option>
+    //     <option value="0">Inactive</option>
+    //     <option value="1">Active</option>
+    //     <option value="2">On Leave</option>
+    //     <option value="3">Resigned</option>
+    //     <option value="4">Retired</option>
+    //     <option value="5">Terminated</option>
+    //     <option value="6">AWOL</option>
+    //     <option value="7">Deceased</option>
+    //     <option value="8">Dropped</option>
+    //     <option value="9">Labor</option>
+    //     <option value="10">Floating</option>
+    //     <option value="11">Rehired</option>
+    // `;
+
+        const employeeStatuses = @json(
+            $employeeStatuses->map(fn($status) => [
+                    'id' => $status->id,
+                    'name' => $status->name,
+                ]));
+
         const employeeStatusOptions = `
-        <option value="">All Statuses</option>
-        <option value="0">Inactive</option>
-        <option value="1">Active</option>
-        <option value="2">On Leave</option>
-        <option value="3">Resigned</option>
-        <option value="4">Retired</option>
-        <option value="5">Terminated</option>
-        <option value="6">AWOL</option>
-        <option value="7">Deceased</option>
-        <option value="8">Dropped</option>
-        <option value="9">Labor</option>
-        <option value="10">Floating</option>
-        <option value="11">Rehired</option>
-    `;
+            <option value="">All Statuses</option>
+            ${employeeStatuses.map(status =>
+                `<option value="${status.id}">${status.name}</option>`
+            ).join('')}
+        `;
 
         const employeeMilestoneOptions = `
         <option value="">All Milestone</option>

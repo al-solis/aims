@@ -16,10 +16,9 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Services\EmployeeOrderSyncService;
 use App\Models\position;
 use App\Models\User;
-
-
 
 class OperationalReportController extends Controller
 {
@@ -143,33 +142,33 @@ class OperationalReportController extends Controller
      * Move the employee to the new location and optionally update their position.
      * Applies to AssignmentOrder and BackToWork, but only if this is the latest active record.
      */
-    private function syncEmployeeLocation($order): void
-    {
-        $latestId = $order::where('employee_id', $order->employee_id)
-            ->where('status', 1)
-            ->orderByDesc('id')
-            ->value('id');
+    // private function syncEmployeeLocation($order): void
+    // {
+    //     $latestId = $order::where('employee_id', $order->employee_id)
+    //         ->where('status', 1)
+    //         ->orderByDesc('id')
+    //         ->value('id');
 
-        if ($latestId === $order->id && $order->effectivity_date <= now()->toDateString()) {
-            $updateData = [];
+    //     if ($latestId === $order->id && $order->effectivity_date <= now()->toDateString()) {
+    //         $updateData = [];
 
-            if ($order->to_location_id) {
-                $updateData['location_id'] = $order->to_location_id;
-            }
+    //         if ($order->to_location_id) {
+    //             $updateData['location_id'] = $order->to_location_id;
+    //         }
 
-            // Update position if provided in the document
-            if (!empty($order->position_id)) {
-                $updateData['position_id'] = $order->position_id;
-            }
+    //         // Update position if provided in the document
+    //         if (!empty($order->position_id)) {
+    //             $updateData['position_id'] = $order->position_id;
+    //         }
 
-            if (!empty($updateData)) {
-                employee::whereKey($order->employee_id)->update($updateData);
-            }
+    //         if (!empty($updateData)) {
+    //             employee::whereKey($order->employee_id)->update($updateData);
+    //         }
 
-            $order->push_update = 0; // Mark as pushed to prevent re-syncing
-            $order->save();
-        }
-    }
+    //         $order->push_update = 0; // Mark as pushed to prevent re-syncing
+    //         $order->save();
+    //     }
+    // }
 
     private function formData(?string $currentEmployeeId = null): array
     {
@@ -297,8 +296,22 @@ class OperationalReportController extends Controller
             $record = $cfg['model']::create($data);
 
             // Sync employee location and position for Assignment Orders and Back to Work
-            if ($type === 'assignment-order' || $type === 'back-to-work' || $type === 'relieved-order' || $type === 'awol-order') {
-                $this->syncEmployeeLocation($record);
+            // if ($type === 'assignment-order' || $type === 'back-to-work' || $type === 'relieved-order' || $type === 'awol-order') {
+            //     $this->syncEmployeeLocation($record);
+            // }
+
+            // Synchronize operational orders only.
+            $syncService = app(EmployeeOrderSyncService::class);
+
+            if (
+                in_array($type, [
+                    'assignment-order',
+                    'relieved-order',
+                    'back-to-work',
+                    'awol-order'
+                ])
+            ) {
+                $syncService->syncOrder(get_class($record), $record->id);
             }
 
             return $record;
@@ -330,13 +343,27 @@ class OperationalReportController extends Controller
 
         // Employee and "From" location are locked after creation to preserve history.
         $data = Arr::except($request->validate($this->rules($type)), ['employee_id', 'from_location_id']);
+        $data['push_update'] = 1;
         $data['updated_by'] = Auth::id();
 
         DB::transaction(function () use ($type, $record, $data) {
             $record->update($data);
 
-            if ($type === 'assignment-order' || $type === 'back-to-work' || $type === 'relieved-order' || $type === 'awol-order') {
-                $this->syncEmployeeLocation($record);
+
+            // if ($type === 'assignment-order' || $type === 'back-to-work' || $type === 'relieved-order' || $type === 'awol-order') {
+            //     $this->syncEmployeeLocation($record);
+            // }
+            // Synchronize operational orders only.
+            $syncService = app(EmployeeOrderSyncService::class);
+            if (
+                in_array($type, [
+                    'assignment-order',
+                    'relieved-order',
+                    'back-to-work',
+                    'awol-order'
+                ])
+            ) {
+                $syncService->syncOrder(get_class($record), $record->id);
             }
         });
 

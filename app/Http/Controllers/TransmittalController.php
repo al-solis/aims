@@ -47,8 +47,8 @@ class TransmittalController extends Controller
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('transmittal_number', 'like', '%' . $search . '%')
-                    ->orWhere('remarks', 'like', '%' . $search . '%');
+                $q->whereLike('transmittal_number', "%{$search}%")
+                    ->orWhereLike('remarks', "%{$search}%");
             });
         }
 

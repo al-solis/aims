@@ -24,6 +24,18 @@
                                 </svg>
                                 Add Employee
                             </a>
+
+                            <a href="{{ route('atd.index') }}" class="ft-btn ft-btn-ghost"
+                                style="color: var(--ft-on-ink); background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    viewBox="0 0 16 16">
+                                    <path
+                                        d="M1.92.506a.5.5 0 0 1 .434.14L3 1.293l.646-.647a.5.5 0 0 1 .708 0L5 1.293l.646-.647a.5.5 0 0 1 .708 0L7 1.293l.646-.647a.5.5 0 0 1 .708 0L9 1.293l.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .801.13l.5 1A.5.5 0 0 1 15 2v12a.5.5 0 0 1-.053.224l-.5 1a.5.5 0 0 1-.8.13L13 14.707l-.646.647a.5.5 0 0 1-.708 0L11 14.707l-.646.647a.5.5 0 0 1-.708 0L9 14.707l-.646.647a.5.5 0 0 1-.708 0L7 14.707l-.646.647a.5.5 0 0 1-.708 0L5 14.707l-.646.647a.5.5 0 0 1-.708 0L3 14.707l-.646.647a.5.5 0 0 1-.801-.13l-.5-1A.5.5 0 0 1 1 14V2a.5.5 0 0 1 .053-.224l.5-1a.5.5 0 0 1 .367-.27m.217 1.338L2 2.118v11.764l.137.274.51-.51a.5.5 0 0 1 .707 0l.646.647.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.509.509.137-.274V2.118l-.137-.274-.51.51a.5.5 0 0 1-.707 0L12 1.707l-.646.647a.5.5 0 0 1-.708 0L10 1.707l-.646.647a.5.5 0 0 1-.708 0L8 1.707l-.646.647a.5.5 0 0 1-.708 0L6 1.707l-.646.647a.5.5 0 0 1-.708 0L4 1.707l-.646.647a.5.5 0 0 1-.708 0z" />
+                                    <path
+                                        d="M3 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5m8-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5" />
+                                </svg>
+                                ATD Masterlist
+                            </a>
                         @else
                             <button disabled class="ft-btn ft-btn-primary cursor-not-allowed opacity-50"
                                 style="color: var(--ft-ink); background: var(--ft-surface); border-color: var(--ft-surface);">
@@ -157,20 +169,6 @@
                                 </option>
                             @endforeach
                         </select>
-                        {{-- <select name="status" class="ft-field flex-1" onchange="this.form.submit()">
-                            <option value="">All Status</option>
-                            <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>Active</option>
-                            <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>Inactive</option>
-                            <option value="2" {{ request('status') === '2' ? 'selected' : '' }}>On Leave</option>
-                            <option value="3" {{ request('status') === '3' ? 'selected' : '' }}>Resigned</option>
-                            <option value="4" {{ request('status') === '4' ? 'selected' : '' }}>Retired</option>
-                            <option value="5" {{ request('status') === '5' ? 'selected' : '' }}>Terminated</option>
-                            <option value="6" {{ request('status') === '6' ? 'selected' : '' }}>AWOL</option>
-                            <option value="7" {{ request('status') === '7' ? 'selected' : '' }}>Deceased</option>
-                            <option value="8" {{ request('status') === '8' ? 'selected' : '' }}>Dropped</option>
-                            <option value="9" {{ request('status') === '9' ? 'selected' : '' }}>Labor</option>
-                            <option value="10" {{ request('status') === '10' ? 'selected' : '' }}>Floating</option>
-                        </select> --}}
                         <select name="searchtype" class="ft-field flex-1" onchange="this.form.submit()">
                             <option value="">All Types</option>
                             <option value="1" {{ request('searchtype') === '1' ? 'selected' : '' }}>Regular</option>

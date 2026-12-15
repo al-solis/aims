@@ -44,6 +44,9 @@ use App\Http\Controllers\OperationalReportController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\EmployeeStatusController;
 use App\Http\Controllers\EmployeeDependentController;
+use App\Http\Controllers\EmployeeCredentialController;
+use App\Http\Controllers\AtdMasterlistController;
+use App\Http\Controllers\DepartmentController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -82,6 +85,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('setup/category', CategoryController::class)->except(['destroy']);
     Route::resource('setup/license', LicenseTypeController::class)->except(['destroy']);
     Route::resource('setup/doctype', DocumentTypeController::class)->except(['destroy']);
+    Route::resource('setup/department', DepartmentController::class)->except(['destroy']);
     Route::resource('setup/idtype', IdTypeController::class)->except(['destroy']);
     Route::resource('setup/supplies-category', SuppliesCategoryController::class)->except(['destroy']);
     Route::resource('setup/uom', UomController::class)->except(['destroy']);
@@ -170,6 +174,31 @@ Route::middleware('auth')->group(function () {
     Route::post('/employee/{empId}/upload', [UploadedFileController::class, 'uploadFiles'])->name('employee.upload.files');
     Route::get('/employee/{empId}/uploaded-files', [UploadedFileController::class, 'getFiles'])->name('employee.files');
 
+    // Skills Inventory & Credentials
+    // Skills Inventory & Credentials
+    Route::get('/employee/{employee}/credentials', [EmployeeCredentialController::class, 'index'])->name('employee.credentials.index');
+    Route::post('/employee/{employee}/credentials', [EmployeeCredentialController::class, 'store'])->name('employee.credentials.store');
+    Route::get('/employee-credentials/{credential}', [EmployeeCredentialController::class, 'show'])->name('employee.credentials.show');
+    Route::put('/employee-credentials/{credential}', [EmployeeCredentialController::class, 'update'])->name('employee.credentials.update');
+    Route::delete('/employee-credentials/{credential}', [EmployeeCredentialController::class, 'destroy'])->name('employee.credentials.destroy');
+    Route::get('/employee-credentials/{credential}/file', [EmployeeCredentialController::class, 'file'])->name('employee.credentials.file');
+
+    // ATD masterlist
+    Route::get('/atd-masterlist', [AtdMasterlistController::class, 'index'])->name('atd.index');
+    Route::get('/atd-masterlist/employees', [AtdMasterlistController::class, 'searchEmployees'])->name('atd.employees');
+    Route::get('/atd-masterlist/employees/{employee}/assets', [AtdMasterlistController::class, 'employeeAssets'])->name('atd.employee.assets');
+    Route::post('/employee/{employee}/atd/charges', [AtdMasterlistController::class, 'storeCharge'])->name('atd.charge.store');   // many items per ATD
+    Route::get('/atd-masterlist/{atd}/schedule', [AtdMasterlistController::class, 'schedule'])->name('atd.schedule');
+    Route::put('/atd-masterlist/{atd}/terms', [AtdMasterlistController::class, 'updateTerms'])->name('atd.terms');
+    Route::post('/atd-masterlist/{atd}/settle', [AtdMasterlistController::class, 'settle'])->name('atd.settle');
+    Route::post('/atd-masterlist/{atd}/cancel', [AtdMasterlistController::class, 'cancel'])->name('atd.cancel');
+    Route::post('/atd-schedules/{schedule}/deduct', [AtdMasterlistController::class, 'deductInstallment'])->name('atd.schedule.deduct');
+
+    // ATD items (replace the old PUT /atd-masterlist/{atd} and GET /atd-masterlist/{atd}/document routes)
+    Route::put('/atd-items/{item}', [AtdMasterlistController::class, 'updateItem'])->name('atd.item.update');
+    Route::delete('/atd-items/{item}', [AtdMasterlistController::class, 'destroyItem'])->name('atd.item.destroy');
+    Route::get('/atd-items/{item}/document', [AtdMasterlistController::class, 'itemDocument'])->name('atd.item.document');
+
     Route::get('/get-sublocations/{location}', [LocationController::class, 'getSublocations']);
     Route::get('/asset/labels', [AssetController::class, 'printAssetLabel'])->name('asset.labels');
     Route::get('/asset/qr-code', [AssetController::class, 'generateQRCode'])->name('asset.qr-code');
@@ -178,6 +207,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/asset/save-selection', [AssetController::class, 'saveSelection'])->name('asset.save-selection');
     Route::post('/asset/clear-selection', [AssetController::class, 'clearSelection'])->name('asset.clear-selection');
+
+    Route::get('/asset/{asset}/depreciation', [AssetController::class, 'depreciation'])->name('asset.depreciation');
+    Route::get('/asset/{asset}/depreciation/pdf', [AssetController::class, 'depreciationPdf'])->name('asset.depreciation.pdf');
 
     Route::resource('asset', AssetController::class)->except(['destroy']);
     Route::post('/asset/{id}/retire', [AssetController::class, 'retire'])->name('asset.retire');

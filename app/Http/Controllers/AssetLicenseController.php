@@ -55,12 +55,12 @@ class AssetLicenseController extends Controller
             ->get();
 
         if ($search) {
-            $query->orWhere('license_number', 'like', '%' . $search . '%')
-                ->orWhere('issuing_authority', 'like', '%' . $search . '%')
-                ->orWhere('expiration_date', 'like', '%' . $search . '%');
+            $query->orWhereLike('license_number', "%{$search}%")
+                ->orWhereLike('issuing_authority', "%{$search}%")
+                ->orWhereLike('expiration_date', "%{$search}%");
             $query->whereHas('asset', function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('asset_code', 'like', '%' . $search . '%');
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('asset_code', "%{$search}%");
             });
         }
 

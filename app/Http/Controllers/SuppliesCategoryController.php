@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use App\Models\suppliescategory as SuppliesCategory;
+use App\Models\supplies as Supplies;
 
 class SuppliesCategoryController extends Controller
 {
@@ -37,9 +39,9 @@ class SuppliesCategoryController extends Controller
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%');
-                $q->orWhere('description', 'like', '%' . $search . '%');
-                $q->orWhere('supplies_code', 'like', '%' . $search . '%');
+                $q->whereLike('name', "%{$search}%");
+                $q->orWhereLike('description', "%{$search}%");
+                $q->orWhereLike('supplies_code', "%{$search}%");
             });
         }
 
@@ -47,7 +49,7 @@ class SuppliesCategoryController extends Controller
             $query = $query->where('is_active', $status);
         }
 
-        $categories = $query->paginate(config('app.paginate'));
+        $categories = $query->withCount('supplies')->paginate(config('app.paginate'));
 
         return view('setup.supplies-category.index', compact(
             'categories',
@@ -67,7 +69,7 @@ class SuppliesCategoryController extends Controller
         $request->validate([
             'name' => 'required|string|max:50',
             'description' => 'nullable|string|max:150',
-            'supplies_code' => 'required|string|max:10',
+            'supplies_code' => 'required|string|max:10|unique:supplies_categories,supplies_code',
         ]);
 
         SuppliesCategory::create([
@@ -85,13 +87,28 @@ class SuppliesCategoryController extends Controller
     {
         $this->authorizeSupCatSetup('update');
 
+        $category = SuppliesCategory::findOrFail($id);
+
+        // A category that is already referenced by any supplies record
+        // must not have its supplies_code changed.
+        $isCodeLocked = Supplies::where('category_id', $category->id)->exists();
+
         $request->validate([
             'edit_name' => 'required|string|max:50',
             'edit_description' => 'nullable|string|max:150',
-            'edit_supplies_code' => 'required|string|max:10',
+            'edit_supplies_code' => [
+                'required',
+                'string',
+                'max:10',
+                Rule::unique('supplies_categories', 'supplies_code')->ignore($id),
+                function ($attribute, $value, $fail) use ($category, $isCodeLocked) {
+                    if ($isCodeLocked && $value !== $category->supplies_code) {
+                        $fail('The supplies code cannot be changed because this category is already used in supplies.');
+                    }
+                },
+            ],
         ]);
 
-        $category = SuppliesCategory::findOrFail($id);
         $category->update([
             'name' => $request->edit_name,
             'description' => $request->edit_description,

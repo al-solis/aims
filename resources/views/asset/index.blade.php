@@ -299,6 +299,14 @@
                                                     data-status="{{ $asset->status }}"
                                                     data-purchase_date="{{ $asset->purchase_date }}"
                                                     data-caliber="{{ $asset->caliber }}"
+                                                    data-pms_date="{{ $asset->pms_date }}"
+                                                    data-function_test="{{ $asset->function_test }}"
+                                                    data-supplier="{{ $asset->supplier_id }}"
+                                                    data-etr_no="{{ $asset->etr_no }}"
+                                                    data-placed_in_service_date="{{ $asset->placed_in_service_date }}"
+                                                    data-depreciation_start_months="{{ $asset->depreciation_start_months }}"
+                                                    data-useful_life_months="{{ $asset->useful_life_months }}"
+                                                    data-salvage_value="{{ $asset->salvage_value }}"
                                                     data-manufacturer="{{ $asset->manufacturer }}"
                                                     data-model="{{ $asset->model }}" data-serial="{{ $asset->serial }}"
                                                     data-assigned_to="{{ $asset->assigned_to }}"
@@ -349,6 +357,16 @@
                                                     <path d="M6 10v6H0v-6zm-5 1v4h4v-4zm11-9h2v2h-2z" />
                                                     <path
                                                         d="M10 0v6h6V0zm5 1v4h-4V1zM8 1V0h1v2H8zm0 2h1v1H8zm0 2h1v1H8zM8 8h1v1H8zm0 2h1v1H8zm0 2h1v2H8zm0 3h1v1H8zM10 8h1v1h-1zm0 2h1v1h-1zm0 2h1v1h-1zm0 2h1v1h-1zm2-8h1v1h-1zm0 2h1v1h-1zm0 2h1v1h-1zm0 2h1v1h-1zm2-8h1v1h-1zm0 2h1v1h-1zm0 2h1v1h-1zm0 2h1v1h-1z" />
+                                                </svg>
+                                            </a>
+
+                                            <a href="{{ route('asset.depreciation', $asset->id) }}"
+                                                title="Depreciation schedule: {{ $asset->asset_code }}"
+                                                class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-amber-600 focus:outline-none focus:ring-2 focus:ring-gray-300">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                    fill="currentColor" viewBox="0 0 16 16">
+                                                    <path
+                                                        d="M0 0h1v15h15v1H0zm14.817 11.887a.5.5 0 0 0 .07-.704l-4.5-5.5a.5.5 0 0 0-.74-.037L7.06 8.233 3.404 3.206a.5.5 0 0 0-.808.588l4 5.5a.5.5 0 0 0 .758.06l2.609-2.61 4.15 5.073a.5.5 0 0 0 .704.07" />
                                                 </svg>
                                             </a>
 
@@ -464,20 +482,20 @@
                                 <label for="name" class="ft-label">Asset Name <span
                                         class="text-red-600">*</span></label>
                                 <input type="text" name="name" id="name" class="ft-field"
-                                    placeholder="Enter asset name" required>
+                                    placeholder="e.g. Glock 26" required>
                             </div>
 
                             <div class="sm:col-span-1">
                                 <label for="cost" class="ft-label">Acquisition Cost <span
                                         class="text-red-600">*</span></label>
                                 <input type="number" name="cost" id="cost" class="ft-field"
-                                    placeholder="e.g. 0.00" required>
+                                    placeholder="e.g. 26000" required>
                             </div>
 
                             <div class="sm:col-span-2">
                                 <label for="description" class="ft-label">Description</label>
                                 <textarea name="description" id="description" rows="2" class="ft-field"
-                                    placeholder="Additional details about the asset"></textarea>
+                                    placeholder="e.g. 9mm pistol, chamber loaded, includes two magazines, 29 rounds of ammunition"></textarea>
                             </div>
 
                             <div class="sm:col-span-1">
@@ -486,13 +504,15 @@
                                 <select id="category_id" name="category_id" class="ft-field" required>
                                     <option value="" selected disabled>Select category</option>
                                     @foreach ($categories as $category)
-                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                        <option value="{{ $category->id }}"
+                                            data-asset-type="{{ $category->asset_type }}">{{ $category->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
 
                             <div class="sm:col-span-1">
-                                <label for="subcategory" class="ft-label">Sub-category</label>
+                                <label for="subcategory" class="ft-label" data-label-default="Sub-category"
+                                    data-label-firearm="Type">Sub-category</label>
                                 <input type="text" name="subcategory" id="subcategory" class="ft-field"
                                     placeholder="e.g. Handgun, Patrol Vehicle">
                             </div>
@@ -521,29 +541,98 @@
                                 <input type="date" name="purchase_date" id="purchase_date" class="ft-field" required>
                             </div>
 
-                            <div class="sm:col-span-1">
+                            <div class="firearm-only hidden sm:col-span-1">
                                 <label for="caliber" class="ft-label">Caliber</label>
                                 <input type="text" name="caliber" id="caliber" class="ft-field"
                                     placeholder="e.g. 9MM">
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="manufacturer" class="ft-label">Manufacturer</label>
+                                <label for="manufacturer" class="ft-label" data-label-default="Manufacturer"
+                                    data-label-firearm="Make">Manufacturer</label>
                                 <input type="text" name="manufacturer" id="manufacturer" class="ft-field"
-                                    placeholder="e.g. Brand/ Manufacturer">
+                                    placeholder="e.g. Glock">
                             </div>
 
                             <div class="sm:col-span-1">
                                 <label for="model" class="ft-label">Model</label>
                                 <input type="text" name="model" id="model" class="ft-field"
-                                    placeholder="e.g. Model number/ name">
+                                    placeholder="e.g. 26">
                             </div>
 
                             <div class="sm:col-span-1">
                                 <label for="serial" class="ft-label">Serial</label>
                                 <input type="text" name="serial" id="serial" class="ft-field"
-                                    placeholder="e.g. Serial number">
+                                    placeholder="e.g. ELR043">
                             </div>
+
+                            <div class="firearm-only hidden sm:col-span-1">
+                                <label for="pms_date" class="ft-label">PMS Date</label>
+                                <input type="date" name="pms_date" id="pms_date" class="ft-field">
+                            </div>
+
+                            <div class="firearm-only hidden sm:col-span-1">
+                                <label for="function_test" class="ft-label">Function Test</label>
+                                <select name="function_test" id="function_test" class="ft-field">
+                                    <option value="">Select result</option>
+                                    <option value="Passed">Passed</option>
+                                    <option value="Failed">Failed</option>
+                                </select>
+                            </div>
+
+                            <div class="sm:col-span-2 pt-2 border-t" style="border-color: var(--ft-border);">
+                                <p class="text-sm font-semibold" style="color: var(--ft-text);">Procurement &amp;
+                                    Depreciation</p>
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="supplier_id" class="ft-label">Supplier</label>
+                                <select id="supplier_id" name="supplier_id" class="ft-field">
+                                    <option value="">Select supplier</option>
+                                    @foreach ($suppliers->where('is_active', 1) as $supplier)
+                                        <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="etr_no" class="ft-label">ETR No.</label>
+                                <input type="text" name="etr_no" id="etr_no" class="ft-field" maxlength="50"
+                                    placeholder="e.g. ETR / receipt number">
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="placed_in_service_date" class="ft-label">Placed in Service Date</label>
+                                <input type="date" name="placed_in_service_date" id="placed_in_service_date"
+                                    class="ft-field">
+                                <p class="mt-1 text-xs" style="color: var(--ft-muted);">Depreciation does not start until
+                                    this is set.</p>
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="depreciation_start_months" class="ft-label">Start Depreciation After
+                                    (months)</label>
+                                <input type="number" min="0" max="120" step="1"
+                                    name="depreciation_start_months" id="depreciation_start_months" class="ft-field"
+                                    value="0">
+                                <p class="mt-1 text-xs" style="color: var(--ft-muted);">0 = starts the month it is placed
+                                    in service.</p>
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="useful_life_months" class="ft-label">Useful Life (months)</label>
+                                <input type="number" min="1" max="600" step="1"
+                                    name="useful_life_months" id="useful_life_months" class="ft-field"
+                                    placeholder="e.g. 60">
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="salvage_value" class="ft-label">Salvage Value</label>
+                                <input type="number" min="0" step="0.01" name="salvage_value"
+                                    id="salvage_value" class="ft-field" value="0" placeholder="e.g. 0.00">
+                            </div>
+
+                            <p id="dep_preview" class="sm:col-span-2 text-xs" style="color: var(--ft-muted);"></p>
 
                             <div class="sm:col-span-2">
                                 <label for="assigned_to" class="ft-label">Assigned To</label>
@@ -621,20 +710,20 @@
                                 <label for="edit_name" class="ft-label">Asset Name <span
                                         class="text-red-600">*</span></label>
                                 <input type="text" name="edit_name" id="edit_name" class="ft-field"
-                                    placeholder="Enter asset name" required>
+                                    placeholder="e.g. Glock 26" required>
                             </div>
 
                             <div class="sm:col-span-1">
                                 <label for="edit_cost" class="ft-label">Acquisition Cost <span
                                         class="text-red-600">*</span></label>
                                 <input type="number" name="edit_cost" id="edit_cost" class="ft-field"
-                                    placeholder="e.g. 0.00" required>
+                                    placeholder="e.g. 26000" required>
                             </div>
 
                             <div class="sm:col-span-2">
                                 <label for="edit_description" class="ft-label">Description</label>
                                 <textarea name="edit_description" id="edit_description" rows="2" class="ft-field"
-                                    placeholder="Additional details about the asset"></textarea>
+                                    placeholder="e.g. 9mm pistol, chamber loaded, includes two magazines, 29 rounds of ammunition"></textarea>
                             </div>
 
                             <div class="sm:col-span-1">
@@ -643,13 +732,15 @@
                                 <select id="edit_category_id" name="edit_category_id" class="ft-field" required>
                                     <option value="" selected disabled>Select category</option>
                                     @foreach ($categories as $category)
-                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                        <option value="{{ $category->id }}"
+                                            data-asset-type="{{ $category->asset_type }}">{{ $category->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
 
                             <div class="sm:col-span-1">
-                                <label for="edit_subcategory" class="ft-label">Sub-category</label>
+                                <label for="edit_subcategory" class="ft-label" data-label-default="Sub-category"
+                                    data-label-firearm="Type">Sub-category</label>
                                 <input type="text" name="edit_subcategory" id="edit_subcategory" class="ft-field"
                                     placeholder="e.g. Handgun, Patrol Vehicle">
                             </div>
@@ -683,29 +774,100 @@
                                     required>
                             </div>
 
-                            <div class="sm:col-span-1">
+                            <div class="firearm-only hidden sm:col-span-1">
                                 <label for="edit_caliber" class="ft-label">Caliber</label>
                                 <input type="text" name="edit_caliber" id="edit_caliber" class="ft-field"
                                     placeholder="e.g. 9MM">
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="edit_manufacturer" class="ft-label">Manufacturer</label>
+                                <label for="edit_manufacturer" class="ft-label" data-label-default="Manufacturer"
+                                    data-label-firearm="Make">Manufacturer</label>
                                 <input type="text" name="edit_manufacturer" id="edit_manufacturer" class="ft-field"
-                                    placeholder="e.g. Brand/ Manufacturer">
+                                    placeholder="e.g. Glock">
                             </div>
 
                             <div class="sm:col-span-1">
                                 <label for="edit_model" class="ft-label">Model</label>
                                 <input type="text" name="edit_model" id="edit_model" class="ft-field"
-                                    placeholder="e.g. Model number/ name">
+                                    placeholder="e.g. 26">
                             </div>
 
                             <div class="sm:col-span-1">
                                 <label for="edit_serial" class="ft-label">Serial</label>
                                 <input type="text" name="edit_serial" id="edit_serial" class="ft-field"
-                                    placeholder="e.g. Serial number">
+                                    placeholder="e.g. ELR043">
                             </div>
+
+                            <div class="firearm-only hidden sm:col-span-1">
+                                <label for="edit_pms_date" class="ft-label">PMS Date</label>
+                                <input type="date" name="edit_pms_date" id="edit_pms_date" class="ft-field">
+                            </div>
+
+                            <div class="firearm-only hidden sm:col-span-1">
+                                <label for="edit_function_test" class="ft-label">Function Test</label>
+                                <select name="edit_function_test" id="edit_function_test" class="ft-field">
+                                    <option value="">Select result</option>
+                                    <option value="Passed">Passed</option>
+                                    <option value="Failed">Failed</option>
+                                </select>
+                            </div>
+
+                            <div class="sm:col-span-2 pt-2 border-t" style="border-color: var(--ft-border);">
+                                <p class="text-sm font-semibold" style="color: var(--ft-text);">Procurement &amp;
+                                    Depreciation</p>
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="edit_supplier_id" class="ft-label">Supplier</label>
+                                <select id="edit_supplier_id" name="edit_supplier_id" class="ft-field">
+                                    <option value="">Select supplier</option>
+                                    @foreach ($suppliers as $supplier)
+                                        <option value="{{ $supplier->id }}">
+                                            {{ $supplier->name }}{{ $supplier->is_active ? '' : ' (inactive)' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="edit_etr_no" class="ft-label">ETR No.</label>
+                                <input type="text" name="edit_etr_no" id="edit_etr_no" class="ft-field"
+                                    maxlength="50" placeholder="e.g. ETR / receipt number">
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="edit_placed_in_service_date" class="ft-label">Placed in Service Date</label>
+                                <input type="date" name="edit_placed_in_service_date" id="edit_placed_in_service_date"
+                                    class="ft-field">
+                                <p class="mt-1 text-xs" style="color: var(--ft-muted);">Depreciation does not start until
+                                    this is set.</p>
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="edit_depreciation_start_months" class="ft-label">Start Depreciation After
+                                    (months)</label>
+                                <input type="number" min="0" max="120" step="1"
+                                    name="edit_depreciation_start_months" id="edit_depreciation_start_months"
+                                    class="ft-field" value="0">
+                                <p class="mt-1 text-xs" style="color: var(--ft-muted);">0 = starts the month it is placed
+                                    in service.</p>
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="edit_useful_life_months" class="ft-label">Useful Life (months)</label>
+                                <input type="number" min="1" max="600" step="1"
+                                    name="edit_useful_life_months" id="edit_useful_life_months" class="ft-field"
+                                    placeholder="e.g. 60">
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="edit_salvage_value" class="ft-label">Salvage Value</label>
+                                <input type="number" min="0" step="0.01" name="edit_salvage_value"
+                                    id="edit_salvage_value" class="ft-field" value="0" placeholder="e.g. 0.00">
+                            </div>
+
+                            <p id="edit_dep_preview" class="sm:col-span-2 text-xs" style="color: var(--ft-muted);"></p>
 
                             <div class="sm:col-span-2">
                                 <input type="hidden" name="hidden_edit_assigned_to" id="hidden_edit_assigned_to">
@@ -785,6 +947,60 @@
             });
         });
 
+        // Show Type / Caliber / Make / PMS / Function Test only for Firearms categories (asset_type = 1)
+        const FIREARM_ASSET_TYPE = '1';
+
+        function syncFirearmFields(modalId, categorySelect) {
+            const option = categorySelect.options[categorySelect.selectedIndex];
+            const isFirearm = !!option && option.dataset.assetType === FIREARM_ASSET_TYPE;
+            const modal = document.getElementById(modalId);
+
+            modal.querySelectorAll('.firearm-only').forEach(el => {
+                el.classList.toggle('hidden', !isFirearm);
+                // disabled fields are not submitted when hidden
+                el.querySelectorAll('input, select, textarea').forEach(f => f.disabled = !isFirearm);
+            });
+
+            modal.querySelectorAll('[data-label-firearm]').forEach(label => {
+                label.textContent = isFirearm ? label.dataset.labelFirearm : label.dataset.labelDefault;
+            });
+        }
+
+        // Live preview of when depreciation starts/ends and the monthly amount (straight-line)
+        function updateDepPreview(prefix) {
+            const val = id => document.getElementById(prefix + id).value;
+            const el = document.getElementById(prefix + 'dep_preview');
+            const placed = val('placed_in_service_date');
+            const life = parseInt(val('useful_life_months'), 10);
+
+            if (!placed || !life) {
+                el.textContent = 'Set the placed-in-service date and useful life to compute depreciation.';
+                return;
+            }
+
+            const cost = parseFloat(val('cost')) || 0;
+            const salvage = parseFloat(val('salvage_value')) || 0;
+            const offset = parseInt(val('depreciation_start_months'), 10) || 0;
+            const [y, m] = placed.split('-').map(Number);
+            const start = new Date(y, m - 1 + offset, 1);
+            const end = new Date(y, m - 1 + offset + life - 1, 1);
+            const fmt = d => d.toLocaleDateString('en-US', {
+                month: 'short',
+                year: 'numeric'
+            });
+            const monthly = Math.max(cost - salvage, 0) / life;
+
+            el.textContent = `Depreciation runs ${fmt(start)} to ${fmt(end)} (${life} months), about ` +
+                `${monthly.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per month.`;
+        }
+
+        ['', 'edit_'].forEach(prefix => {
+            ['cost', 'placed_in_service_date', 'depreciation_start_months', 'useful_life_months', 'salvage_value']
+            .forEach(id => document.getElementById(prefix + id).addEventListener('input', () => updateDepPreview(
+                prefix)));
+            updateDepPreview(prefix);
+        });
+
         function openEditModal(button) {
             const id = button.getAttribute('data-id');
             const editAssignedTo = document.getElementById('edit_assigned_to')
@@ -801,6 +1017,18 @@
             document.getElementById('edit_manufacturer').value = button.getAttribute('data-manufacturer');
             document.getElementById('edit_model').value = button.getAttribute('data-model');
             document.getElementById('edit_caliber').value = button.getAttribute('data-caliber');
+            document.getElementById('edit_pms_date').value = button.getAttribute('data-pms_date') || '';
+            document.getElementById('edit_function_test').value = button.getAttribute('data-function_test') || '';
+            syncFirearmFields('edit-modal', document.getElementById('edit_category_id'));
+            document.getElementById('edit_supplier_id').value = button.getAttribute('data-supplier') || '';
+            document.getElementById('edit_etr_no').value = button.getAttribute('data-etr_no') || '';
+            document.getElementById('edit_placed_in_service_date').value = button.getAttribute(
+                'data-placed_in_service_date') || '';
+            document.getElementById('edit_depreciation_start_months').value = button.getAttribute(
+                'data-depreciation_start_months') || 0;
+            document.getElementById('edit_useful_life_months').value = button.getAttribute('data-useful_life_months') || '';
+            document.getElementById('edit_salvage_value').value = button.getAttribute('data-salvage_value') || 0;
+            updateDepPreview('edit_');
             document.getElementById('edit_sublocation_id').value = button.getAttribute('data-sublocation');
             document.getElementById('edit_warranty').value = button.getAttribute('data-warranty');
             document.getElementById('edit_remarks').value = button.getAttribute('data-remarks');
@@ -856,6 +1084,16 @@
             const form = document.getElementById('editForm');
             form.action = `/asset/${id}`;
         }
+
+        document.getElementById('category_id').addEventListener('change', function() {
+            syncFirearmFields('add-modal', this);
+        });
+
+        document.getElementById('edit_category_id').addEventListener('change', function() {
+            syncFirearmFields('edit-modal', this);
+        });
+
+        syncFirearmFields('add-modal', document.getElementById('category_id'));
 
         document.getElementById('edit_assigned_to').addEventListener('change', function() {
             document.getElementById('hidden_edit_assigned_to').value = this.value;

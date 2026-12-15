@@ -162,7 +162,9 @@
                                                 data-id="{{ $category->id }}" data-name="{{ $category->name }}"
                                                 data-supplies_code="{{ $category->supplies_code }}"
                                                 data-description="{{ $category->description }}"
-                                                data-status="{{ $category->is_active }}" onclick="openEditModal(this)"
+                                                data-status="{{ $category->is_active }}"
+                                                data-code_locked="{{ $category->supplies_count > 0 ? 1 : 0 }}"
+                                                onclick="openEditModal(this)"
                                                 class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors
                                                 {{ !$canUpdate ? 'cursor-not-allowed opacity-50' : '' }}">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -321,6 +323,9 @@
                                         class="text-red-600">*</span></label>
                                 <input type="text" name="edit_supplies_code" id="edit_supplies_code" maxlength="10"
                                     class="ft-field" placeholder="e.g. SUP" required>
+                                <p id="edit_supplies_code_hint" class="hidden mt-1 text-xs text-amber-700">
+                                    This code is locked because the category is already used in supplies.
+                                </p>
                             </div>
                             <div class="sm:col-span-1">
                                 <label for="edit_status" class="ft-label">Status <span
@@ -344,11 +349,19 @@
 
     <script>
         function clearModalFields() {
-            // Clear all form fields
             const form = document.querySelector('form');
             form.reset();
 
-            // Remove any success messages after a delay
+            const codeInput = document.getElementById('edit_supplies_code');
+            if (codeInput) {
+                codeInput.readOnly = false;
+                codeInput.classList.remove('opacity-60', 'cursor-not-allowed');
+            }
+            const codeHint = document.getElementById('edit_supplies_code_hint');
+            if (codeHint) {
+                codeHint.classList.add('hidden');
+            }
+
             setTimeout(() => {
                 const successMessage = document.querySelector('[data-success]');
                 if (successMessage) {
@@ -359,11 +372,21 @@
 
         function openEditModal(button) {
             const id = button.getAttribute('data-id');
-            document.getElementById('edit_id').value = button.getAttribute('data-id');
+            const codeLocked = button.getAttribute('data-code_locked') === '1';
+
+            document.getElementById('edit_id').value = id;
             document.getElementById('edit_name').value = button.getAttribute('data-name');
             document.getElementById('edit_supplies_code').value = button.getAttribute('data-supplies_code');
             document.getElementById('edit_description').value = button.getAttribute('data-description');
             document.getElementById('edit_status').value = button.getAttribute('data-status');
+
+            const codeInput = document.getElementById('edit_supplies_code');
+            const codeHint = document.getElementById('edit_supplies_code_hint');
+
+            codeInput.readOnly = codeLocked;
+            codeInput.classList.toggle('opacity-60', codeLocked);
+            codeInput.classList.toggle('cursor-not-allowed', codeLocked);
+            codeHint.classList.toggle('hidden', !codeLocked);
 
             const form = document.getElementById('editForm');
             form.action = `supplies-category/${id}`;

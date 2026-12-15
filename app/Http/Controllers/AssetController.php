@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\sublocation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
@@ -23,10 +24,13 @@ use App\Models\duty_order as DutyOrder;
 use App\Models\clearance_header as ClearanceHeader;
 use App\Models\clearance_detail as ClearanceDetail;
 use App\Models\numseq;
+use App\Models\supplier;
+use App\Services\AssetDepreciationService;
 
 class AssetController extends Controller
 {
     private const ASSET_CODE = 'AM-01';
+    private const FIREARM_ASSET_TYPE = 1; // categories.asset_type = 1 (Firearms)
 
     private function authorizeAsset(string $action): void
     {
@@ -54,6 +58,7 @@ class AssetController extends Controller
         $locations = Location::orderByRaw('LTRIM(RTRIM(name)) ASC')->get();
         $categories = Category::get();
         $sublocations = Sublocation::get();
+        $suppliers = Supplier::orderBy('name')->get();
         $employees = Employee::where('status', '!=', '0')
             ->orderBy('last_name', 'asc')
             ->orderBy('first_name', 'asc')
@@ -64,30 +69,33 @@ class AssetController extends Controller
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%');
-                $q->orWhere('asset_code', 'like', '%' . $search . '%');
-                $q->orWhere('description', 'like', '%' . $search . '%');
-                $q->orWhere('serial', 'like', '%' . $search . '%');
+                $q->whereLike('name', "%{$search}%");
+                $q->orWhereLike('asset_code', "%{$search}%");
+                $q->orWhereLike('description', "%{$search}%");
+                $q->orWhereLike('serial', "%{$search}%");
                 $q->orWhereHas('assigned_user', function ($q) use ($search) {
-                    $q->where('first_name', 'like', '%' . $search . '%')
-                        ->orWhere('last_name', 'like', '%' . $search . '%')
-                        ->orWhere('middle_name', 'like', '%' . $search . '%');
+                    $q->whereLike('first_name', "%{$search}%")
+                        ->orWhereLike('last_name', "%{$search}%")
+                        ->orWhereLike('middle_name', "%{$search}%");
                 });
             });
         }
 
         if ($searchloc) {
-            $query->where('location_id', 'like', '%' . $searchloc . '%');
+            $query->where('location_id', $searchloc);
         }
         if ($searchcat) {
-            $query->where('category_id', 'like', '%' . $searchcat . '%');
+            $query->where('category_id', $searchcat);
         }
 
         if ($searchstat !== null) {
             $query->where('status', $searchstat);
         }
 
-        $assets = $query->with('licenses')->paginate(config('app.paginate'))
+        $assets = $query->with('licenses')
+            ->orderBy('purchase_date', 'desc')
+            ->orderBy('asset_code', 'desc')
+            ->paginate(config('app.paginate'))
             ->appends([
                 'search' => $search,
                 'searchcat' => $searchcat,
@@ -96,7 +104,7 @@ class AssetController extends Controller
                 'selected_assets' => $request->input('selected_assets', '')
             ]);
 
-        return view('asset.index', compact('assets', 'canCreate', 'canUpdate', 'canDelete', 'categories', 'locations', 'sublocations', 'employees'));
+        return view('asset.index', compact('assets', 'canCreate', 'canUpdate', 'canDelete', 'categories', 'locations', 'sublocations', 'employees', 'suppliers'));
     }
 
     public function store(Request $request, Asset $asset)
@@ -112,7 +120,20 @@ class AssetController extends Controller
             'purchase_date' => 'nullable|date|before_or_equal:' . now()->format(format: 'm/d/Y'),
             'manufacturer' => 'nullable|string|max:150',
             'model' => 'nullable|string|max:150',
-            'serial' => 'nullable|string|max:50',
+            'serial' => [
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('assets', 'serial'),
+            ],
+            'pms_date' => 'nullable|date',
+            'supplier_id' => 'nullable|exists:suppliers,id',
+            'etr_no' => 'nullable|string|max:50',
+            'placed_in_service_date' => 'nullable|date|after_or_equal:purchase_date',
+            'depreciation_start_months' => 'nullable|integer|min:0|max:120',
+            'useful_life_months' => 'nullable|integer|min:1|max:600',
+            'salvage_value' => 'nullable|numeric|min:0|lte:cost',
+            'function_test' => 'nullable|in:Passed,Failed',
         ]);
 
         $year = Carbon::parse($request->purchase_date)->year;
@@ -121,6 +142,7 @@ class AssetController extends Controller
             ->count() + 1;
         $sequence = str_pad($count, 5, '0', STR_PAD_LEFT);
         $category = Category::find($request->category_id);
+        $isFirearm = $category->asset_type == self::FIREARM_ASSET_TYPE;
         $assetcode = "{$category->asset_code}-{$year}-{$sequence}";
 
 
@@ -131,9 +153,18 @@ class AssetController extends Controller
             'category_id' => $request->category_id,
             'subcategory' => $request->subcategory,
             'cost' => $request->cost ?? 0,
+            'supplier_id' => $request->supplier_id ?: null,
+            'etr_no' => $request->etr_no,
+            'placed_in_service_date' => $request->placed_in_service_date ?: null,
+            'depreciation_start_months' => (int) ($request->depreciation_start_months ?? 0),
+            'useful_life_months' => $request->useful_life_months ?: null,
+            'salvage_value' => $request->salvage_value ?? 0,
             'purchase_date' => $request->purchase_date,
             'manufacturer' => $request->manufacturer,
-            'caliber' => $request->caliber,
+            // Firearm-only fields (Type = subcategory, Make = manufacturer)
+            'caliber' => $isFirearm ? $request->caliber : null,
+            'pms_date' => $isFirearm ? $request->pms_date : null,
+            'function_test' => $isFirearm ? $request->function_test : null,
             'model' => $request->model,
             'serial' => $request->serial,
             'assigned_to' => $request->assigned_to ?? null,
@@ -152,6 +183,29 @@ class AssetController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Asset created successfully.');
+    }
+
+    public function depreciation(Asset $asset, AssetDepreciationService $service)
+    {
+        $this->authorizeAsset('read');
+
+        $asset->load(['category', 'supplier']);
+        $schedule = $service->build($asset);
+
+        return view('asset.depreciation', compact('asset', 'schedule'));
+    }
+
+    public function depreciationPdf(Asset $asset, AssetDepreciationService $service)
+    {
+        $this->authorizeAsset('read');
+
+        $asset->load(['category', 'supplier']);
+        $schedule = $service->build($asset);
+
+        $pdf = Pdf::loadView('reports.depreciation', compact('asset', 'schedule'))
+            ->setPaper('letter', 'portrait');
+
+        return $pdf->stream('depreciation_' . $asset->asset_code . '.pdf');
     }
 
     public function printAssetLabel(Request $request)
@@ -238,8 +292,24 @@ class AssetController extends Controller
             'edit_purchase_date' => 'nullable|date|before_or_equal:' . now()->format(format: 'm/d/Y'),
             'edit_manufacturer' => 'nullable|string|max:150',
             'edit_model' => 'nullable|string|max:150',
-            'edit_serial' => 'nullable|string|max:50',
+            'edit_serial' => [
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('assets', 'serial')->ignore($asset->id)
+            ],
+            'edit_pms_date' => 'nullable|date',
+            'edit_supplier_id' => 'nullable|exists:suppliers,id',
+            'edit_etr_no' => 'nullable|string|max:50',
+            'edit_placed_in_service_date' => 'nullable|date|after_or_equal:edit_purchase_date',
+            'edit_depreciation_start_months' => 'nullable|integer|min:0|max:120',
+            'edit_useful_life_months' => 'nullable|integer|min:1|max:600',
+            'edit_salvage_value' => 'nullable|numeric|min:0|lte:edit_cost',
+            'edit_function_test' => 'nullable|in:Passed,Failed',
         ]);
+
+        $category = Category::find($request->edit_category_id);
+        $isFirearm = $category->asset_type == self::FIREARM_ASSET_TYPE;
 
         $asset->update([
             'name' => $request->edit_name,
@@ -247,9 +317,18 @@ class AssetController extends Controller
             'category_id' => $request->edit_category_id,
             'subcategory' => $request->edit_subcategory,
             'cost' => $request->edit_cost ?? 0,
+            'supplier_id' => $request->edit_supplier_id ?: null,
+            'etr_no' => $request->edit_etr_no,
+            'placed_in_service_date' => $request->edit_placed_in_service_date ?: null,
+            'depreciation_start_months' => (int) ($request->edit_depreciation_start_months ?? 0),
+            'useful_life_months' => $request->edit_useful_life_months ?: null,
+            'salvage_value' => $request->edit_salvage_value ?? 0,
             'purchase_date' => $request->edit_purchase_date,
             'manufacturer' => $request->edit_manufacturer,
-            'caliber' => $request->edit_caliber,
+            // Firearm-only fields are cleared if the category is not Firearms
+            'caliber' => $isFirearm ? $request->edit_caliber : null,
+            'pms_date' => $isFirearm ? $request->edit_pms_date : null,
+            'function_test' => $isFirearm ? $request->edit_function_test : null,
             'model' => $request->edit_model,
             'serial' => $request->edit_serial,
             'assigned_to' => empty($request->hidden_edit_assigned_to)

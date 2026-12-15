@@ -39,11 +39,11 @@ class SupplierController extends Controller
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%');
-                $q->orWhere('address', 'like', '%' . $search . '%');
-                $q->orWhere('contact_person', 'like', '%' . $search . '%');
-                $q->orWhere('email', 'like', '%' . $search . '%');
-                $q->orWhere('contact_number', 'like', '%' . $search . '%');
+                $q->whereLike('name', "%{$search}%");
+                $q->orWhereLike('address', "%{$search}%");
+                $q->orWhereLike('contact_person', "%{$search}%");
+                $q->orWhereLike('email', "%{$search}%");
+                $q->orWhereLike('contact_number', "%{$search}%");
             });
         }
 
@@ -51,7 +51,9 @@ class SupplierController extends Controller
             $query = $query->where('is_active', $status);
         }
 
-        $suppliers = $query->paginate(config('app.paginate'));
+        $suppliers = $query
+            ->orderBy('created_at', 'desc')
+            ->paginate(config('app.paginate'));
 
         return view('setup.supplier.index', compact(
             'suppliers',

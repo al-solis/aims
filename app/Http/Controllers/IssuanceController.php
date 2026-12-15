@@ -48,9 +48,9 @@ class IssuanceController extends Controller
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('issuance_number', 'like', '%' . $search . '%')
-                    ->orWhere('purpose', 'like', '%' . $search . '%')
-                    ->orWhere('remarks', 'like', '%' . $search . '%');
+                $q->whereLike('issuance_number', "%{$search}%")
+                    ->orWhereLike('purpose', "%{$search}%")
+                    ->orWhereLike('remarks', "%{$search}%");
             });
         }
 

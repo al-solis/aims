@@ -8,6 +8,10 @@ use App\Models\EmployeeHistory;
 use App\Models\location;
 use App\Models\position;
 use App\Models\employee_status;
+use App\Models\employee_credential;
+use App\Models\atd_masterlist;
+use App\Models\department;
+
 class employee extends Model
 {
     protected $table = 'employees';
@@ -28,12 +32,18 @@ class employee extends Model
         'position',
         'position_id',
         'location_id',
+        'department_id',
         'employment_type',
         'monthly_salary',
         'daily_rate',
         'sss_rate',
         'philhealth_rate',
         'pagibig_rate',
+        'policy_name',
+        'policy_no',
+        'policy_coverage',
+        'policy_start',
+        'policy_end',
         'address',
         'city',
         'state',
@@ -85,5 +95,20 @@ class employee extends Model
     public function employeeStatus()
     {
         return $this->belongsTo(employee_status::class, 'status_id');
+    }
+
+    public function credentials()
+    {
+        return $this->hasMany(employee_credential::class, 'employee_id');
+    }
+
+    public function atdEntries()
+    {
+        return $this->hasMany(atd_masterlist::class, 'employee_id');
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(department::class, 'department_id');
     }
 }

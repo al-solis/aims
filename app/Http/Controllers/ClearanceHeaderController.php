@@ -68,9 +68,9 @@ class ClearanceHeaderController extends Controller
 
         if ($search) {
             $query->whereHas('employee', function ($q) use ($search) {
-                $q->where('first_name', 'like', '%' . $search . '%')
-                    ->orWhere('last_name', 'like', '%' . $search . '%')
-                    ->orWhere('middle_name', 'like', '%' . $search . '%');
+                $q->whereLike('first_name', "%{$search}%")
+                    ->orWhereLike('last_name', "%{$search}%")
+                    ->orWhereLike('middle_name', "%{$search}%");
             });
         }
 

@@ -52,11 +52,11 @@ class MaintenanceController extends Controller
 
         if ($search) {
             $maintenances->whereHas('asset', function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('code', 'like', '%' . $search . '%')
-                    ->orWhere('maintenance_code', 'like', '%' . $search . '%')
-                    ->orWhere('description', 'like', '%' . $search . '%')
-                    ->orWhere('technician', 'like', '%' . $search . '%');
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('code', "%{$search}%")
+                    ->orWhereLike('maintenance_code', "%{$search}%")
+                    ->orWhereLike('description', "%{$search}%")
+                    ->orWhereLike('technician', "%{$search}%");
             });
         }
         if ($status) {

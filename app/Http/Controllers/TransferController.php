@@ -58,8 +58,8 @@ class TransferController extends Controller
 
         if ($search) {
             $query->where(function (Builder $q) use ($search) {
-                $q->where('description', 'like', '%' . $search . '%');
-                $q->orWhere('date', 'like', '%' . $search . '%');
+                $q->whereLike('description', "%{$search}%");
+                $q->orWhereLike('date', "%{$search}%");
             });
         }
 
