@@ -640,6 +640,22 @@ class AtdMasterlistController extends Controller
             ]);
         });
 
+        // Restore linked assets to status 3 (available/returned) for this ATD
+        $assetIds = $atd->items()
+            ->whereNotNull('asset_id')
+            ->whereIn('item_type', ['lost_asset', 'damaged_asset'])
+            ->pluck('asset_id')
+            ->unique()
+            ->values();
+
+        if ($assetIds->isNotEmpty()) {
+            Asset::whereIn('id', $assetIds)->update([
+                'status' => 3,
+                'updated_by' => Auth::id(),
+                'updated_at' => now(),
+            ]);
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Charge cancelled',
