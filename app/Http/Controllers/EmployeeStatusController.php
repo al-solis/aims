@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\employee_status;
@@ -48,7 +49,7 @@ class EmployeeStatusController extends Controller
             $query = $query->where('is_active', $status);
         }
 
-        $statuses = $query->paginate(config('app.paginate'));
+        $statuses = $query->orderBy('name', 'asc')->paginate(config('app.paginate'));
 
         return view('setup.employee-status.index', compact(
             'statuses',
@@ -66,7 +67,21 @@ class EmployeeStatusController extends Controller
         $this->authorizeStatusSetup('create');
 
         $request->validate([
-            'name' => 'required|string|max:60',
+            'name' => [
+                'required',
+                'string',
+                'max:20',
+                function ($attribute, $value, $fail) {
+                    $exists = employee_status::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The name has already been taken.');
+                    }
+                },
+            ],
             'description' => 'nullable|string|max:150',
             'status' => 'required|boolean',
         ]);
@@ -86,7 +101,21 @@ class EmployeeStatusController extends Controller
         $this->authorizeStatusSetup('update');
 
         $request->validate([
-            'edit_name' => 'required|string|max:60',
+            'edit_name' => [
+                'required',
+                'string',
+                'max:20',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = employee_status::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The name has already been taken.');
+                    }
+                }
+            ],
             'edit_description' => 'nullable|string|max:150',
             'edit_status' => 'required|boolean',
         ]);

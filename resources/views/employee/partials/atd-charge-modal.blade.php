@@ -10,7 +10,7 @@
             class="relative w-full max-w-3xl max-h-[90vh] flex flex-col bg-white rounded-xl shadow-lg border border-[var(--ft-line)]">
             <div class="flex justify-between items-center p-4 border-b border-[var(--ft-line)]">
                 <div>
-                    <h3 class="text-base font-bold" style="color: var(--ft-ink);">New ATD</h3>
+                    <h3 class="text-base font-bold" style="color: var(--ft-ink);">New Authority to Deduct</h3>
                     <p id="atdChargeEmployee" class="text-xs text-gray-500"></p>
                 </div>
                 <button type="button" onclick="closeAtdCharge()"
@@ -228,7 +228,7 @@
                     f(row, 'doc_req').classList.toggle('hidden', !differs);
                 } else {
                     const t = (parseFloat(f(row, 'quantity').value) || 0) * (parseFloat(f(row, 'unit_cost').value) ||
-                    0);
+                        0);
                     f(row, 'total').value = t > 0 ? peso(t) : '';
                 }
             }
@@ -351,7 +351,7 @@
                             $('acEmpResults').innerHTML = data.results.length ?
                                 data.results.map(e =>
                                     `<button type="button" class="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100" data-id="${e.id}" data-name="${esc(e.name)}">${esc(e.name)} <span class="text-xs text-gray-500">${esc(e.employee_code)}</span></button>`
-                                    ).join('') :
+                                ).join('') :
                                 '<div class="px-3 py-2 text-sm text-gray-500">No employees found.</div>';
                             $('acEmpResults').classList.remove('hidden');
                         } catch (err) {
@@ -412,13 +412,13 @@
                         fd.append(`${p}[incident_date]`, f(row, 'incident_date').value);
                         fd.append(`${p}[amount]`, f(row, 'amount').value);
                         fd.append(`${p}[adjustment_reason]`, f(row, 'adjustment_reason').value
-                        .trim());
+                            .trim());
                         fd.append(`${p}[mark_asset_status]`, f(row, 'mark_status').checked ? 1 : 0);
                     } else {
                         fd.append(`${p}[item_type]`, 'other');
                         fd.append(`${p}[charge_category]`, f(row, 'charge_category').value);
                         fd.append(`${p}[item_description]`, f(row, 'item_description').value
-                    .trim());
+                            .trim());
                         fd.append(`${p}[incident_date]`, f(row, 'incident_date').value);
                         fd.append(`${p}[quantity]`, f(row, 'quantity').value);
                         fd.append(`${p}[unit_cost]`, f(row, 'unit_cost').value);

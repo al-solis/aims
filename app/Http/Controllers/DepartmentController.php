@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use App\Models\department;
 
@@ -45,7 +46,7 @@ class DepartmentController extends Controller
             $query = $query->where('is_active', $status);
         }
 
-        $departments = $query->paginate(config('app.paginate'));
+        $departments = $query->orderBy('name', 'asc')->paginate(config('app.paginate'));
 
         return view(
             'setup.department.index',
@@ -66,7 +67,22 @@ class DepartmentController extends Controller
         $this->authorizeDepartmentSetup('create');
 
         $request->validate([
-            'name' => 'required|string|max:60',
+            'name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) {
+                    $exists = department::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The department name has already been taken.');
+                    }
+
+                }
+            ],
             'description' => 'nullable|string|max:150',
         ]);
 
@@ -85,7 +101,21 @@ class DepartmentController extends Controller
         $this->authorizeDepartmentSetup('update');
 
         $request->validate([
-            'edit_name' => 'required|string|max:60',
+            'edit_name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = department::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The department name has already been taken.');
+                    }
+                }
+            ],
             'edit_description' => 'nullable|string|max:150',
         ]);
 

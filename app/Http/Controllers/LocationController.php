@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use App\Models\location as Location;
 use App\Models\sublocation as SubLocation;
 use App\Models\cluster;
@@ -96,8 +97,36 @@ class LocationController extends Controller
 
         $request->validate([
             'cluster' => 'required|exists:clusters,id',
-            'code' => 'required|string|max:15|unique:locations,code',
-            'name' => 'required|string|max:60',
+            'code' => [
+                'nullable',
+                'string',
+                'max:15',
+                function ($attribute, $value, $fail) {
+                    $exists = location::whereRaw(
+                        'LOWER(code) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The location code has already been taken.');
+                    }
+                }
+            ],
+            'name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) {
+                    $exists = location::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The location name has already been taken.');
+                    }
+                }
+            ],
             'description' => 'nullable|string|max:150',
             'address' => 'nullable|string|max:255',
             'contact_number' => 'nullable|string|max:20',
@@ -131,8 +160,36 @@ class LocationController extends Controller
         $location = Location::findOrFail($id);
 
         $request->validate([
-            'edit_code' => 'required|string|max:15|unique:locations,code,' . $location->id,
-            'edit_name' => 'required|string|max:60',
+            'edit_code' => [
+                'nullable',
+                'string',
+                'max:15',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = location::whereRaw(
+                        'LOWER(code) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The location code has already been taken.');
+                    }
+                }
+            ],
+            'edit_name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = location::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The location name has already been taken.');
+                    }
+                }
+            ],
             'edit_description' => 'nullable|string|max:150',
             'edit_address' => 'nullable|string|max:255',
             'edit_contact_number' => 'nullable|string|max:20',

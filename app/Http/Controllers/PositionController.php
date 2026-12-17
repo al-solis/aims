@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\position;
@@ -53,7 +54,7 @@ class PositionController extends Controller
             $query = $query->where('type', $class);
         }
 
-        $positions = $query->paginate(config('app.paginate'));
+        $positions = $query->orderBy('name', 'asc')->paginate(config('app.paginate'));
 
         return view('setup.position.index', compact(
             'positions',
@@ -71,7 +72,36 @@ class PositionController extends Controller
         $this->authorizePositionSetup('create');
 
         $request->validate([
-            'name' => 'required|string|max:60',
+            'code' => [
+                'nullable',
+                'string',
+                'max:15',
+                function ($attribute, $value, $fail) {
+                    $exists = position::whereRaw(
+                        'LOWER(code) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The position code has already been taken.');
+                    }
+                }
+            ],
+            'name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) {
+                    $exists = position::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The position name has already been taken.');
+                    }
+                }
+            ],
             'description' => 'nullable|string|max:150',
             'type' => 'required|integer|in:1,2',
         ]);
@@ -94,8 +124,36 @@ class PositionController extends Controller
         $this->authorizePositionSetup('update');
 
         $request->validate([
-            'edit_code' => 'nullable|string|max:30',
-            'edit_name' => 'required|string|max:60',
+            'edit_code' => [
+                'nullable',
+                'string',
+                'max:15',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = position::whereRaw(
+                        'LOWER(code) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The position code has already been taken.');
+                    }
+                }
+            ],
+            'edit_name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = position::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The position name has already been taken.');
+                    }
+                }
+            ],
             'edit_description' => 'nullable|string|max:150',
             'edit_type' => 'required|integer|in:1,2',
         ]);

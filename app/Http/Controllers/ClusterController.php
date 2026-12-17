@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Models\cluster;
 use Illuminate\Support\Facades\Auth;
 
@@ -45,7 +46,7 @@ class ClusterController extends Controller
             $query = $query->where('is_active', $status);
         }
 
-        $clusters = $query->paginate(config('app.paginate'));
+        $clusters = $query->orderBy('name', 'asc')->paginate(config('app.paginate'));
 
         return view(
             'setup.cluster.index',
@@ -66,7 +67,21 @@ class ClusterController extends Controller
         $this->authorizeClusterSetup('create');
 
         $request->validate([
-            'name' => 'required|string|max:60',
+            'name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) {
+                    $exists = cluster::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The cluster name has already been taken.');
+                    }
+                }
+            ],
             'description' => 'nullable|string|max:150',
         ]);
 
@@ -85,7 +100,21 @@ class ClusterController extends Controller
         $this->authorizeClusterSetup('update');
 
         $request->validate([
-            'edit_name' => 'required|string|max:60',
+            'edit_name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = cluster::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The cluster name has already been taken.');
+                    }
+                }
+            ],
             'edit_description' => 'nullable|string|max:150',
         ]);
 

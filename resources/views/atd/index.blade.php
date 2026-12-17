@@ -22,7 +22,8 @@
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1>ATD Masterlist</h1>
-                        <p>Authority to Deduct &mdash; training costs and lost-asset deductions with their settlement plan
+                        <p>Authority to Deduct &mdash; training costs, lost/ damaged asset and other deductions with their
+                            settlement plan
                         </p>
                     </div>
 
@@ -169,8 +170,7 @@
             <div class="flex justify-between items-center p-4 border-b border-[var(--ft-line)]">
                 <h3 class="text-base font-bold" style="color: var(--ft-ink);" id="atdTitle">ATD</h3>
                 <button type="button" onclick="closeAtd()"
-                    class="text-gray-400 hover:text-gray-900 text-xl leading-none px-2"
-                    aria-label="Close">&times;</button>
+                    class="text-gray-400 hover:text-gray-900 text-xl leading-none px-2" aria-label="Close">&times;</button>
             </div>
 
             <div class="p-4 space-y-5">
@@ -421,10 +421,14 @@
                     const adjusted = i.asset_linked && Number(i.amount) !== Number(i.acquisition_cost);
                     const actions = [];
                     if (a.can_edit_items && canUpdate && i.asset_linked) {
-                        actions.push(`<button type="button" class="ft-btn ft-btn-ghost" onclick="adjustItem(${i.id})">Adjust</button>`);
+                        actions.push(
+                            `<button type="button" class="ft-btn ft-btn-ghost" onclick="adjustItem(${i.id})">Adjust</button>`
+                            );
                     }
                     if (a.can_remove_items && canUpdate) {
-                        actions.push(`<button type="button" class="ft-btn ft-btn-ghost" onclick="removeItem(${i.id})">Remove</button>`);
+                        actions.push(
+                            `<button type="button" class="ft-btn ft-btn-ghost" onclick="removeItem(${i.id})">Remove</button>`
+                            );
                     }
                     return `<tr>
                         <td>${esc(i.label)}</td>

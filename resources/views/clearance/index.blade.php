@@ -78,15 +78,30 @@
 
                 {{-- Alerts --}}
                 @if ($errors->any())
-                    <div class="ft-alert ft-alert-error">
-                        <ul class="list-disc list-inside">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
+                    <div id="error-alert" class="ft-alert ft-alert-error flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-2">
+                            <svg class="h-4 w-4 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <ul class="list-disc list-inside">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        <button type="button" onclick="this.closest('[id$=-alert]').style.display='none'"
+                            class="hover:opacity-75 shrink-0">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
                 @elseif (session('success'))
-                    <div class="ft-alert ft-alert-success flex items-center justify-between" data-success="true">
+                    <div id="success-alert" class="ft-alert ft-alert-success flex items-center justify-between"
+                        data-success="true">
                         <div class="flex items-center gap-2">
                             <svg class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd"
@@ -95,19 +110,21 @@
                             </svg>
                             {{ session('success') }}
                         </div>
+                        <button type="button" onclick="this.closest('[id$=-alert]').style.display='none'"
+                            class="hover:opacity-75">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
-                    <script>
-                        document.addEventListener('DOMContentLoaded', function() {
-                            clearModalFields();
-                        });
-                    </script>
                 @endif
 
                 {{-- Filters --}}
                 <form action="" method="GET" class="flex flex-col md:flex-row gap-3">
                     <div class="md:w-1/3 w-full">
                         <input type="text" name="search" placeholder="Search by name or description..." class="ft-field"
-                            value="{{ request()->query('search') }}" oninput="this.form.submit()">
+                            value="{{ request()->query('search') }}">
                     </div>
                     <div class="md:w-2/3 w-full flex flex-col md:flex-row gap-3">
                         <select name="searchloc" class="ft-field flex-1" onchange="this.form.submit()">
@@ -137,6 +154,17 @@
                             <option value="3" {{ request('status') === '3' ? 'selected' : '' }}>Overdue</option>
                             <option value="4" {{ request('status') === '4' ? 'selected' : '' }}>Cancelled</option>
                         </select>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2">
+                        @if (request()->hasAny(['search', 'searchloc', 'searchType', 'status']))
+                            <a href="{{ url()->current() }}" class="ft-btn ft-btn-ghost">
+                                <i class="bi bi-x-lg mr-1"></i> Reset
+                            </a>
+                        @endif
+                        <button type="submit" class="ft-btn ft-btn-primary">
+                            <i class="bi bi-funnel mr-1"></i> Filter
+                        </button>
                     </div>
                 </form>
 

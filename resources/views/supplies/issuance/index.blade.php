@@ -67,7 +67,7 @@
                 <form action="" method="GET" class="flex flex-col md:flex-row gap-3">
                     <div class="md:w-1/3 w-full">
                         <input type="text" name="search" placeholder="Search by name or description..." class="ft-field"
-                            value="{{ request()->query('search') }}" oninput="this.form.submit()">
+                            value="{{ request()->query('search') }}">
                     </div>
                     <div class="md:w-2/3 w-full flex gap-3">
                         <select name="searchemployee" class="ft-field flex-1" onchange="this.form.submit()"
@@ -91,6 +91,17 @@
                                 </option>
                             @endforeach
                         </select>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2">
+                        @if (request()->hasAny(['search', 'searchlocation', 'searchemployee']))
+                            <a href="{{ url()->current() }}" class="ft-btn ft-btn-ghost">
+                                <i class="bi bi-x-lg mr-1"></i> Reset
+                            </a>
+                        @endif
+                        <button type="submit" class="ft-btn ft-btn-primary">
+                            <i class="bi bi-funnel mr-1"></i> Filter
+                        </button>
                     </div>
                 </form>
 
