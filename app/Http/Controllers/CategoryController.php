@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use App\Models\category as Category;
 
@@ -49,7 +50,7 @@ class CategoryController extends Controller
             $query = $query->where('is_active', $status);
         }
 
-        $categories = $query->paginate(config('app.paginate'));
+        $categories = $query->orderBy('name', 'asc')->paginate(config('app.paginate'));
 
         return view('setup.category.index', compact(
             'categories',
@@ -67,9 +68,37 @@ class CategoryController extends Controller
         $this->authorizeCategorySetup('create');
 
         $request->validate([
-            'name' => 'required|string|max:60',
+            'name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) {
+                    $exists = Category::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The category name has already been taken.');
+                    }
+                }
+            ],
             'description' => 'nullable|string|max:150',
-            'asset_code' => 'required|string|max:10',
+            'asset_code' => [
+                'nullable',
+                'string',
+                'max:10',
+                function ($attribute, $value, $fail) {
+                    $exists = Category::whereRaw(
+                        'LOWER(asset_code) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The asset code has already been taken.');
+                    }
+                }
+            ],
         ]);
 
         Category::create([
@@ -89,9 +118,37 @@ class CategoryController extends Controller
         $this->authorizeCategorySetup('update');
 
         $request->validate([
-            'edit_name' => 'required|string|max:50',
+            'edit_name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = Category::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The category name has already been taken.');
+                    }
+                }
+            ],
             'edit_description' => 'nullable|string|max:150',
-            'edit_asset_code' => 'required|string|max:10',
+            'edit_asset_code' => [
+                'nullable',
+                'string',
+                'max:10',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = Category::whereRaw(
+                        'LOWER(asset_code) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The asset code has already been taken.');
+                    }
+                }
+            ],
         ]);
 
         $category = Category::findOrFail($id);

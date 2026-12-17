@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use App\Models\license_type as LicenseType;
 
@@ -42,7 +43,7 @@ class LicenseTypeController extends Controller
         }
 
         if ($status !== null) {
-            $query = $query->where('is_active', $status);
+            $query = $query->orderBy('name', 'asc')->where('is_active', $status);
         }
 
         $licenseTypes = $query->paginate(config('app.paginate'));
@@ -63,7 +64,21 @@ class LicenseTypeController extends Controller
         $this->authorizeLicenseSetup('create');
 
         $request->validate([
-            'name' => 'required|string|max:50',
+            'name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) {
+                    $exists = LicenseType::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The name has already been taken.');
+                    }
+                }
+            ],
             'description' => 'nullable|string|max:150',
         ]);
 
@@ -82,7 +97,21 @@ class LicenseTypeController extends Controller
         $this->authorizeLicenseSetup('update');
 
         $request->validate([
-            'edit_name' => 'required|string|max:50',
+            'edit_name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = LicenseType::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The category name has already been taken.');
+                    }
+                }
+            ],
             'edit_description' => 'nullable|string|max:150',
         ]);
 

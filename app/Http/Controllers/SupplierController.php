@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 use App\Models\supplier as Supplier;
 
@@ -48,7 +49,7 @@ class SupplierController extends Controller
         }
 
         if ($status !== null) {
-            $query = $query->where('is_active', $status);
+            $query = $query->orderBy('name', 'asc')->where('is_active', $status);
         }
 
         $suppliers = $query
@@ -71,7 +72,21 @@ class SupplierController extends Controller
         $this->authorizeSupplierSetup('create');
 
         $request->validate([
-            'name' => 'required|string|max:150',
+            'name' => [
+                'required',
+                'string',
+                'max:150',
+                function ($attribute, $value, $fail) {
+                    $exists = Supplier::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The supplier name has already been taken.');
+                    }
+                }
+            ],
             'address' => 'nullable|string|max:255',
             'contact_person' => 'nullable|string|max:50',
             'contact_number' => 'nullable|string|max:20',
@@ -97,7 +112,21 @@ class SupplierController extends Controller
         $this->authorizeSupplierSetup('update');
 
         $request->validate([
-            'edit_name' => 'required|string|max:150',
+            'edit_name' => [
+                'required',
+                'string',
+                'max:150',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = Supplier::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The supplier name has already been taken.');
+                    }
+                }
+            ],
             'edit_contact_person' => 'nullable|string|max:50',
             'edit_contact_number' => 'nullable|string|max:20',
             'edit_contact_email' => 'nullable|string|email|max:50',

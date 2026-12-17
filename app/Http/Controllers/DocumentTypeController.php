@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Models\document_type;
 use Illuminate\Support\Facades\Auth;
 
@@ -42,7 +43,7 @@ class DocumentTypeController extends Controller
         }
 
         if ($status !== null) {
-            $query = $query->where('is_active', $status);
+            $query = $query->orderBy('name', 'asc')->where('is_active', $status);
         }
 
         $docTypes = $query->paginate(config('app.paginate'));
@@ -63,7 +64,21 @@ class DocumentTypeController extends Controller
         $this->authorizeDocumentSetup('create');
 
         $request->validate([
-            'name' => 'required|string|max:60',
+            'name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) {
+                    $exists = document_type::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The name has already been taken.');
+                    }
+                }
+            ],
             'description' => 'nullable|string|max:150',
         ]);
 
@@ -82,7 +97,21 @@ class DocumentTypeController extends Controller
         $this->authorizeDocumentSetup('update');
 
         $request->validate([
-            'edit_name' => 'required|string|max:60',
+            'edit_name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = document_type::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The name has already been taken.');
+                    }
+                }
+            ],
             'edit_description' => 'nullable|string|max:150',
         ]);
 

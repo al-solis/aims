@@ -49,7 +49,9 @@ class SuppliesCategoryController extends Controller
             $query = $query->where('is_active', $status);
         }
 
-        $categories = $query->withCount('supplies')->paginate(config('app.paginate'));
+        $categories = $query->withCount('supplies')
+            ->orderBy('name', 'asc')
+            ->paginate(config('app.paginate'));
 
         return view('setup.supplies-category.index', compact(
             'categories',
@@ -67,9 +69,37 @@ class SuppliesCategoryController extends Controller
         $this->authorizeSupCatSetup('create');
 
         $request->validate([
-            'name' => 'required|string|max:50',
+            'name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) {
+                    $exists = SuppliesCategory::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The supplies category name has already been taken.');
+                    }
+                }
+            ],
             'description' => 'nullable|string|max:150',
-            'supplies_code' => 'required|string|max:10|unique:supplies_categories,supplies_code',
+            'supplies_code' => [
+                'nullable',
+                'string',
+                'max:15',
+                function ($attribute, $value, $fail) {
+                    $exists = SuppliesCategory::whereRaw(
+                        'LOWER(supplies_code) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The supplies category code has already been taken.');
+                    }
+                }
+            ],
         ]);
 
         SuppliesCategory::create([
@@ -94,7 +124,21 @@ class SuppliesCategoryController extends Controller
         $isCodeLocked = Supplies::where('category_id', $category->id)->exists();
 
         $request->validate([
-            'edit_name' => 'required|string|max:50',
+            'edit_name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = SuppliesCategory::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The supplies category name has already been taken.');
+                    }
+                }
+            ],
             'edit_description' => 'nullable|string|max:150',
             'edit_supplies_code' => [
                 'required',

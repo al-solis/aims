@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use App\Models\sublocation as SubLocation;
 use App\Models\location as Location;
 
@@ -43,7 +44,7 @@ class SublocationController extends Controller
             $query->where('status', $active);
         }
 
-        $sublocations = $query->paginate(config('app.paginate'));
+        $sublocations = $query->orderBy('name', 'asc')->paginate(config('app.paginate'));
 
         return view('setup.location.sublocation.index', compact('sublocations', 'location', 'locationId', 'totalSubLocations', 'activeSubLocations', 'search', 'active'));
     }
@@ -52,8 +53,36 @@ class SublocationController extends Controller
     {
         $request->validate([
             'location_id' => 'required|exists:locations,id',
-            'code' => 'required|string|max:15|unique:sublocations,code',
-            'name' => 'required|string|max:60',
+            'code' => [
+                'nullable',
+                'string',
+                'max:15',
+                function ($attribute, $value, $fail) {
+                    $exists = SubLocation::whereRaw(
+                        'LOWER(code) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The sub-location code has already been taken.');
+                    }
+                }
+            ],
+            'name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) {
+                    $exists = SubLocation::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The sub-location name has already been taken.');
+                    }
+                }
+            ],
             'description' => 'nullable|string|max:150',
             'status' => 'required|integer|in:0,1,2',
         ]);
@@ -75,8 +104,36 @@ class SublocationController extends Controller
         $sublocation = SubLocation::findOrFail($id);
 
         $request->validate([
-            'edit_code' => 'required|string|max:15|unique:sublocations,code,' . $sublocation->id,
-            'edit_name' => 'required|string|max:60',
+            'edit_code' => [
+                'nullable',
+                'string',
+                'max:15',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = SubLocation::whereRaw(
+                        'LOWER(code) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The sub-location code has already been taken.');
+                    }
+                }
+            ],
+            'edit_name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = SubLocation::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The sub-location name has already been taken.');
+                    }
+                }
+            ],
             'edit_description' => 'nullable|string|max:150',
             'edit_status' => 'required|integer|in:0,1,2',
         ]);

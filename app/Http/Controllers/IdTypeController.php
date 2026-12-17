@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use App\Models\id_type as IdType;
 
@@ -43,7 +44,7 @@ class IdTypeController extends Controller
         }
 
         if ($status !== null) {
-            $query = $query->where('is_active', $status);
+            $query = $query->orderBy('name', 'asc')->where('is_active', $status);
         }
 
         $idTypes = $query->paginate(config('app.paginate'));
@@ -64,7 +65,21 @@ class IdTypeController extends Controller
         $this->authorizeIDSetup('create');
 
         $request->validate([
-            'name' => 'required|string|max:50',
+            'name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) {
+                    $exists = IdType::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The name has already been taken.');
+                    }
+                }
+            ],
             'description' => 'nullable|string|max:150',
         ]);
 
@@ -83,7 +98,21 @@ class IdTypeController extends Controller
         $this->authorizeIDSetup('update');
 
         $request->validate([
-            'edit_name' => 'required|string|max:50',
+            'edit_name' => [
+                'required',
+                'string',
+                'max:60',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = IdType::whereRaw(
+                        'LOWER(name) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The name has already been taken.');
+                    }
+                }
+            ],
             'edit_description' => 'nullable|string|max:150',
         ]);
 

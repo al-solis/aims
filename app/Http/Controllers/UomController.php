@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use App\Models\uom as UOM;
 
@@ -47,7 +48,7 @@ class UomController extends Controller
             $query = $query->where('is_active', $status);
         }
 
-        $uoms = $query->paginate(config('app.paginate'));
+        $uoms = $query->orderBy('name', 'asc')->paginate(config('app.paginate'));
 
         return view('setup.uom.index', compact(
             'uoms',
@@ -68,7 +69,21 @@ class UomController extends Controller
         // dd($baseUom);
         $request->validate([
             'name' => 'required|string|max:20',
-            'code' => 'nullable|string|max:10|unique:uoms,code',
+            'code' => [
+                'nullable',
+                'string',
+                'max:10',
+                function ($attribute, $value, $fail) {
+                    $exists = UOM::whereRaw(
+                        'LOWER(code) = LOWER(?)',
+                        [trim($value)]
+                    )->exists();
+
+                    if ($exists) {
+                        $fail('The UOM code has already been taken.');
+                    }
+                }
+            ],
             'base_uom' => 'required|string|in:' . $baseUom,
             'conversion_factor' => 'required|numeric|min:0',
         ]);
@@ -92,7 +107,21 @@ class UomController extends Controller
 
         $request->validate([
             'edit_name' => 'required|string|max:20',
-            'edit_code' => 'nullable|string|max:10|unique:uoms,code,' . $id,
+            'edit_code' => [
+                'nullable',
+                'string',
+                'max:10',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = UOM::whereRaw(
+                        'LOWER(code) = LOWER(?)',
+                        [trim($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The UOM code has already been taken.');
+                    }
+                }
+            ],
             'edit_conversion_factor' => 'required|numeric|min:0',
             'edit_base_uom' => 'required|string|max:10',
         ]);
