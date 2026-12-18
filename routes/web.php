@@ -133,7 +133,7 @@ Route::middleware('auth')->group(function () {
     // Route::put('setup/budget-routing/{id}', [BudgetRoutingController::class, 'update']);
     // Route::delete('setup/budget-routing/{id}', [BudgetRoutingController::class, 'destroy']);
     // Route::post('setup/budget-routing/{id}/move', [BudgetRoutingController::class, 'move']);
-    // Route::get('/budget/{id}/approval-history', [BudgetController::class, 'getApprovalHistory'])->name('budget.approval-history');
+    Route::get('/budget/{id}/approval-history', [BudgetController::class, 'getApprovalHistory'])->name('budget.approval-history');
 
     Route::prefix('setup/company')->name('company.')->group(function () {
         Route::get('/', [CompanyInformationController::class, 'index'])
