@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class clearance_header extends Model
 {
+    use \App\Models\Concerns\HasApproval;
+
     protected $table = 'clearance_headers';
 
     protected $fillable = [
@@ -18,6 +20,7 @@ class clearance_header extends Model
         'approval_status',
         'approval_level',
         'current_approver',
+        'current_approver_type',
         'created_by',
         'updated_by',
     ];

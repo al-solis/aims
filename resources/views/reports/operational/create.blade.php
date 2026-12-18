@@ -28,6 +28,13 @@
         {{-- Errors (filled by JS after an AJAX submit) --}}
         <div id="formErrors" class="ft-alert ft-alert-error mb-4 hidden"></div>
 
+        @if (!empty($approvalMissing))
+            <div class="ft-alert ft-alert-error mb-4">
+                Leave approval is not set up yet, so leave forms can't be submitted.
+                Ask your administrator to add the approvers in Approval Setup.
+            </div>
+        @endif
+
         <div class="ft-card">
             <div class="ft-card-head">
                 <h1>{{ $isEdit ? 'Edit' : 'New' }} {{ $label }}</h1>
@@ -170,12 +177,14 @@
                                     <div class="grid grid-cols-2 gap-4">
                                         <div>
                                             <label class="ft-label">Start Date <span class="text-red-600">*</span></label>
-                                            <input type="date" name="start_date" value="{{ $dateValue('start_date') }}"
+                                            <input type="date" name="start_date"
+                                                value="{{ $dateValue('start_date', now()->format('Y-m-d')) }}"
                                                 class="ft-field" required>
                                         </div>
                                         <div>
                                             <label class="ft-label">End Date <span class="text-red-600">*</span></label>
-                                            <input type="date" name="end_date" value="{{ $dateValue('end_date') }}"
+                                            <input type="date" name="end_date"
+                                                value="{{ $dateValue('end_date', now()->format('Y-m-d')) }}"
                                                 class="ft-field" required>
                                         </div>
                                     </div>
@@ -226,7 +235,8 @@
 
                     <div class="ft-divider mt-8 pt-5 flex justify-end gap-x-2">
                         <a href="{{ route('reports.operational.index', $type) }}" class="ft-btn ft-btn-ghost">Cancel</a>
-                        <button type="submit" id="submitBtn" class="ft-btn ft-btn-primary">
+                        <button type="submit" id="submitBtn" class="ft-btn ft-btn-primary"
+                            @if (!empty($approvalMissing)) disabled @endif>
                             <i class="bi bi-printer mr-1"></i> Save & Print
                         </button>
                     </div>

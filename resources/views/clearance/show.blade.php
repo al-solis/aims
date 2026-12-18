@@ -234,7 +234,7 @@
                                 @if ($saveDisabled) disabled @endif>
                                 Save Changes
                             </button>
-                        @elseif ($clearanceHeader->current_approver == $userLocation->location_id && $clearanceHeader->status == 1)
+                        @elseif ($clearanceHeader->canBeApprovedBy(Auth::user()))
                             <button type="submit" id="saveBtn" class="ft-btn ft-btn-primary">
                                 Save Changes
                             </button>

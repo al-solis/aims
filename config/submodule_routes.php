@@ -29,5 +29,6 @@ return [
     'SET-17' => 'numseq.index',
     'SET-18' => 'position.index',
     'SET-19' => 'employee-status.index',
-    'SET-20' => 'department.index'
+    'SET-20' => 'department.index',
+    'SET-21' => 'approval-setup.index',
 ];

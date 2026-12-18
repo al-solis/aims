@@ -78,30 +78,15 @@
 
                 {{-- Alerts --}}
                 @if ($errors->any())
-                    <div id="error-alert" class="ft-alert ft-alert-error flex items-start justify-between gap-3">
-                        <div class="flex items-start gap-2">
-                            <svg class="h-4 w-4 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd"
-                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <ul class="list-disc list-inside">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                        <button type="button" onclick="this.closest('[id$=-alert]').style.display='none'"
-                            class="hover:opacity-75 shrink-0">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
+                    <div class="ft-alert ft-alert-error">
+                        <ul class="list-disc list-inside">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
                     </div>
                 @elseif (session('success'))
-                    <div id="success-alert" class="ft-alert ft-alert-success flex items-center justify-between"
-                        data-success="true">
+                    <div class="ft-alert ft-alert-success flex items-center justify-between" data-success="true">
                         <div class="flex items-center gap-2">
                             <svg class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd"
@@ -110,21 +95,19 @@
                             </svg>
                             {{ session('success') }}
                         </div>
-                        <button type="button" onclick="this.closest('[id$=-alert]').style.display='none'"
-                            class="hover:opacity-75">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
                     </div>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            clearModalFields();
+                        });
+                    </script>
                 @endif
 
                 {{-- Filters --}}
                 <form action="" method="GET" class="flex flex-col md:flex-row gap-3">
                     <div class="md:w-1/3 w-full">
                         <input type="text" name="search" placeholder="Search by name or description..." class="ft-field"
-                            value="{{ request()->query('search') }}">
+                            value="{{ request()->query('search') }}" oninput="this.form.submit()">
                     </div>
                     <div class="md:w-2/3 w-full flex flex-col md:flex-row gap-3">
                         <select name="searchloc" class="ft-field flex-1" onchange="this.form.submit()">
@@ -154,17 +137,6 @@
                             <option value="3" {{ request('status') === '3' ? 'selected' : '' }}>Overdue</option>
                             <option value="4" {{ request('status') === '4' ? 'selected' : '' }}>Cancelled</option>
                         </select>
-                    </div>
-
-                    <div class="flex items-center justify-end gap-2">
-                        @if (request()->hasAny(['search', 'searchloc', 'searchType', 'status']))
-                            <a href="{{ url()->current() }}" class="ft-btn ft-btn-ghost">
-                                <i class="bi bi-x-lg mr-1"></i> Reset
-                            </a>
-                        @endif
-                        <button type="submit" class="ft-btn ft-btn-primary">
-                            <i class="bi bi-funnel mr-1"></i> Filter
-                        </button>
                     </div>
                 </form>
 
@@ -255,14 +227,14 @@
                                                 style="background: var(--ft-warning-bg); color: var(--ft-warning-text);">Not
                                                 Submitted</span>
                                         @endif
-                                        @if ($clearanceHeader->status == '2' && $clearanceHeader->approvalHistory->last()->approved == '0')
+                                        @if ($clearanceHeader->status == '2' && $clearanceHeader->approvalHistory->last()?->approved == '0')
                                             <span class="ft-badge-no">Rejected</span>
-                                        @elseif ($clearanceHeader->status == '2' && $clearanceHeader->approvalHistory->last()->approved == '1')
+                                        @elseif ($clearanceHeader->status == '2' && $clearanceHeader->approvalHistory->last()?->approved == '1')
                                             <span class="ft-badge-ok">Approved</span>
                                         @endif
                                     </td>
                                     <td class="whitespace-normal break-all align-top" style="color: var(--ft-muted);">
-                                        {{ $clearanceHeader->clearance_approver ? $clearanceHeader->clearance_approver->name : '—' }}
+                                        {{ $clearanceHeader->current_approver_name }}
                                     </td>
                                     <td class="text-right tabular-nums whitespace-normal break-all align-top"
                                         style="color: var(--ft-text);">
@@ -367,7 +339,7 @@
                                                 </button>
                                             @endif
 
-                                            @if ($clearanceHeader->current_approver == $userLocation->location_id)
+                                            @if ($clearanceHeader->canBeApprovedBy(Auth::user()))
                                                 <button type="button"
                                                     title="Approve request : {{ $clearanceHeader->request_number }}"
                                                     class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-green-600 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors"
@@ -532,7 +504,7 @@
                         location.reload();
                     },
                     error: function(xhr) {
-                        alert('An error occurred while submitting for approval.');
+                        alert(xhr.responseJSON?.message ?? 'An error occurred while submitting for approval.');
                     }
                 });
             }
@@ -556,7 +528,7 @@
                         location.reload();
                     },
                     error: function(xhr) {
-                        alert('An error occurred while approving the request.');
+                        alert(xhr.responseJSON?.message ?? 'An error occurred while approving the request.');
                     }
                 });
             }
@@ -580,7 +552,7 @@
                         location.reload();
                     },
                     error: function(xhr) {
-                        alert('An error occurred while rejecting the request.');
+                        alert(xhr.responseJSON?.message ?? 'An error occurred while rejecting the request.');
                     }
                 });
             }
@@ -601,7 +573,7 @@
                         location.reload();
                     },
                     error: function(xhr) {
-                        alert('An error occurred while marking as complete.');
+                        alert(xhr.responseJSON?.message ?? 'An error occurred while marking as complete.');
                     }
                 });
             }
@@ -622,7 +594,7 @@
                         location.reload();
                     },
                     error: function(xhr) {
-                        alert('An error occurred while voiding the clearance.');
+                        alert(xhr.responseJSON?.message ?? 'An error occurred while voiding the clearance.');
                     }
                 });
             }

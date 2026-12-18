@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\clearance_routing;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -15,6 +14,7 @@ use App\Models\employee;
 use App\Models\location;
 use App\Models\user;
 use App\Models\clearance_approval;
+use App\Models\approval_step;
 
 class ClearanceHeaderController extends Controller
 {
@@ -64,7 +64,7 @@ class ClearanceHeaderController extends Controller
         //     ->orderBy('created_at', 'desc')
         //     ->first();
 
-        $query = clearance_header::with('clearance_approver', 'approvalHistory');
+        $query = clearance_header::with('approvalHistory');
 
         if ($search) {
             $query->whereHas('employee', function ($q) use ($search) {
@@ -222,14 +222,11 @@ class ClearanceHeaderController extends Controller
     {
         $this->authorizeClearance('update');
 
-        $approvalLevel = clearance_routing::orderBy('order')->first();
-        clearance_header::where('id', $id)->update([
-            'status' => 1, // Set status to in-progress
-            'approval_level' => $approvalLevel ? $approvalLevel->order : 1, // Set to first approval level or default to 1
-            'current_approver' => $approvalLevel ? $approvalLevel->location_id : '', // Set to first approver's department or default to 0
-            'updated_by' => Auth::id(),
-            'updated_at' => now(),
-        ]);
+        if (!approval_step::where('module', 'clearance')->exists()) {
+            return response()->json(['message' => 'No approvers are set up for clearance requests yet. Ask your administrator to set them up in Approval Setup.'], 422);
+        }
+
+        app(\App\Services\ApprovalService::class)->submit(clearance_header::findOrFail($id), 'clearance');
 
         return response()->json(['message' => 'Clearance request submitted for approval.']);
     }
@@ -237,71 +234,19 @@ class ClearanceHeaderController extends Controller
     public function approveClearance(Request $request, $id)
     {
         $this->authorizeClearance('update');
-        $clearance = clearance_header::findOrFail($id);
-        $approvalLevel = clearance_routing::where('order', $clearance->approval_level)->first();
 
-        if ($approvalLevel) {
-            clearance_approval::create([
-                'clearance_id' => $id,
-                'approver_id' => Auth::id(),
-                'location_id' => $approvalLevel->location_id,
-                'remarks' => $request->remarks,
-                'approved' => 1, // Approved
-                'created_at' => now(),
-            ]);
+        app(\App\Services\ApprovalService::class)->approve(clearance_header::findOrFail($id), 'clearance', $request->remarks);
 
-            // Move to next approval level
-            $nextApprovalLevel = clearance_routing::where('order', $clearance->approval_level + 1)->first();
-            if ($nextApprovalLevel) {
-                clearance_header::where('id', $id)->update([
-                    'approval_level' => $nextApprovalLevel->order,
-                    'current_approver' => $nextApprovalLevel->location_id,
-                    'updated_by' => Auth::id(),
-                    'updated_at' => now(),
-                ]);
-            } else {
-                // No more approval levels, mark as completed
-                clearance_header::where('id', $id)->update([
-                    'status' => 2, // Completed
-                    'current_approver' => 0, // No more approver
-                    'approval_status' => 1, // Approved
-                    'updated_by' => Auth::id(),
-                    'updated_at' => now(),
-                ]);
-            }
-
-            return response()->json(['message' => 'Clearance request approved successfully.']);
-        }
-
-        return response()->json(['message' => 'Invalid approval level.'], 400);
+        return response()->json(['message' => 'Clearance request approved.']);
     }
 
     public function rejectClearance(Request $request, $id)
     {
         $this->authorizeClearance('update');
 
-        $clearance = clearance_header::findOrFail($id);
-        $approvalLevel = clearance_routing::where('order', $clearance->approval_level)->first();
+        app(\App\Services\ApprovalService::class)->reject(clearance_header::findOrFail($id), $request->remarks);
 
-        clearance_approval::create([
-            'clearance_id' => $id,
-            'approver_id' => Auth::id(),
-            'location_id' => $approvalLevel ? $approvalLevel->location_id : '',
-            'remarks' => $request->remarks,
-            'created_at' => now(),
-            'approved' => 0, // Rejected
-        ]);
-
-        clearance_header::where('id', $id)->update([
-            'status' => 2, // Completed
-            'approval_level' => 0, // Reset approval level
-            'current_approver' => 0, // No current approver
-            'approval_status' => 2, // Rejected
-            'updated_by' => Auth::id(),
-            'updated_at' => now(),
-        ]);
-
-        return response()->json(['message' => 'Clearance request rejected successfully.']);
+        return response()->json(['message' => 'Clearance request rejected.']);
     }
 
     public function markAsComplete($id)

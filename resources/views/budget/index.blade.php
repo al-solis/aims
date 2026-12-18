@@ -122,7 +122,7 @@
                 <form action="" method="GET" class="flex flex-col md:flex-row gap-3">
                     <div class="md:w-2/3 w-full">
                         <input type="text" name="search" placeholder="Search by name or description..." class="ft-field"
-                            value="{{ request()->query('search') }}">
+                            value="{{ request()->query('search') }}" oninput="this.form.submit()">
                     </div>
                     <div class="md:w-1/3 w-full flex flex-col md:flex-row gap-3">
                         <select name="searchloc" class="ft-field flex-1" onchange="this.form.submit()">
@@ -144,17 +144,6 @@
                             <option value="5" {{ request('status') === '5' ? 'selected' : '' }}>Approved</option>
                             <option value="6" {{ request('status') === '6' ? 'selected' : '' }}>Rejected</option>
                         </select>
-                    </div>
-
-                    <div class="flex items-center justify-end gap-2">
-                        @if (request()->hasAny(['search', 'searchloc', 'status']))
-                            <a href="{{ url()->current() }}" class="ft-btn ft-btn-ghost">
-                                <i class="bi bi-x-lg mr-1"></i> Reset
-                            </a>
-                        @endif
-                        <button type="submit" class="ft-btn ft-btn-primary">
-                            <i class="bi bi-funnel mr-1"></i> Filter
-                        </button>
                     </div>
                 </form>
 
@@ -240,14 +229,14 @@
                                                 style="background: var(--ft-warning-bg); color: var(--ft-warning-text);">Not
                                                 Submitted</span>
                                         @endif
-                                        @if ($budget->status == '2' && $budget->approvalHistory->last()->approved == '0')
+                                        @if ($budget->status == '2' && $budget->approvalHistory->last()?->approved == '0')
                                             <span class="ft-badge-no">Rejected</span>
-                                        @elseif ($budget->status == '2' && $budget->approvalHistory->last()->approved == '1')
+                                        @elseif ($budget->status == '2' && $budget->approvalHistory->last()?->approved == '1')
                                             <span class="ft-badge-ok">Approved</span>
                                         @endif
                                     </td>
                                     <td class="align-middle" style="color: var(--ft-muted);">
-                                        {{ $budget->budgetApprover ? $budget->budgetApprover->name : '—' }}
+                                        {{ $budget->current_approver_name }}
                                     </td>
                                     <td class="align-middle">
                                         <div class="flex items-center justify-center gap-1">
@@ -302,8 +291,8 @@
                                             </button>
 
                                             <button type="button" title="Approve request : {{ $budget->apv_no }}"
-                                                @if ($budget->status != 1 || Auth::user()->getDepartmentAttribute() != $budget->current_approver) disabled @endif
-                                                class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-green-600 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors {{ $budget->status != 1 || Auth::user()->getDepartmentAttribute() != $budget->current_approver ? ' cursor-not-allowed' : '' }}"
+                                                @if (!$budget->canBeApprovedBy(Auth::user())) disabled @endif
+                                                class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-green-600 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors {{ !$budget->canBeApprovedBy(Auth::user()) ? ' cursor-not-allowed' : '' }}"
                                                 onclick="approveRequest({{ $budget->id }}, '{{ $budget->apv_no }}')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                                     fill="currentColor" viewBox="0 0 16 16">
@@ -315,8 +304,8 @@
                                             </button>
 
                                             <button type="button" title="Reject request : {{ $budget->apv_no }}"
-                                                @if ($budget->status != 1 || Auth::user()->getDepartmentAttribute() != $budget->current_approver) disabled @endif
-                                                class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors {{ $budget->status != 1 || Auth::user()->getDepartmentAttribute() != $budget->current_approver ? ' cursor-not-allowed' : '' }}"
+                                                @if (!$budget->canBeApprovedBy(Auth::user())) disabled @endif
+                                                class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors {{ !$budget->canBeApprovedBy(Auth::user()) ? ' cursor-not-allowed' : '' }}"
                                                 onclick="rejectRequest({{ $budget->id }}, '{{ $budget->apv_no }}' )">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                                     fill="currentColor" viewBox="0 0 16 16">
@@ -455,7 +444,7 @@
                         location.reload();
                     },
                     error: function(xhr) {
-                        alert('An error occurred while submitting for approval.');
+                        alert(xhr.responseJSON?.message ?? 'An error occurred while submitting for approval.');
                     }
                 });
             }
@@ -478,7 +467,7 @@
                         location.reload();
                     },
                     error: function(xhr) {
-                        alert('An error occurred while approving the request.');
+                        alert(xhr.responseJSON?.message ?? 'An error occurred while approving the request.');
                     }
                 });
             }
@@ -501,7 +490,7 @@
                         location.reload();
                     },
                     error: function(xhr) {
-                        alert('An error occurred while rejecting the request.');
+                        alert(xhr.responseJSON?.message ?? 'An error occurred while rejecting the request.');
                     }
                 });
             }
@@ -522,7 +511,8 @@
                         location.reload();
                     },
                     error: function(xhr) {
-                        alert('An error occurred while voiding the budget request.');
+                        alert(xhr.responseJSON?.message ??
+                            'An error occurred while voiding the budget request.');
                     }
                 });
             }
@@ -588,7 +578,7 @@
                     }
                 },
                 error: function(xhr) {
-                    alert('An error occurred while fetching approval history.');
+                    alert(xhr.responseJSON?.message ?? 'An error occurred while fetching approval history.');
                 }
             });
         }

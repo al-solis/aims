@@ -47,6 +47,7 @@ use App\Http\Controllers\EmployeeDependentController;
 use App\Http\Controllers\EmployeeCredentialController;
 use App\Http\Controllers\AtdMasterlistController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\ApprovalSetupController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -102,22 +103,37 @@ Route::middleware('auth')->group(function () {
     Route::put('setup/access-rights', [AccessRightController::class, 'update'])->name('setup.access.update');
     Route::resource('setup/user', RegisteredUserController::class)->except(['destroy']);
     Route::resource('setup/ddo', DdoHeaderController::class)->except(['destroy', 'update']);
-    Route::get('setup/clearance-routing', [ClearanceRoutingController::class, 'index'])->name('clearance-routing.index');
-    Route::get('setup/clearance-routing/list', [ClearanceRoutingController::class, 'viewRouting']);
-    Route::post('setup/clearance-routing', [ClearanceRoutingController::class, 'store']);
-    Route::put('setup/clearance-routing/{id}', [ClearanceRoutingController::class, 'update']);
-    Route::delete('setup/clearance-routing/{id}', [ClearanceRoutingController::class, 'destroy']);
-    Route::post('setup/clearance-routing/{id}/move', [ClearanceRoutingController::class, 'move']);
+
+    Route::prefix('setup/approval')->name('approval-setup.')->controller(ApprovalSetupController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{step}', 'update')->name('update');
+        Route::delete('/{step}', 'destroy')->name('destroy');
+        Route::post('/{step}/move', 'move')->name('move');
+    });
+
+    // Old links keep working
+    Route::get('setup/clearance-routing', fn() => redirect()->route('approval-setup.index', ['module' => 'clearance']))->name('clearance-routing.index');
+    Route::get('setup/budget-routing', fn() => redirect()->route('approval-setup.index', ['module' => 'budget']))->name('budget-routing.index');
+
+    // Route::get('setup/clearance-routing', [ClearanceRoutingController::class, 'index'])->name('clearance-routing.index');
+    // Route::get('setup/clearance-routing/list', [ClearanceRoutingController::class, 'viewRouting']);
+    // Route::post('setup/clearance-routing', [ClearanceRoutingController::class, 'store']);
+    // Route::put('setup/clearance-routing/{id}', [ClearanceRoutingController::class, 'update']);
+    // Route::delete('setup/clearance-routing/{id}', [ClearanceRoutingController::class, 'destroy']);
+    // Route::post('setup/clearance-routing/{id}/move', [ClearanceRoutingController::class, 'move']);
+
     Route::put('setup/ddo/{ddo}', [DdoHeaderController::class, 'update'])->name('ddo.update');
     Route::get('/ddo/get-employees-by-location', [DdoHeaderController::class, 'getEmployeesByLocation']);
     Route::post('ddo/location/copy', [DdoHeaderController::class, 'copyLocationSetup'])->name('ddo.location.copy');
-    Route::get('setup/budget-routing', [BudgetRoutingController::class, 'index'])->name('budget-routing.index');
-    Route::get('setup/budget-routing/list', [BudgetRoutingController::class, 'viewRouting']);
-    Route::post('setup/budget-routing', [BudgetRoutingController::class, 'store']);
-    Route::put('setup/budget-routing/{id}', [BudgetRoutingController::class, 'update']);
-    Route::delete('setup/budget-routing/{id}', [BudgetRoutingController::class, 'destroy']);
-    Route::post('setup/budget-routing/{id}/move', [BudgetRoutingController::class, 'move']);
-    Route::get('/budget/{id}/approval-history', [BudgetController::class, 'getApprovalHistory'])->name('budget.approval-history');
+
+    // Route::get('setup/budget-routing', [BudgetRoutingController::class, 'index'])->name('budget-routing.index');
+    // Route::get('setup/budget-routing/list', [BudgetRoutingController::class, 'viewRouting']);
+    // Route::post('setup/budget-routing', [BudgetRoutingController::class, 'store']);
+    // Route::put('setup/budget-routing/{id}', [BudgetRoutingController::class, 'update']);
+    // Route::delete('setup/budget-routing/{id}', [BudgetRoutingController::class, 'destroy']);
+    // Route::post('setup/budget-routing/{id}/move', [BudgetRoutingController::class, 'move']);
+    // Route::get('/budget/{id}/approval-history', [BudgetController::class, 'getApprovalHistory'])->name('budget.approval-history');
 
     Route::prefix('setup/company')->name('company.')->group(function () {
         Route::get('/', [CompanyInformationController::class, 'index'])
@@ -329,6 +345,9 @@ Route::middleware('auth')->group(function () {
             Route::put('/{id}', 'update')->name('update');
             Route::post('/{id}/void', 'voidRecord')->name('void');
             Route::get('/{id}/reprint', 'reprint')->name('reprint');
+            Route::post('/{id}/submit', 'submitForApproval')->name('submit');
+            Route::post('/{id}/approve', 'approve')->name('approve');
+            Route::post('/{id}/reject', 'reject')->name('reject');
         });
 });
 

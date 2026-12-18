@@ -1,6 +1,5 @@
 <?php
 namespace App\Http\Controllers;
-use App\Models\budget_approval;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -11,7 +10,7 @@ use App\Models\Employee;
 use App\Models\location;
 use App\Models\uom;
 use App\Models\numseq;
-use App\Models\budget_routing;
+use App\Models\approval_step;
 
 class BudgetController extends Controller
 {
@@ -45,7 +44,7 @@ class BudgetController extends Controller
         $locations = location::orderByRaw('LTRIM(RTRIM(name)) ASC')->get();
         // $employees = Employee::where('status', 1)->orderByRaw('RTRIM(LTRIM(last_name))) ASC')->get();
 
-        $query = budget_header::with('location', 'requester');
+        $query = budget_header::with('location', 'requester', 'approvalHistory');
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->whereLike('apv_no', "%{$search}%")
@@ -207,26 +206,15 @@ class BudgetController extends Controller
             ->with('success', 'Budget request updated successfully.');
     }
 
-    public function submitForApproval(Request $request, $id)
+    public function submitForApproval($id)
     {
         $this->authorizeBudget('update');
 
-        $approvalLevel = budget_routing::orderBy('order')->first();
-        $budget = budget_header::findOrFail($id);
-
-        if ($budget->status != 0) {
-            return response()->json(['message' => 'Only pending budgets can be submitted for approval.']);
+        if (!approval_step::where('module', 'budget')->exists()) {
+            return response()->json(['message' => 'No approvers are set up for budget requests yet. Ask your administrator to set them up in Approval Setup.'], 422);
         }
 
-        if (!$approvalLevel) {
-            return response()->json(['message' => 'No approval routing defined. Please contact administrator.']);
-        }
-        $budget->update([
-            'status' => 1, // set status to in-progress
-            'approval_level' => $approvalLevel->order,
-            'current_approver' => $approvalLevel->location_id,
-            'submitted_at' => now(),
-        ]);
+        app(\App\Services\ApprovalService::class)->submit(budget_header::findOrFail($id), 'budget');
 
         return response()->json(['message' => 'Budget request submitted for approval.']);
     }
@@ -235,76 +223,16 @@ class BudgetController extends Controller
     {
         $this->authorizeBudget('update');
 
-        $budget = budget_header::findOrFail($id);
-        $approvalLevel = budget_routing::where('order', $budget->approval_level)->first();
+        app(\App\Services\ApprovalService::class)->approve(budget_header::findOrFail($id), 'budget', $request->remarks);
 
-        if ($budget->status != 1) {
-            return response()->json(['message' => 'Only budgets pending approval can be approved.']);
-        }
-
-        if ($approvalLevel) {
-            budget_approval::create([
-                'budget_id' => $budget->id,
-                'location_id' => $approvalLevel->location_id,
-                'approver_id' => Auth::id(),
-                'approved' => 1,
-                'remarks' => $request->remarks,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            $nextLevel = budget_routing::where('order', $approvalLevel->order + 1)->first();
-
-            if ($nextLevel) {
-                // Move to next approval level
-                $budget->update([
-                    'approval_level' => $nextLevel->order,
-                    'current_approver' => $nextLevel->location_id,
-                ]);
-
-                return response()->json(['message' => 'Budget request approved and moved to next approver.']);
-            } else {
-                // Final approval
-                $budget->update([
-                    'status' => 2, // completed
-                    'current_approver' => 0,
-                    'approval_status' => 1,
-                    'approved_at' => now(),
-                ]);
-
-                return response()->json(['message' => 'Budget request approved.']);
-            }
-        } else {
-            return response()->json(['message' => 'No approval routing defined. Please contact administrator.']);
-        }
+        return response()->json(['message' => 'Budget request approved.']);
     }
 
     public function rejectRequest(Request $request, $id)
     {
         $this->authorizeBudget('update');
-        $budget = budget_header::findOrFail($id);
-        $approvalLevel = budget_routing::where('order', $budget->approval_level)->first();
 
-        if ($budget->status != 1) {
-            return response()->json(['message' => 'Only budgets pending approval can be rejected.']);
-        }
-
-        budget_approval::create([
-            'budget_id' => $budget->id,
-            'location_id' => $approvalLevel->location_id,
-            'approver_id' => Auth::id(),
-            'approved' => 0,
-            'remarks' => $request->remarks,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        $budget->update([
-            'status' => 2, // completed
-            'approval_level' => 0,
-            'current_approver' => 0,
-            'updated_at' => now(),
-        ]);
+        app(\App\Services\ApprovalService::class)->reject(budget_header::findOrFail($id), $request->remarks);
 
         return response()->json(['message' => 'Budget request rejected.']);
     }

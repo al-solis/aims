@@ -10,6 +10,8 @@ use App\Models\User;
 
 class budget_header extends Model
 {
+    use \App\Models\Concerns\HasApproval;
+
     protected $table = 'budget_headers';
 
     protected $fillable = [
@@ -23,6 +25,7 @@ class budget_header extends Model
         'approval_status',
         'approval_level',
         'current_approver',
+        'current_approver_type',
         'approver_id',
         'approver_remarks',
         'requested_at',

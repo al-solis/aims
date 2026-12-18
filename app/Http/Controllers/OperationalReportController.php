@@ -19,6 +19,8 @@ use Illuminate\Validation\ValidationException;
 use App\Services\EmployeeOrderSyncService;
 use App\Models\position;
 use App\Models\User;
+use App\Models\approval_step;
+use App\Services\ApprovalService;
 
 class OperationalReportController extends Controller
 {
@@ -71,7 +73,7 @@ class OperationalReportController extends Controller
                 'file' => 'Leave-Form',
                 'code' => 'LEAVE_FORM',
                 'view' => 'leave-form',
-                'with' => ['employee', 'creator', 'requester', 'recommender', 'approver'],
+                'with' => ['employee', 'creator', 'requester', 'recommender', 'approver', 'location', 'approvalHistory.approver', 'approvalHistory.location'],
             ],
         ];
 
@@ -261,21 +263,35 @@ class OperationalReportController extends Controller
         return view('reports.operational.index', compact('records', 'title', 'type', 'locations', 'employees'));
     }
 
+    // Leave forms cannot be filed until Approval Setup has at least one leave step.
+    private function leaveApprovalMissing(string $type): bool
+    {
+        return $type === 'leave-form' && !approval_step::where('module', 'leave')->exists();
+    }
+
     public function create($type)
     {
         $cfg = $this->config($type);
         $label = $cfg['label'];
         $record = null;
+        $approvalMissing = $this->leaveApprovalMissing($type);
 
         return view('reports.operational.create', array_merge(
             $this->formData(),
-            compact('type', 'label', 'record')
+            compact('type', 'label', 'record', 'approvalMissing')
         ));
     }
 
     public function store(Request $request, $type)
     {
         $cfg = $this->config($type);
+
+        if ($this->leaveApprovalMissing($type)) {
+            throw ValidationException::withMessages([
+                'approval' => 'Leave approval is not set up yet. Ask your administrator to add the approvers in Approval Setup.',
+            ]);
+        }
+
         $data = $request->validate($this->rules($type));
 
         $record = DB::transaction(function () use ($type, $cfg, $data) {
@@ -370,10 +386,50 @@ class OperationalReportController extends Controller
         return $this->pdf($type, $record->fresh());
     }
 
+    private function leaveForm($type, $id): LeaveForm
+    {
+        abort_unless($type === 'leave-form', 404);
+
+        return LeaveForm::findOrFail($id);
+    }
+
+    public function submitForApproval($type, $id)
+    {
+        $leave = $this->leaveForm($type, $id);
+
+        if (!approval_step::where('module', 'leave')->exists()) {
+            return response()->json(['message' => 'No approvers are set up for leave forms yet. Ask your administrator to set them up in Approval Setup.'], 422);
+        }
+
+        abort_unless((int) $leave->created_by === (int) Auth::id(), 403, 'Only the person who created this leave form can submit it.');
+
+        app(ApprovalService::class)->submit($leave, 'leave');
+
+        return response()->json(['message' => 'Leave form submitted for approval.']);
+    }
+
+    public function approve(Request $request, $type, $id)
+    {
+        app(ApprovalService::class)->approve($this->leaveForm($type, $id), 'leave', $request->remarks);
+
+        return response()->json(['message' => 'Leave form approved.']);
+    }
+
+    public function reject(Request $request, $type, $id)
+    {
+        app(ApprovalService::class)->reject($this->leaveForm($type, $id), $request->remarks);
+
+        return response()->json(['message' => 'Leave form rejected.']);
+    }
+
     public function voidRecord($type, $id)
     {
         $cfg = $this->config($type);
         $record = $cfg['model']::findOrFail($id);
+
+        if ($type === 'leave-form' && $record->status === 'Approved') {
+            return redirect()->back()->withErrors(['void' => 'An approved leave form can no longer be voided.']);
+        }
 
         if (!$record->isVoid()) {
             $record->markVoid(Auth::id());
