@@ -24,6 +24,17 @@ use App\Services\ApprovalService;
 
 class OperationalReportController extends Controller
 {
+    private const OPERATIONAL_CODE = 'REP-11';
+
+    private function authorizeOperationalReport(string $action): void
+    {
+        abort_unless(
+            Auth::user()->hasAccess(self::OPERATIONAL_CODE, $action),
+            403,
+            'You do not have permission in Operational Report to perform this action.'
+        );
+    }
+
     /**
      * Per-document-type settings. Add a new document type here + its model, rules and PDF view.
      */
@@ -205,6 +216,11 @@ class OperationalReportController extends Controller
 
     public function index(Request $request, $type)
     {
+        $this->authorizeOperationalReport('read');
+        $canCreate = Auth::user()->hasAccess(self::OPERATIONAL_CODE, 'create');
+        $canUpdate = Auth::user()->hasAccess(self::OPERATIONAL_CODE, 'update');
+        $canDelete = Auth::user()->hasAccess(self::OPERATIONAL_CODE, 'delete');
+
         $cfg = $this->config($type);
         $title = $cfg['title'];
         $isLeave = $type === 'leave-form';
@@ -260,7 +276,16 @@ class OperationalReportController extends Controller
         $employees = employee::orderByRaw("CONCAT(last_name, ', ', first_name, ' ', COALESCE(middle_name, ''))")
             ->get();
 
-        return view('reports.operational.index', compact('records', 'title', 'type', 'locations', 'employees'));
+        return view('reports.operational.index', compact(
+            'records',
+            'title',
+            'type',
+            'locations',
+            'employees',
+            'canCreate',
+            'canUpdate',
+            'canDelete'
+        ));
     }
 
     // Leave forms cannot be filed until Approval Setup has at least one leave step.
@@ -284,6 +309,8 @@ class OperationalReportController extends Controller
 
     public function store(Request $request, $type)
     {
+        $this->authorizeOperationalReport('create');
+
         $cfg = $this->config($type);
 
         if ($this->leaveApprovalMissing($type)) {
@@ -352,6 +379,8 @@ class OperationalReportController extends Controller
 
     public function update(Request $request, $type, $id)
     {
+        $this->authorizeOperationalReport('update');
+
         $cfg = $this->config($type);
         $record = $cfg['model']::findOrFail($id);
 
@@ -424,6 +453,8 @@ class OperationalReportController extends Controller
 
     public function voidRecord($type, $id)
     {
+        $this->authorizeOperationalReport('delete');
+
         $cfg = $this->config($type);
         $record = $cfg['model']::findOrFail($id);
 
