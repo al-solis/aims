@@ -44,8 +44,12 @@ class AccessRightController extends Controller
 
         $selectedRoleId = (int) $request->input('role_id', $roles->first()->id);
 
-        $modules = module::with(['subModules'])
-            ->where('is_active', true)
+        $modules = Module::with([
+            'subModules' => function ($query) {
+                $query->where('is_active', 1);
+            }
+        ])
+            ->where('is_active', 1)
             ->orderBy('sequence')
             ->get();
 
