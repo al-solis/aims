@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\SuppliesCategory;
+use App\Models\suppliescategory;
 use App\Models\uom;
 use App\Models\supplier;
 
@@ -31,7 +31,7 @@ class supplies extends Model
 
     public function category()
     {
-        return $this->belongsTo(SuppliesCategory::class, 'category_id');
+        return $this->belongsTo(suppliescategory::class, 'category_id');
     }
 
     public function uom()
