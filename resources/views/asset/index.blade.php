@@ -23,6 +23,18 @@
             background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
             background-size: 100% 100%;
         }
+
+        .tx-dropdown {
+            position: relative;
+        }
+
+        .tx-dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            min-width: 220px;
+            z-index: 40;
+        }
     </style>
 
     <div class="ft-page p-6 space-y-6 max-w-7xl mx-auto">
@@ -80,6 +92,7 @@
                                     </a>
                                 </div>
                             </div>
+
                             <button onclick="clearSelection()"
                                 class="ft-btn ft-btn-ghost text-white border-transparent hover:bg-white/20">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
@@ -102,7 +115,7 @@
                             Add Asset
                         </button>
 
-                        <a href="{{ route('transmittal.index') }}" class="ft-btn ft-btn-ghost"
+                        {{-- <a href="{{ route('transmittal.index') }}" class="ft-btn ft-btn-ghost"
                             style="color: var(--ft-on-ink); background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                                 viewBox="0 0 16 16">
@@ -110,7 +123,76 @@
                                     d="M1.92.506a.5.5 0 0 1 .434.14L3 1.293l.646-.647a.5.5 0 0 1 .708 0L5 1.293l.646-.647a.5.5 0 0 1 .708 0L7 1.293l.646-.647a.5.5 0 0 1 .708 0L9 1.293l.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .801.13l.5 1A.5.5 0 0 1 15 2v12a.5.5 0 0 1-.053.224l-.5 1a.5.5 0 0 1-.8.13L13 14.707l-.646.647a.5.5 0 0 1-.708 0L11 14.707l-.646.647a.5.5 0 0 1-.708 0L9 14.707l-.646.647a.5.5 0 0 1-.708 0L7 14.707l-.646.647a.5.5 0 0 1-.708 0L5 14.707l-.646.647a.5.5 0 0 1-.708 0L3 14.707l-.646.647a.5.5 0 0 1-.801-.13l-.5-1A.5.5 0 0 1 1 14V2a.5.5 0 0 1 .053-.224l.5-1a.5.5 0 0 1 .367-.27m.217 1.338L2 2.118v11.764l.137.274.51-.51a.5.5 0 0 1 .707 0l.646.647.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.509.509.137-.274V2.118l-.137-.274-.51.51a.5.5 0 0 1-.707 0L12 1.707l-.646.647a.5.5 0 0 1-.708 0L10 1.707l-.646.647a.5.5 0 0 1-.708 0L8 1.707l-.646.647a.5.5 0 0 1-.708 0L6 1.707l-.646.647a.5.5 0 0 1-.708 0L4 1.707l-.646.647a.5.5 0 0 1-.708 0z" />
                             </svg>
                             Transmittal
-                        </a>
+                        </a> --}}
+
+                        <div class="tx-dropdown">
+                            <button type="button" id="transactions-btn" onclick="toggleTransactionsDropdown()"
+                                class="ft-btn ft-btn-ghost"
+                                style="color: var(--ft-on-ink); background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
+                                Documents
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <div id="transactions-dropdown"
+                                class="hidden tx-dropdown-menu bg-white border border-[var(--ft-line)] rounded-lg shadow-lg overflow-hidden text-gray-800">
+
+                                <a href="{{ route('asset.mr.index') }}"
+                                    class="flex items-center gap-2 px-4 py-2.5 text-xs font-medium hover:bg-gray-100">
+                                    {{-- Document / MR icon --}}
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                        fill="currentColor" viewBox="0 0 16 16" class="shrink-0 text-blue-600">
+                                        <path
+                                            d="M5 0h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2m0 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1z" />
+                                        <path d="M4.5 4h7v1h-7zm0 2.5h7v1h-7zm0 2.5h5v1h-5z" />
+                                    </svg>
+                                    <span>
+                                        <span class="block text-xs font-semibold text-gray-800">Memorandum Receipt
+                                            (MR)</span>
+                                        <span class="block text-[11px] text-gray-500">Issue accountable property to
+                                            personnel</span>
+                                    </span>
+                                </a>
+
+                                <a href="{{ route('asset.gatepass.index') }}"
+                                    class="flex items-center gap-2 px-4 py-2.5 text-xs font-medium hover:bg-gray-100 border-t border-gray-100">
+                                    {{-- Gatepass icon --}}
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                        fill="currentColor" viewBox="0 0 16 16" class="shrink-0 text-amber-600">
+                                        <path
+                                            d="M0 1a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm1 0v14h5V1zM8 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-.5.5h-6a.5.5 0 0 1-.5-.5zM9 5v7h5V5z" />
+                                    </svg>
+                                    <span>
+                                        <span class="block text-xs font-semibold text-gray-800">Property Gate Pass</span>
+                                        <span class="block text-[11px] text-gray-500">Authorize temporary movement of
+                                            property outside the premises.</span>
+                                    </span>
+                                </a>
+
+                                <a href="{{ route('transmittal.index') }}"
+                                    class="flex items-center gap-2 px-4 py-2.5 text-xs font-medium hover:bg-gray-100 border-t border-gray-100">
+                                    {{-- Transmittal icon --}}
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                        fill="currentColor" viewBox="0 0 16 16" class="shrink-0 text-emerald-600">
+                                        <path
+                                            d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z" />
+                                        <path
+                                            d="M8.5 9A1.5 1.5 0 0 1 10 7.5h3A1.5 1.5 0 0 1 14.5 9v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 8.5 12zM10 8.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z" />
+                                        <path
+                                            d="M7.646 4.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1 0 .708l-2 2a.5.5 0 0 1-.708-.708L9.293 7H3.5a.5.5 0 0 1 0-1h5.793L7.646 4.854a.5.5 0 0 1 0-.708" />
+                                    </svg>
+                                    <span>
+                                        <span class="block text-xs font-semibold text-gray-800">Transmittal</span>
+                                        <span class="block text-[11px] text-gray-500">Receiving form issued with a transfer
+                                            to confirm receipt of property.</span>
+                                    </span>
+                                </a>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -1374,5 +1456,21 @@
                     });
             }
         }
+
+        //Dropdown menu
+        function toggleTransactionsDropdown() {
+            const menu = document.getElementById('transactions-dropdown');
+            menu.classList.toggle('hidden');
+            closePrintDropdown();
+        }
+
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('transactions-dropdown');
+            const btn = document.getElementById('transactions-btn');
+            if (!menu || menu.classList.contains('hidden')) return;
+            if (!menu.contains(e.target) && !btn.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
     </script>
 @endsection

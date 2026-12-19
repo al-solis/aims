@@ -87,7 +87,7 @@ class employee extends Model
         return $this->hasMany(uploaded_file::class, 'employee_id');
     }
 
-    public function position()
+    public function employeePosition()
     {
         return $this->belongsTo(position::class, 'position_id');
     }

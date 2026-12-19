@@ -59,7 +59,7 @@
                     <section class="min-w-0">
                         <div class="mb-4">
                             <h2 class="text-lg font-semibold" style="color: var(--ft-ink);">{{ $modules[$module] }}
-                                approval flow</h2>
+                                Approval Workflow</h2>
                             <p class="text-sm text-gray-500">Each request goes through these steps from top to bottom.</p>
                         </div>
 

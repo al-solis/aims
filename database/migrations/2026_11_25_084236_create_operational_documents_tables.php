@@ -27,7 +27,7 @@ return new class extends Migration {
             $table->foreign('position_id')->references('id')->on('positions');
             $table->date('effectivity_date');
             $table->text('remarks')->nullable();
-            $table->boolean('status')->default(1); //1 = Active 2 = Void
+            $table->smallInteger('status')->default(1); //1 = Active 2 = Void
             $table->boolean('push_update')->default(1); // 0 = No, 1 = Yes
 
             $table->unsignedBigInteger('received_by')->nullable();
@@ -56,7 +56,7 @@ return new class extends Migration {
             $table->foreign('to_location_id')->references('id')->on('locations');
             $table->date('effectivity_date');
             $table->text('remarks')->nullable();
-            $table->boolean('status')->default(1); //1 = Active 2 = Void
+            $table->smallInteger('status')->default(1); //1 = Active 2 = Void
             $table->boolean('push_update')->default(1); // 0 = No, 1 = Yes
 
             $table->unsignedBigInteger('received_by')->nullable();

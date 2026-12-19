@@ -48,6 +48,8 @@ use App\Http\Controllers\EmployeeCredentialController;
 use App\Http\Controllers\AtdMasterlistController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ApprovalSetupController;
+use App\Http\Controllers\MemorandumReceiptController;
+use App\Http\Controllers\GatePassController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -216,6 +218,25 @@ Route::middleware('auth')->group(function () {
     Route::get('/atd-items/{item}/document', [AtdMasterlistController::class, 'itemDocument'])->name('atd.item.document');
 
     Route::get('/get-sublocations/{location}', [LocationController::class, 'getSublocations']);
+
+    Route::prefix('asset/mr')->name('asset.mr.')->controller(MemorandumReceiptController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/employee/{id}/assets', 'assets')->name('assets');
+        Route::get('/{id}/print', 'print')->name('print');
+        Route::post('/{id}/void', 'void')->name('void');
+    });
+
+    Route::prefix('asset/gatepass')->name('asset.gatepass.')->controller(GatePassController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::get('/lookup', 'lookup')->name('lookup');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{id}/print', 'print')->name('print');
+        Route::post('/{id}/void', 'void')->name('void');
+    });
+
     Route::get('/asset/labels', [AssetController::class, 'printAssetLabel'])->name('asset.labels');
     Route::get('/asset/qr-code', [AssetController::class, 'generateQRCode'])->name('asset.qr-code');
 

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 // PostgreSQL rejects the update; SQL Server silently stores 1, so a voided
 // document still looks active. This changes the column to a small integer.
 return new class extends Migration {
-    private array $tables = ['awol_orders', 'assignment_orders', 'relieved_orders', 'back_to_works', 'backtoworks'];
+    private array $tables = ['awol_orders', 'assignment_orders', 'relieved_orders', 'back_to_works'];
 
     public function up(): void
     {

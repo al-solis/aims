@@ -237,7 +237,7 @@
                                         {{ $employee->last_name }}{{ trim($employee->first_name) ? ', ' . $employee->first_name : '' }}{{ trim($employee->middle_name) ? ' ' . $employee->middle_name : '' }}
                                     </td>
                                     <td class="whitespace-normal break-all align-top" style="color: var(--ft-muted);">
-                                        {{ $employee->position }}
+                                        {{ $employee->employeePosition?->name }}
                                     </td>
                                     <td class="whitespace-normal break-all align-top" style="color: var(--ft-muted);">
                                         {{ $employee->location ? $employee->location->name : '—' }}
