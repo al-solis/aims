@@ -37,7 +37,7 @@
         }
     </style>
 
-    <div class="ft-page p-6 space-y-6 max-w-7xl mx-auto">
+    <div class="ft-page p-6 space-y-6 max-w-8xl mx-auto">
 
         <div class="ft-card">
             <div class="ft-card-head">
@@ -314,7 +314,7 @@
                                 <th scope="col" class="w-[100px]">Serial</th>
                                 <th scope="col" class="w-[100px]">Status</th>
                                 <th scope="col" class="w-[140px]">Assigned To</th>
-                                <th scope="col" class="w-[120px]">Location</th>
+                                <th scope="col" class="w-[180px]">Location</th>
                                 <th scope="col" class="w-[150px]">License Status</th>
                                 <th scope="col" class="text-center w-[150px]">Actions</th>
                             </tr>
@@ -332,8 +332,11 @@
                                     </td>
                                     <td class="align-middle" style="color: var(--ft-text);">
                                         {{ $asset->name }} <br>
-                                        <span class="text-xs"
-                                            style="color: var(--ft-muted);">{{ $asset->subcategory }}</span>
+                                        <span
+                                            style="font-size: 10px; color: var(--ft-muted);">{{ \Illuminate\Support\Str::limit($asset->description, 30) }}</span>
+                                    </td>
+                                    <span class="text-xs"
+                                        style="color: var(--ft-muted);">{{ $asset->subcategory }}</span>
                                     </td>
                                     <td class="align-middle" style="color: var(--ft-muted);">
                                         {{ $asset->category_id ? $asset->category->name : '' }}

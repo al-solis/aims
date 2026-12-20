@@ -5,7 +5,7 @@
         use Illuminate\Support\Str;
         use Illuminate\Support\Facades\Auth;
     @endphp
-    <div class="ft-page p-6 space-y-6 max-w-7xl mx-auto">
+    <div class="ft-page p-6 space-y-6 max-w-8xl mx-auto">
 
         <div class="ft-card">
             <div class="ft-card-head">

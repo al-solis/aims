@@ -4,14 +4,14 @@
         use Carbon\Carbon;
         use Illuminate\Support\Facades\Auth;
     @endphp
-    <div class="ft-page p-6 space-y-6 max-w-7xl mx-auto">
+    <div class="ft-page p-6 space-y-6 max-w-8xl mx-auto">
 
         <div class="ft-card">
             <div class="ft-card-head">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1>Maintenance Management</h1>
-                        <p>Schedule and track asset maintenance activities.</p>
+                        <p>Schedule and track asset maintenance/ job order activities.</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <button @if (!$canCreate) disabled @endif data-modal-target="add-modal"
@@ -170,12 +170,12 @@
                     <table class="ft-table">
                         <thead>
                             <tr>
-                                <th scope="col" class="w-[100px]">ID</th>
+                                <th scope="col" class="w-[140px]">ID</th>
                                 <th scope="col" class="w-[180px]">Assets</th>
-                                <th scope="col" class="w-[80px]">Type</th>
+                                <th scope="col" class="w-[120px]">Type</th>
                                 <th scope="col" class="w-[200px]">Description</th>
                                 <th scope="col" class="w-[80px]">Scheduled Date</th>
-                                <th scope="col" class="w-[100px]">Status</th>
+                                <th scope="col" class="w-[120px]">Status</th>
                                 <th scope="col" class="w-[80px]">Priority</th>
                                 <th scope="col" class="w-[150px]">Technician</th>
                                 <th scope="col" class="text-right w-[120px]">Cost</th>
@@ -306,13 +306,13 @@
                                                 <a href="{{ route('maintenance.print', $maintenance->id) }}"
                                                     target="_blank"
                                                     title="Print job order : {{ $maintenance->maintenance_code }}"
-                                                    class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors">
+                                                    class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-green-900 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors">
                                                     <i class="bi bi-printer"></i>
                                                 </a>
                                             @endif
 
                                             <button type="button" @if (!$canUpdate) disabled @endif
-                                                title="Edit maintenance : {{ $maintenance->maintenance_code }}"
+                                                title="Edit job order : {{ $maintenance->maintenance_code }}"
                                                 data-id="{{ $maintenance->id }}"
                                                 data-asset_id="{{ $maintenance->asset_id }}"
                                                 data-asset_name="{{ $maintenance->asset ? $maintenance->asset->name : '' }}"
@@ -343,7 +343,7 @@
                                             @if ($maintenance->status == 3 && !in_array($maintenance->status, [2, 4]))
                                                 {{-- Completed --}}
                                                 <button type="button"
-                                                    title="Maintenance : {{ $maintenance->maintenance_code }} is already completed, cannot be marked as in-progress"
+                                                    title="Job order : {{ $maintenance->maintenance_code }} is already completed, cannot be marked as in-progress"
                                                     class="p-1.5 rounded text-gray-300 cursor-not-allowed">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                                         fill="currentColor" viewBox="0 0 16 16">
@@ -352,7 +352,7 @@
                                                     </svg>
                                                 </button>
                                                 <button type="button"
-                                                    title="Maintenance : {{ $maintenance->maintenance_code }} is already completed"
+                                                    title="Job order : {{ $maintenance->maintenance_code }} is already completed"
                                                     class="p-1.5 rounded text-gray-300 cursor-not-allowed">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                                         fill="currentColor" viewBox="0 0 16 16">
@@ -363,7 +363,7 @@
                                                     </svg>
                                                 </button>
                                                 <button type="button"
-                                                    title="Maintenance : {{ $maintenance->maintenance_code }} is already completed, cannot be voided"
+                                                    title="Job order : {{ $maintenance->maintenance_code }} is already completed, cannot be voided"
                                                     class="p-1.5 rounded text-gray-300 cursor-not-allowed"
                                                     onclick="voidMaintenance({{ $maintenance->id }}, '{{ $maintenance->maintenance_code }}' )">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -377,7 +377,7 @@
                                             @elseif ($maintenance->status == 2 && !in_array($maintenance->status, [3, 4]))
                                                 {{-- In-progress --}}
                                                 <button type="button"
-                                                    title="Maintenance : {{ $maintenance->maintenance_code }} is in-progress, cannot be marked as in-progress again"
+                                                    title="Job order : {{ $maintenance->maintenance_code }} is in-progress, cannot be marked as in-progress again"
                                                     class="p-1.5 rounded text-gray-300 cursor-not-allowed"
                                                     onclick="markAsInProgress({{ $maintenance->id }}, '{{ $maintenance->maintenance_code }}' )">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -399,7 +399,7 @@
                                                     </svg>
                                                 </button>
                                                 <button type="button" @if (!$canDelete) disabled @endif
-                                                    title="Void maintenance : {{ $maintenance->maintenance_code }}"
+                                                    title="Void job order : {{ $maintenance->maintenance_code }}"
                                                     class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors {{ !$canDelete ? ' cursor-not-allowed' : '' }}"
                                                     onclick="voidMaintenance({{ $maintenance->id }}, '{{ $maintenance->maintenance_code }}' )">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -413,7 +413,7 @@
                                             @elseif ($maintenance->status == 4)
                                                 {{-- Voided --}}
                                                 <button type="button"
-                                                    title="Maintenance : {{ $maintenance->maintenance_code }} is already voided"
+                                                    title="Job order : {{ $maintenance->maintenance_code }} is already voided"
                                                     class="p-1.5 rounded text-gray-300 cursor-not-allowed">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                                         fill="currentColor" viewBox="0 0 16 16">
@@ -470,7 +470,7 @@
                                                 </button>
                                                 {{-- Mark as void --}}
                                                 <button type="button" @if (!$canDelete) disabled @endif
-                                                    title="Void maintenance : {{ $maintenance->maintenance_code }}"
+                                                    title="Void job order : {{ $maintenance->maintenance_code }}"
                                                     class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors {{ !$canDelete ? ' cursor-not-allowed' : '' }}"
                                                     onclick="voidMaintenance({{ $maintenance->id }}, '{{ $maintenance->maintenance_code }}' )">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
