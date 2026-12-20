@@ -334,9 +334,8 @@
                                         {{ $asset->name }} <br>
                                         <span
                                             style="font-size: 10px; color: var(--ft-muted);">{{ \Illuminate\Support\Str::limit($asset->description, 30) }}</span>
-                                    </td>
-                                    <span class="text-xs"
-                                        style="color: var(--ft-muted);">{{ $asset->subcategory }}</span>
+                                        <span class="text-xs"
+                                            style="color: var(--ft-muted);">{{ $asset->subcategory }}</span>
                                     </td>
                                     <td class="align-middle" style="color: var(--ft-muted);">
                                         {{ $asset->category_id ? $asset->category->name : '' }}
