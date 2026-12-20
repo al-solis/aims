@@ -50,6 +50,8 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ApprovalSetupController;
 use App\Http\Controllers\MemorandumReceiptController;
 use App\Http\Controllers\GatePassController;
+use App\Http\Controllers\GatePassSettingController;
+use App\Http\Controllers\JobOrderSettingController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -228,6 +230,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/{id}/void', 'void')->name('void');
     });
 
+    Route::get('/asset/gatepass/setting', [GatePassSettingController::class, 'index'])->name('gate-pass-setting.index');
+    Route::put('/asset/gatepass/setting', [GatePassSettingController::class, 'update'])->name('gate-pass-setting.update');
+
     Route::prefix('asset/gatepass')->name('asset.gatepass.')->controller(GatePassController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/create', 'create')->name('create');
@@ -314,10 +319,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/are/print', [AssetController::class, 'printARE'])->name('are.print');
     Route::get('/duty-detail/print', [AssetController::class, 'printDutyDetail'])->name('duty.detail.print');
 
-    Route::resource('maintenance', MaintenanceController::class)->except(['destroy']);
+    Route::get('/maintenance/job-order', [JobOrderSettingController::class, 'index'])->name('job-order-setting.index');
+    Route::put('/maintenance/job-order', [JobOrderSettingController::class, 'update'])->name('job-order-setting.update');
+
+    Route::resource('maintenance', MaintenanceController::class)->except(['destroy', 'show']);
     Route::post('/maintenance/{id}/mark-complete', [MaintenanceController::class, 'markAsComplete'])->name('maintenance.mark-complete');
     Route::post('/maintenance/{id}/mark-in-progress', [MaintenanceController::class, 'markAsInProgress'])->name('maintenance.mark-in-progress');
     Route::post('/maintenance/{id}/void', [MaintenanceController::class, 'voidMaintenance'])->name('maintenance.void');
+    Route::get('/maintenance/{id}/print', [MaintenanceController::class, 'print'])->name('maintenance.print');
+
+
 
     // web.php    
     Route::prefix('reports')->name('reports.')->group(function () {

@@ -9,6 +9,7 @@ use App\Models\location;
 use App\Models\NumberSequence;
 use App\Models\position;
 use App\Models\supplies as Supplies;
+use App\Models\gate_pass_setting;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +38,7 @@ class GatePassController extends Controller
         $this->authorizeGatePass('read');
 
         $canCreate = Auth::user()->hasAccess(self::CODE, 'create');
+        $canUpdate = Auth::user()->hasAccess(self::CODE, 'update');
         $canDelete = Auth::user()->hasAccess(self::CODE, 'delete');
 
         $query = gate_pass::with('location', 'bearer', 'creator', 'items');
@@ -64,7 +66,7 @@ class GatePassController extends Controller
         $passes = $query->orderByDesc('created_at')->paginate(config('app.paginate'))->withQueryString();
         $locations = location::where('status', 1)->orderBy('name')->get();
 
-        return view('asset.gatepass.index', compact('passes', 'locations', 'canCreate', 'canDelete'));
+        return view('asset.gatepass.index', compact('passes', 'locations', 'canCreate', 'canUpdate', 'canDelete'));
     }
 
     public function create(Request $request)
@@ -232,6 +234,7 @@ class GatePassController extends Controller
     public function print($id)
     {
         $this->authorizeGatePass('read');
+        $signatories = gate_pass_setting::current();
 
         $pass = gate_pass::with('location', 'bearer', 'items', 'creator')->findOrFail($id);
 
@@ -244,7 +247,7 @@ class GatePassController extends Controller
 
         $file = 'Gate-Pass-' . preg_replace('/[^\w\-]/', '-', $pass->gatepass_number) . '.pdf';
 
-        return Pdf::loadView('reports.gate-pass', compact('pass', 'bearer', 'positionName', 'sequence'))
+        return Pdf::loadView('reports.gate-pass', compact('pass', 'bearer', 'positionName', 'signatories', 'sequence'))
             ->setPaper('letter', 'portrait')
             ->stream($file);
     }

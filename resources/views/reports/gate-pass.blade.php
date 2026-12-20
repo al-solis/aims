@@ -337,8 +337,8 @@
 
                 <div class="sig-label" style="margin-top: 22px;">Noted by:</div>
                 <br>
-                <div class="gp-sig-name">&nbsp;</div>
-                <div class="gp-sig-line">Department Manager</div>
+                <div class="gp-sig-name">{{ $signatories->noted_by_name }}</div>
+                <div class="gp-sig-line">{{ $signatories->noted_by_title }}</div>
             </td>
             <td style="width: 24%;">
                 <div class="check">
@@ -349,13 +349,13 @@
             <td style="width: 38%;">
                 <div class="sig-label">Endorsed by:</div>
                 <br>
-                <div class="gp-sig-name">{{ config('gatepass.endorsed_by.name') }}</div>
-                <div class="gp-sig-line">{{ config('gatepass.endorsed_by.title') }}</div>
+                <div class="gp-sig-name">{{ $signatories->endorsed_by_name }}</div>
+                <div class="gp-sig-line">{{ $signatories->endorsed_by_title }}</div>
 
                 <div class="sig-label" style="margin-top: 22px;">Approved by:</div>
                 <br>
-                <div class="gp-sig-name">{{ config('gatepass.approved_by.name') }}</div>
-                <div class="gp-sig-line">{{ config('gatepass.approved_by.title') }}</div>
+                <div class="gp-sig-name">{{ $signatories->approved_by_name }}</div>
+                <div class="gp-sig-line">{{ $signatories->approved_by_title }}</div>
             </td>
         </tr>
     </table>

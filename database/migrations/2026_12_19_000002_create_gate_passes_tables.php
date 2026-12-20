@@ -54,6 +54,30 @@ return new class extends Migration {
             $table->timestamps();
         });
 
+        Schema::create('gate_pass_settings', function (Blueprint $table) {
+            $table->id();
+            $table->string('endorsed_by_name')->nullable();
+            $table->string('endorsed_by_title')->nullable();
+            $table->string('noted_by_name')->nullable();
+            $table->string('noted_by_title')->nullable();
+            $table->string('approved_by_name')->nullable();
+            $table->string('approved_by_title')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
+            $table->foreign('updated_by')->references('id')->on('users');
+            $table->timestamps();
+        });
+
+        DB::table('gate_pass_settings')->insert([
+            'endorsed_by_name' => 'MARK JAY B. LOGAN',
+            'endorsed_by_title' => 'Admin Manager',
+            'noted_by_name' => '',
+            'noted_by_title' => 'Department Manager',
+            'approved_by_name' => 'ROWIE U. GUTIERREZ',
+            'approved_by_title' => 'VP / Comptrollership',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
         if (!DB::table('number_sequences')->whereRaw('LOWER(form_code) = ?', ['gatepass'])->exists()) {
             DB::table('number_sequences')->insert([
                 'form_name' => 'Property Gate Pass',
@@ -72,6 +96,7 @@ return new class extends Migration {
     {
         Schema::dropIfExists('gate_pass_items');
         Schema::dropIfExists('gate_passes');
+        Schema::dropIfExists('gate_pass_settings');
         DB::table('number_sequences')->where('form_code', 'GATEPASS')->delete();
     }
 };

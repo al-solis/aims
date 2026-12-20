@@ -26,6 +26,14 @@
                             style="color: var(--ft-ink); background: var(--ft-surface); border-color: var(--ft-surface);">
                             <i class="bi bi-plus-lg mr-1"></i> New Gate Pass
                         </a>
+
+                        <a href="{{ $canUpdate ? route('gate-pass-setting.index') : '#' }}"
+                            @unless ($canUpdate) aria-disabled="true" tabindex="-1" @endunless
+                            class="ft-btn ft-btn-ghost {{ !$canUpdate ? 'cursor-not-allowed opacity-50 pointer-events-none' : '' }}"
+                            style="color: var(--ft-on-ink); background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
+                            <i class="bi bi-pen"></i>
+                            Setup Signatory
+                        </a>
                     </div>
                 </div>
             </div>

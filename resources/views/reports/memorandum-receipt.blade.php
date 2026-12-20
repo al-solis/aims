@@ -50,8 +50,9 @@
         }
 
         .meta .label {
-            width: 95px;
+            width: 240px;
             color: #555;
+            white-space: nowrap;
         }
 
         .items {
@@ -153,28 +154,9 @@
             </td>
         </tr>
         <tr>
-            <td class="label" style="width: 80px;">MR No.</td>
+            <td class="label" style="width: 80px;">MR NO.</td>
             <td><strong>{{ $mr->mr_number }}</strong></td>
         </tr>
-        {{-- <tr>
-            <td class="label">MR No.</td>
-            <td><strong>{{ $mr->mr_number }}</strong></td>
-            <td class="label">Date issued</td>
-            <td>{{ $mr->issued_date?->format('F d, Y') }}</td>
-        </tr>
-        <tr>
-            <td class="label">Issued to</td>
-            <td><strong>{{ trim($employee->first_name . ' ' . $employee->middle_name . ' ' . $employee->last_name) }}</strong>
-            </td>
-            <td class="label">Employee code</td>
-            <td>{{ $employee->employee_code }}</td>
-        </tr>
-        <tr>
-            <td class="label">Position</td>
-            <td>{{ $positionName ?: '—' }}</td>
-            <td class="label">Location</td>
-            <td>{{ $employee->location?->name ?: '—' }}</td>
-        </tr> --}}
     </table>
 
     <p class="instructions" style="text-align: justify">
@@ -224,7 +206,7 @@
     @endif
 
     <br>
-    <div class="title-bar">EMPLOYEE ACCOUNTABILITY AND AUTHORITY TO DEDUCT</div>
+    <div class="sub-title">EMPLOYEE ACCOUNTABILITY AND AUTHORITY TO DEDUCT</div>
 
     <p class="instructions" style="text-align: justify">
         I accept full responsibility for the proper use, care, custody, and safekeeping of the property/properties

@@ -23,6 +23,15 @@
                             </svg>
                             Schedule Maintenance
                         </button>
+
+                        {{-- @php $canSetupSignatory = auth()->user()->hasAccess('SET-22', 'read'); @endphp --}}
+                        <a href="{{ $canUpdate ? route('job-order-setting.index') : '#' }}"
+                            @unless ($canUpdate) aria-disabled="true" tabindex="-1" @endunless
+                            class="ft-btn ft-btn-ghost {{ !$canUpdate ? 'cursor-not-allowed opacity-50 pointer-events-none' : '' }}"
+                            style="color: var(--ft-on-ink); background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
+                            <i class="bi bi-pen"></i>
+                            Setup Signatory
+                        </a>
                     </div>
                 </div>
             </div>
@@ -129,7 +138,8 @@
                         <select name="searchType" class="ft-field flex-1" onchange="this.form.submit()">
                             <option value="">All Types</option>
                             <option value="1" {{ request('searchType') === '1' ? 'selected' : '' }}>Preventive</option>
-                            <option value="2" {{ request('searchType') === '2' ? 'selected' : '' }}>Corrective</option>
+                            <option value="2" {{ request('searchType') === '2' ? 'selected' : '' }}>Corrective
+                            </option>
                             <option value="3" {{ request('searchType') === '3' ? 'selected' : '' }}>Emergency</option>
                             <option value="4" {{ request('searchType') === '4' ? 'selected' : '' }}>Inspection
                             </option>
@@ -161,7 +171,7 @@
                         <thead>
                             <tr>
                                 <th scope="col" class="w-[100px]">ID</th>
-                                <th scope="col" class="w-[180px]">Asset</th>
+                                <th scope="col" class="w-[180px]">Assets</th>
                                 <th scope="col" class="w-[80px]">Type</th>
                                 <th scope="col" class="w-[200px]">Description</th>
                                 <th scope="col" class="w-[80px]">Scheduled Date</th>
@@ -180,7 +190,26 @@
                                         {{ $maintenance->maintenance_code }}
                                     </td>
                                     <td class="whitespace-normal break-all align-top" style="color: var(--ft-text);">
-                                        {{ $maintenance->asset ? $maintenance->asset->name : '—' }}
+                                        @php
+                                            $jobItems = $maintenance->items;
+                                            $itemTip = $jobItems
+                                                ->map(
+                                                    fn($i) => ($i->asset?->asset_code ?? '') .
+                                                        ' ' .
+                                                        ($i->asset?->name ?? ''),
+                                                )
+                                                ->implode(', ');
+                                        @endphp
+                                        @if ($jobItems->isEmpty())
+                                            —
+                                        @else
+                                            <span
+                                                title="{{ $itemTip }}">{{ $jobItems->first()->asset?->name }}</span>
+                                            @if ($jobItems->count() > 1)
+                                                <span class="ft-badge ft-badge-na"
+                                                    title="{{ $itemTip }}">+{{ $jobItems->count() - 1 }} more</span>
+                                            @endif
+                                        @endif
                                     </td>
                                     <td class="whitespace-normal break-all align-top" style="color: var(--ft-muted);">
                                         @php
@@ -273,6 +302,15 @@
                                     </td>
                                     <td>
                                         <div class="flex items-center justify-center gap-1">
+                                            @if ($maintenance->status != 4)
+                                                <a href="{{ route('maintenance.print', $maintenance->id) }}"
+                                                    target="_blank"
+                                                    title="Print job order : {{ $maintenance->maintenance_code }}"
+                                                    class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors">
+                                                    <i class="bi bi-printer"></i>
+                                                </a>
+                                            @endif
+
                                             <button type="button" @if (!$canUpdate) disabled @endif
                                                 title="Edit maintenance : {{ $maintenance->maintenance_code }}"
                                                 data-id="{{ $maintenance->id }}"
@@ -285,6 +323,11 @@
                                                 data-technician="{{ $maintenance->technician }}"
                                                 data-cost="{{ $maintenance->cost }}"
                                                 data-notes="{{ $maintenance->notes }}"
+                                                data-unit="{{ $maintenance->requesting_unit_id }}"
+                                                data-unit_type="{{ $maintenance->requesting_unit_type }}"
+                                                data-date_received="{{ $maintenance->date_received_admin?->format('Y-m-d') }}"
+                                                data-admin_remarks="{{ $maintenance->admin_remarks }}"
+                                                data-other_remarks="{{ $maintenance->other_remarks }}"
                                                 data-status="{{ $maintenance->status }}" data-modal-target="edit-modal"
                                                 data-modal-toggle="edit-modal" onclick="openEditModal(this)"
                                                 class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors {{ !$canUpdate ? ' cursor-not-allowed' : '' }}">
@@ -463,7 +506,7 @@
     <!-- Create preventive maintenance modal -->
     <div id="add-modal" tabindex="-1" aria-hidden="true"
         class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full bg-black/50 backdrop-blur-sm">
-        <div class="relative p-4 w-full max-w-lg h-full md:h-auto">
+        <div class="relative p-4 w-full max-w-2xl h-full md:h-auto">
             <!-- Modal content -->
             <div class="relative bg-white rounded-xl shadow-lg border border-[var(--ft-line)] sm:p-1">
                 <!-- Modal header -->
@@ -488,17 +531,10 @@
                     <form action="{{ route('maintenance.store') }}" method="POST">
                         @csrf
                         <div class="grid gap-4 mb-4 sm:grid-cols-2">
-                            <div class="w-full md:col-span-2">
-                                <label for="asset_id" class="ft-label">Asset <span class="text-red-600">*</span></label>
-                                <select name="asset_id" id="asset_id" class="ft-field select2" required>
-                                    <option value="" disabled selected>Select asset</option>
-                                    @foreach ($assets as $asset)
-                                        <option value="{{ $asset->id }}">{{ $asset->asset_code }}
-                                            ({{ $asset->name }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
+                            @include('maintenance._job_order_fields', [
+                                'section' => 'items',
+                                'prefix' => '',
+                            ])
 
                             <div class="sm:col-span-1">
                                 <label for="type" class="ft-label">Maintenance Type <span
@@ -519,7 +555,7 @@
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="description" class="ft-label">Description</label>
+                                <label for="description" class="ft-label">Job order instructions</label>
                                 <textarea name="description" id="description" rows="3" class="ft-field"
                                     placeholder="Describe the maintenance work to be performed"></textarea>
                             </div>
@@ -554,6 +590,10 @@
                                 <textarea name="notes" id="notes" rows="3" class="ft-field"
                                     placeholder="Any additional information or special instructions"></textarea>
                             </div>
+                            @include('maintenance._job_order_fields', [
+                                'section' => 'admin',
+                                'prefix' => '',
+                            ])
                         </div>
                         <button type="submit" class="ft-btn ft-btn-primary w-full justify-center">
                             <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"
@@ -574,7 +614,7 @@
     <!-- Modal Edit -->
     <div id="edit-modal" tabindex="-1" aria-hidden="true"
         class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full bg-black/50 backdrop-blur-sm">
-        <div class="relative p-4 w-full max-w-lg max-h-full">
+        <div class="relative p-4 w-full max-w-2xl max-h-full">
             <!-- Modal content -->
             <div class="relative bg-white rounded-xl shadow-lg border border-[var(--ft-line)] sm:p-1">
                 <!-- Modal header -->
@@ -602,13 +642,10 @@
                         <input type="hidden" name="edit_status" id="edit_status">
 
                         <div class="grid gap-4 mb-4 sm:grid-cols-2">
-                            <div class="w-full md:col-span-2">
-                                <input type="hidden" name="edit_asset_id" id="edit_asset_id">
-                                <label for="edit_asset_name" class="ft-label">Asset Name <span
-                                        class="text-red-600">*</span></label>
-                                <input type="text" name="edit_asset_name" id="edit_asset_name" class="ft-field"
-                                    style="background: var(--ft-mist);" readonly>
-                            </div>
+                            @include('maintenance._job_order_fields', [
+                                'section' => 'items',
+                                'prefix' => 'edit_',
+                            ])
 
                             <div class="sm:col-span-1">
                                 <label for="edit_type" class="ft-label">Maintenance Type <span
@@ -629,7 +666,7 @@
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="edit_description" class="ft-label">Description</label>
+                                <label for="edit_description" class="ft-label">Job order instructions</label>
                                 <textarea name="edit_description" id="edit_description" rows="3" class="ft-field"
                                     placeholder="Describe the maintenance work to be performed"></textarea>
                             </div>
@@ -664,6 +701,10 @@
                                 <textarea name="edit_notes" id="edit_notes" rows="3" class="ft-field"
                                     placeholder="Any additional information or special instructions"></textarea>
                             </div>
+                            @include('maintenance._job_order_fields', [
+                                'section' => 'admin',
+                                'prefix' => 'edit_',
+                            ])
                         </div>
 
                         <button type="submit" @if (!$canUpdate) disabled @endif
@@ -778,8 +819,6 @@
             const editStatus = button.getAttribute('data-status');
             document.getElementById('edit_id').value = button.getAttribute('data-id');
             document.getElementById('edit_status').value = button.getAttribute('data-status');
-            document.getElementById('edit_asset_id').value = button.getAttribute('data-asset_id');
-            document.getElementById('edit_asset_name').value = button.getAttribute('data-asset_name');
             document.getElementById('edit_type').value = button.getAttribute('data-type');
             document.getElementById('edit_description').value = button.getAttribute('data-description');
             document.getElementById('edit_scheduled_date').value = formatDateForInput(button.getAttribute(
@@ -810,8 +849,140 @@
                 document.querySelector('.btn-Update').setAttribute('title', 'Update maintenance record');
             }
 
+            fillEditJobOrder(id, editStatus, button);
+
             const form = document.getElementById('editForm');
             form.action = `/maintenance/${id}`;
+        }
+    </script>
+    <script>
+        const AVAILABLE_ASSETS = @json($assetOptions);
+        const MAINT_ITEMS = @json($itemsByMaintenance);
+        const UNIT_OPTIONS = @json($unitOptions);
+        const MY_LOCATION_ID = @json($myLocationId);
+
+        const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        } [c]));
+
+        // A multi-select of assets with a "nature of problem" box under each chosen asset.
+        function assetPicker(prefix, modalSelector) {
+            const $select = $('#' + prefix + 'asset_ids');
+            const body = document.getElementById(prefix + 'items_body');
+            const problems = {};
+            let locked = false;
+
+            $select.select2({
+                placeholder: 'Select assets',
+                width: '100%',
+                closeOnSelect: false,
+                dropdownParent: $(modalSelector)
+            });
+
+            function render() {
+                const chosen = $select.find('option:selected').toArray();
+                body.innerHTML = chosen.length ? chosen.map((opt, n) => `
+                    <tr>
+                        <td>${n + 1}</td>
+                        <td class="text-sm">${esc(opt.text)}</td>
+                        <td><input type="text" name="${prefix}problems[${opt.value}]" data-asset="${opt.value}"
+                            value="${esc(problems[opt.value] || '')}" maxlength="500" class="ft-field"
+                            placeholder="Describe the problem" ${locked ? 'disabled' : ''}></td>
+                    </tr>`).join('') :
+                    '<tr><td colspan="3" class="ft-empty">No assets selected.</td></tr>';
+            }
+
+            body.addEventListener('input', e => {
+                if (e.target.dataset.asset) problems[e.target.dataset.asset] = e.target.value;
+            });
+            $select.on('change', render);
+            render();
+
+            return {
+                $select,
+                problems,
+                render,
+                setLocked(v) {
+                    locked = v;
+                    render();
+                },
+            };
+        }
+
+        // "Requesting unit": choose a type, then pick a location, department or employee of that type.
+        function unitPicker(prefix, modalSelector) {
+            const typeEl = document.getElementById(prefix + 'requesting_unit_type');
+            const $id = $('#' + prefix + 'requesting_unit_id');
+
+            $id.select2({
+                placeholder: 'Select',
+                allowClear: true,
+                width: '100%',
+                dropdownParent: $(modalSelector)
+            });
+
+            function fill(type, selected) {
+                $id.empty().append(new Option('', '', false, false));
+                (UNIT_OPTIONS[type] || []).forEach(o => $id.append(new Option(o.name, o.id, false, false)));
+                $id.val(selected ? String(selected) : '').trigger('change');
+            }
+
+            typeEl.addEventListener('change', () => fill(typeEl.value, null));
+
+            return {
+                set(type, id) {
+                    typeEl.value = type || 'location';
+                    fill(typeEl.value, id);
+                },
+            };
+        }
+
+        let addPicker, editPicker, addUnit, editUnit;
+        $(document).ready(function() {
+            addPicker = assetPicker('', '#add-modal');
+            editPicker = assetPicker('edit_', '#edit-modal');
+            addUnit = unitPicker('', '#add-modal');
+            editUnit = unitPicker('edit_', '#edit-modal');
+            addUnit.set('location', MY_LOCATION_ID);
+
+            document.getElementById('asset_ids').form.addEventListener('submit', e => {
+                if (!(addPicker.$select.val() || []).length) {
+                    e.preventDefault();
+                    alert('Select at least one asset.');
+                }
+            });
+        });
+
+        // Fill the Edit window. Assets can only be changed while the job order is still Scheduled.
+        function fillEditJobOrder(id, status, button) {
+            const own = MAINT_ITEMS[id] || [];
+            const $sel = editPicker.$select;
+
+            $sel.empty();
+            AVAILABLE_ASSETS.forEach(a => $sel.append(new Option(`${a.code} (${a.name})`, a.id, false, false)));
+            own.forEach(i => {
+                if (!$sel.find(`option[value="${i.asset_id}"]`).length) {
+                    $sel.append(new Option(`${i.code} (${i.name})`, i.asset_id, false, false));
+                }
+            });
+
+            Object.keys(editPicker.problems).forEach(k => delete editPicker.problems[k]);
+            own.forEach(i => editPicker.problems[i.asset_id] = i.problem || '');
+
+            $sel.val(own.map(i => String(i.asset_id)));
+            const closed = status == 3 || status == 4;
+            $sel.prop('disabled', status != 1);
+            editPicker.setLocked(closed); // re-renders the rows
+
+            editUnit.set(button.getAttribute('data-unit_type') || 'location', button.getAttribute('data-unit'));
+            document.getElementById('edit_date_received_admin').value = button.getAttribute('data-date_received') || '';
+            const picked = (button.getAttribute('data-admin_remarks') || '').split(',');
+            document.querySelectorAll('.edit_admin_remark').forEach(cb => cb.checked = picked.includes(cb.value));
+            document.getElementById('edit_other_remarks').value = button.getAttribute('data-other_remarks') || '';
         }
     </script>
 @endsection
