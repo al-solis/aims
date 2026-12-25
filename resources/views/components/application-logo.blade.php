@@ -30,6 +30,5 @@
 @if ($src)
     <img src="{{ $src }}" alt="Company Logo" class="w-20 h-20">
 @else
-    {{-- Fallback company logo --}}
     <img src="{{ asset('images/logo.png') }}" alt="Company Logo" class="w-20 h-20">
 @endif
