@@ -69,7 +69,8 @@
     </main>
 
     <footer class="mt-6 text-xs" style="color: var(--ft-on-ink-muted);">
-        &copy; {{ date('Y') }} {{ config('app.name', 'Asset and Workforce Management System') }}
+        &copy; 2026 {{ config('app.name', 'Asset and Workforce Management System') }}
+        v{{ config('version.current.number') }}
     </footer>
 </body>
 
