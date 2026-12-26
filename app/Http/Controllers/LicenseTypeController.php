@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use App\Models\license_type as LicenseType;
+use App\Models\asset_license;
 
 class LicenseTypeController extends Controller
 {
@@ -43,10 +44,12 @@ class LicenseTypeController extends Controller
         }
 
         if ($status !== null) {
-            $query = $query->orderBy('name', 'asc')->where('is_active', $status);
+            $query = $query->where('is_active', $status);
         }
 
-        $licenseTypes = $query->paginate(config('app.paginate'));
+        $licenseTypes = $query
+            ->orderBy('updated_at', 'desc')
+            ->paginate(config('app.paginate'));
 
         return view('setup.license.index', compact(
             'licenseTypes',
@@ -96,6 +99,10 @@ class LicenseTypeController extends Controller
     {
         $this->authorizeLicenseSetup('update');
 
+        $licenseType = LicenseType::findOrFail($id);
+
+        $isCodeLocked = asset_license::where('license_type_id', $licenseType->id)->exists();
+
         $request->validate([
             'edit_name' => [
                 'required',
@@ -113,9 +120,17 @@ class LicenseTypeController extends Controller
                 }
             ],
             'edit_description' => 'nullable|string|max:150',
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $licenseType) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $licenseType->is_active === 1) {
+                        $fail('This license type cannot be deactivated because it is currently being used.');
+                    }
+                },
+            ],
         ]);
 
-        $licenseType = LicenseType::findOrFail($id);
+
         $licenseType->update([
             'name' => $request->edit_name,
             'description' => $request->edit_description,

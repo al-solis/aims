@@ -4,8 +4,22 @@
     <div class="ft-page max-w-7xl px-4 py-8 sm:px-6 lg:px-8 mx-auto">
         <div class="ft-card">
             <div class="ft-card-head">
-                <h1>Number Series Maintenance</h1>
-                <p>Manage the auto-generated control numbers and formats for your reports and forms.</p>
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h1>Number Series Maintenance</h1>
+                        <p>Manage the auto-generated control numbers and formats for your reports and forms.</p>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('setup.index') }}" class="ft-btn ft-btn-ghost"
+                            style="color: var(--ft-on-ink); background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            Back
+                        </a>
+                    </div>
+                </div>
             </div>
 
             <div class="ft-body">

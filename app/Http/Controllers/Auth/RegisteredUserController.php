@@ -10,8 +10,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use App\Models\role;
+use App\Models\employee;
 
 class RegisteredUserController extends Controller
 {
@@ -44,11 +46,30 @@ class RegisteredUserController extends Controller
         $this->authorizeUserSetup('create');
 
         $request->validate([
+            'employee_code' => [
+                'required',
+                'string',
+                Rule::unique('users', 'employee_code'),
+            ],
             'lname' => ['required', 'string', 'max:30'],
             'fname' => ['required', 'string', 'max:30'],
             'mname' => ['nullable', 'string', 'max:30'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'email' => [
+                'required',
+                'string',
+                'lowercase',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')
+            ],
+            'password' => [
+                'required',
+                'confirmed',
+                'string',
+                'min:8',
+                'max:20',
+                Rules\Password::defaults()
+            ],
             'role_id' => ['nullable', 'integer'],
             'is_active' => ['boolean'],
         ]);
@@ -95,6 +116,12 @@ class RegisteredUserController extends Controller
             ->orderBy('name')
             ->get();
 
+        $employees = employee::where('status_id', 1)
+            ->orderBy('last_name', 'asc')
+            ->orderBy('first_name', 'asc')
+            ->orderBy('middle_name', 'asc')
+            ->get();
+
         // Users query
         $users = User::query()
             ->with('userRole')
@@ -103,9 +130,14 @@ class RegisteredUserController extends Controller
         // Search
         if ($search) {
             $users->where(function ($query) use ($search) {
-                $query->where('lname', 'like', "%{$search}%")
-                    ->orWhere('fname', 'like', "%{$search}%")
-                    ->orWhere('mname', 'like', "%{$search}%");
+                $query->whereLike('lname', "%{$search}%")
+                    ->orWhereLike('fname', "%{$search}%")
+                    ->orWhereLike('mname', "%{$search}%")
+                    ->orWhereLike('employee_code', "%{$search}%")
+                    ->orWhereLike('email', "%{$search}%")
+                    ->orWhereHas('userRole', function ($roleQuery) use ($search) {
+                        $roleQuery->whereLike('name', "%{$search}%");
+                    });
             });
         }
 
@@ -116,6 +148,7 @@ class RegisteredUserController extends Controller
 
         // Pagination
         $users = $users
+            ->orderBy('updated_at', 'desc')
             ->paginate(config('app.paginate'))
             ->appends([
                 'search' => $search,
@@ -129,6 +162,7 @@ class RegisteredUserController extends Controller
                 'totalUsers',
                 'activeUsers',
                 'inactiveUsers',
+                'employees',
                 'roles',
                 'canCreate',
                 'canUpdate',
@@ -145,22 +179,45 @@ class RegisteredUserController extends Controller
 
         $password = request('edit_password');
 
-        if (!empty($password) && $password != request('edit_confirm_password')) {
-            return redirect()->route('user.index')
-                ->with('error', 'Password not same with confirm password');
-        }
+        $request = request();
+
+        $data = $request->validate([
+            'edit_lname' => ['required', 'string', 'max:30'],
+            'edit_fname' => ['required', 'string', 'max:30'],
+            'edit_mname' => ['nullable', 'string', 'max:30'],
+            'edit_employee_code' => [
+                'required',
+                'string',
+                Rule::unique('users', 'employee_code')->ignore($user->id),
+            ],
+            'edit_email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'edit_role_id' => ['required'],
+            'edit_is_active' => ['required'],
+            'edit_password' => [
+                'nullable',
+                'string',
+                'min:8',
+                'max:20',
+            ],
+            'edit_confirm_password' => ['required_with:edit_password', 'same:edit_password'],
+        ]);
 
         $data = [
-            'lname' => request('edit_lname'),
-            'fname' => request('edit_fname'),
-            'mname' => request('edit_mname'),
-            'employee_code' => request('edit_employee_code'),
-            'email' => request('edit_email'),
-            'role_id' => request('edit_role_id'),
-            'is_active' => request('edit_is_active'),
+            'lname' => $data['edit_lname'],
+            'fname' => $data['edit_fname'],
+            'mname' => $data['edit_mname'],
+            'employee_code' => $data['edit_employee_code'],
+            'email' => $data['edit_email'],
+            'role_id' => $data['edit_role_id'],
+            'is_active' => $data['edit_is_active'],
         ];
 
-        // Update password only if provided
         if (!empty($password)) {
             $data['password'] = Hash::make($password);
         }
@@ -169,5 +226,23 @@ class RegisteredUserController extends Controller
 
         return redirect()->route('user.index')
             ->with('success', 'User updated successfully.');
+    }
+
+    public function getEmployeeDetails(string $employeeCode)
+    {
+        $this->authorizeUserSetup('read');
+
+        $employee = employee::where('employee_code', $employeeCode)->first();
+
+        if (!$employee) {
+            return response()->json(['message' => 'Employee not found'], 404);
+        }
+
+        return response()->json([
+            'lname' => $employee->last_name,
+            'fname' => $employee->first_name,
+            'mname' => $employee->middle_name,
+            'email' => $employee->email ?? '',
+        ]);
     }
 }

@@ -74,15 +74,30 @@
 
                 {{-- Alerts --}}
                 @if ($errors->any())
-                    <div class="ft-alert ft-alert-error">
-                        <ul class="list-disc list-inside">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
+                    <div id="error-alert" class="ft-alert ft-alert-error flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-2">
+                            <svg class="h-4 w-4 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <ul class="list-disc list-inside">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        <button type="button" onclick="this.closest('[id$=-alert]').style.display='none'"
+                            class="hover:opacity-75 shrink-0">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
                 @elseif (session('success'))
-                    <div class="ft-alert ft-alert-success flex items-center justify-between" data-success="true">
+                    <div id="success-alert" class="ft-alert ft-alert-success flex items-center justify-between"
+                        data-success="true">
                         <div class="flex items-center gap-2">
                             <svg class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd"
@@ -91,19 +106,21 @@
                             </svg>
                             {{ session('success') }}
                         </div>
+                        <button type="button" onclick="this.closest('[id$=-alert]').style.display='none'"
+                            class="hover:opacity-75">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
-                    <script>
-                        document.addEventListener('DOMContentLoaded', function() {
-                            clearModalFields();
-                        });
-                    </script>
                 @endif
 
                 {{-- Filters --}}
                 <form action="" method="GET" class="flex flex-col md:flex-row gap-3">
                     <div class="md:w-2/3 w-full">
                         <input type="text" name="search" placeholder="Search by name or description..." class="ft-field"
-                            value="{{ request()->query('search') }}" oninput="this.form.submit()">
+                            value="{{ request()->query('search') }}">
                     </div>
                     <div class="md:w-1/3 w-full">
                         <select name="status" class="ft-field" onchange="this.form.submit()">
@@ -111,6 +128,17 @@
                             <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>Active</option>
                             <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>Inactive</option>
                         </select>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2">
+                        @if (request()->hasAny(['search', 'searchloc', 'searchdoc', 'searchStatus', 'searchPosition', 'searchtype']))
+                            <a href="{{ url()->current() }}" class="ft-btn ft-btn-ghost">
+                                <i class="bi bi-x-lg mr-1"></i> Reset
+                            </a>
+                        @endif
+                        <button type="submit" class="ft-btn ft-btn-primary">
+                            <i class="bi bi-funnel mr-1"></i> Filter
+                        </button>
                     </div>
                 </form>
 
@@ -254,8 +282,14 @@
                                 <label for="employee_code" class="ft-label">
                                     Employee Code <span class="text-red-600">*</span>
                                 </label>
-                                <input type="text" name="employee_code" id="employee_code" class="ft-field"
-                                    placeholder="e.g. EMP001, 001" required>
+                                <select id="employee_code" name="employee_code" class="ft-field select2" required>
+                                    <option>Select employee</option>
+                                    @foreach ($employees as $employee)
+                                        <option value="{{ $employee->employee_code }}">{{ $employee->employee_code }} —
+                                            {{ $employee->last_name }}, {{ $employee->first_name }}
+                                            {{ $employee->middle_name }}</option>
+                                    @endforeach
+                                </select>
                                 <p class="mt-1 text-xs text-gray-500">
                                     Enter the employee code used in Employee Information.
                                 </p>
@@ -265,20 +299,20 @@
                                 <label for="lname" class="ft-label">Last Name <span
                                         class="text-red-600">*</span></label>
                                 <input type="text" name="lname" id="lname" class="ft-field"
-                                    placeholder="e.g. Dela Cruz" required>
+                                    placeholder="e.g. Dela Cruz" required readonly>
                             </div>
 
                             <div class="sm:col-span-2">
                                 <label for="fname" class="ft-label">Given Name <span
                                         class="text-red-600">*</span></label>
                                 <input type="text" name="fname" id="fname" class="ft-field"
-                                    placeholder="e.g. Juan" required>
+                                    placeholder="e.g. Juan" required readonly>
                             </div>
 
                             <div class="sm:col-span-2">
                                 <label for="mname" class="ft-label">Middle Name</label>
                                 <input type="text" name="mname" id="mname" class="ft-field"
-                                    placeholder="e.g. Solis">
+                                    placeholder="e.g. Solis" readonly>
                             </div>
 
                             <div class="sm:col-span-2">
@@ -290,14 +324,15 @@
                             <div class="sm:col-span-1">
                                 <label for="password" class="ft-label">Password <span
                                         class="text-red-600">*</span></label>
-                                <input type="password" name="password" id="password" class="ft-field" required>
+                                <input type="password" name="password" id="password" class="ft-field" minlength="8"
+                                    maxlength="20" required>
                             </div>
 
                             <div class="sm:col-span-1">
                                 <label for="password_confirmation" class="ft-label">Confirm Password <span
                                         class="text-red-600">*</span></label>
                                 <input type="password" name="password_confirmation" id="password_confirmation"
-                                    class="ft-field" required>
+                                    class="ft-field" minlength="8" maxlength="20" required>
                             </div>
 
                             <div class="md:col-span-1">
@@ -367,8 +402,15 @@
                             <div class="sm:col-span-2">
                                 <label for="edit_employee_code" class="ft-label">Employee Code <span
                                         class="text-red-600">*</span></label>
-                                <input type="text" name="edit_employee_code" id="edit_employee_code" class="ft-field"
-                                    placeholder="e.g. EMP001" required>
+                                <select id="edit_employee_code" name="edit_employee_code" class="ft-field select2"
+                                    required>
+                                    <option>Select employee</option>
+                                    @foreach ($employees as $employee)
+                                        <option value="{{ $employee->employee_code }}">{{ $employee->employee_code }} —
+                                            {{ $employee->last_name }}, {{ $employee->first_name }}
+                                            {{ $employee->middle_name }}</option>
+                                    @endforeach
+                                </select>
                                 <p class="mt-1 text-xs text-gray-500">
                                     Enter the employee code used in Employee Information.
                                 </p>
@@ -378,20 +420,20 @@
                                 <label for="edit_lname" class="ft-label">Last Name <span
                                         class="text-red-600">*</span></label>
                                 <input type="text" name="edit_lname" id="edit_lname" class="ft-field"
-                                    placeholder="e.g. Dela Cruz" required>
+                                    placeholder="e.g. Dela Cruz" required readonly>
                             </div>
 
                             <div class="sm:col-span-2">
                                 <label for="edit_fname" class="ft-label">Given Name <span
                                         class="text-red-600">*</span></label>
                                 <input type="text" name="edit_fname" id="edit_fname" class="ft-field"
-                                    placeholder="e.g. Juan" required>
+                                    placeholder="e.g. Juan" required readonly>
                             </div>
 
                             <div class="sm:col-span-2">
                                 <label for="edit_mname" class="ft-label">Middle Name</label>
                                 <input type="text" name="edit_mname" id="edit_mname" class="ft-field"
-                                    placeholder="e.g. Solis">
+                                    placeholder="e.g. Solis" readonly>
                             </div>
 
                             <div class="sm:col-span-2">
@@ -403,13 +445,14 @@
 
                             <div class="sm:col-span-2">
                                 <label for="edit_password" class="ft-label">Password </label>
-                                <input type="password" name="edit_password" id="edit_password" class="ft-field">
+                                <input type="password" name="edit_password" id="edit_password" class="ft-field"
+                                    minlength="8" maxlength="20">
                             </div>
 
                             <div class="sm:col-span-2">
                                 <label for="edit_confirm_password" class="ft-label">Confirm Password </label>
                                 <input type="password" name="edit_confirm_password" id="edit_confirm_password"
-                                    class="ft-field">
+                                    class="ft-field" minlength="8" maxlength="20">
                             </div>
 
                             <div class="md:col-span-1">
@@ -443,6 +486,100 @@
     <!-- End edit modal -->
 
     <script>
+        $(document).ready(function() {
+            $('#employee_code').select2({
+                placeholder: "Select employee",
+                allowClear: true,
+                width: '100%',
+                dropdownParent: $('#add-modal')
+            });
+
+            $('#edit_employee_code').select2({
+                placeholder: "Select employee",
+                allowClear: true,
+                width: '100%',
+                dropdownParent: $('#edit-modal')
+            });
+
+            // Focus first field when Flowbite modal becomes visible
+            function focusFirstField(modalId, fieldId) {
+                const modal = document.getElementById(modalId);
+
+                const observer = new MutationObserver(function() {
+                    if (!modal.classList.contains('hidden')) {
+
+                        setTimeout(function() {
+                            const field = $('#' + fieldId);
+
+                            if (field.hasClass('select2-hidden-accessible')) {
+                                field.select2('open');
+
+                                setTimeout(function() {
+                                    $('.select2-container--open .select2-search__field')
+                                        .trigger('focus');
+                                }, 100);
+                            } else {
+                                field.trigger('focus');
+                            }
+
+                        }, 150);
+                    }
+                });
+
+                observer.observe(modal, {
+                    attributes: true,
+                    attributeFilter: ['class']
+                });
+            }
+
+            // Initialize focus observers
+            focusFirstField('add-modal', 'employee_code');
+            focusFirstField('edit-modal', 'edit_employee_code');
+
+            // ---- DEBUG: confirm handler is attached ----
+            // console.log('Employee select handler attached:', $('#employee_code').length > 0);
+
+            function loadEmployee(code, prefix) {
+                if (!code) return;
+
+                console.log('Fetching employee:', code);
+
+                $.ajax({
+                        url: "{{ route('user.employee.details', ['employeeCode' => '__CODE__']) }}".replace(
+                            '__CODE__', encodeURIComponent(code)),
+                        type: 'GET',
+                        dataType: 'json',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                    .done(function(data) {
+                        console.log('Employee data received:', data);
+                        $('#' + prefix + 'lname').val(data.lname || '');
+                        $('#' + prefix + 'fname').val(data.fname || '');
+                        $('#' + prefix + 'mname').val(data.mname || '');
+                        if (!$('#' + prefix + 'email').val()) {
+                            $('#' + prefix + 'email').val(data.email || '');
+                        }
+                    })
+                    .fail(function(xhr) {
+                        console.error('Employee fetch failed:', xhr.status, xhr.responseText);
+                        $('#' + prefix + 'lname, #' + prefix + 'fname, #' + prefix + 'mname').val('');
+                    });
+            }
+
+            // Add modal
+            $('#employee_code').on('select2:select', function(e) {
+                loadEmployee(e.params.data.id, '');
+            });
+
+            // Edit modal
+            $('#edit_employee_code').on('select2:select', function(e) {
+                loadEmployee(e.params.data.id, 'edit_');
+            });
+
+        });
+
         function clearModalFields() {
             // Clear all form fields
             const form = document.querySelector('form');
@@ -460,7 +597,10 @@
         function openEditModal(button) {
             const id = button.getAttribute('data-id');
             document.getElementById('edit_id').value = button.getAttribute('data-id');
-            document.getElementById('edit_employee_code').value = button.getAttribute('data-employee_code');
+            $('#edit_employee_code')
+                .val(button.getAttribute('data-employee_code'))
+                .trigger('change');
+
             document.getElementById('edit_lname').value = button.getAttribute('data-lname');
             document.getElementById('edit_fname').value = button.getAttribute('data-fname');
             document.getElementById('edit_mname').value = button.getAttribute('data-mname');

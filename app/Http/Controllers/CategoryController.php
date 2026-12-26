@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use App\Models\category as Category;
+use App\Models\asset;
 
 
 
@@ -40,9 +41,11 @@ class CategoryController extends Controller
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->whereLike('name', "%{$search}%");
-                $q->orWhereLike('description', "%{$search}%");
-                $q->orWhereLike('asset_code', "%{$search}%");
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('description', "%{$search}%")
+                    ->orWhereLike('asset_code', "%{$search}%")
+                    ->orWhereLike('');
+
             });
         }
 
@@ -84,10 +87,12 @@ class CategoryController extends Controller
                 }
             ],
             'description' => 'nullable|string|max:150',
-            'asset_code' => [
+            'category_code' => [
                 'nullable',
                 'string',
+                'min:1',
                 'max:10',
+                'regex:/^[A-Za-z][A-Za-z-]*$/',
                 function ($attribute, $value, $fail) {
                     $exists = Category::whereRaw(
                         'LOWER(asset_code) = LOWER(?)',
@@ -104,7 +109,7 @@ class CategoryController extends Controller
         Category::create([
             'name' => $request->name,
             'description' => $request->description,
-            'asset_code' => $request->asset_code,
+            'asset_code' => $request->category_code,
             'is_active' => $request->status,
             'asset_type' => $request->asset_type,
             'created_by' => Auth::id(),
@@ -116,6 +121,10 @@ class CategoryController extends Controller
     public function update(Request $request, $id)
     {
         $this->authorizeCategorySetup('update');
+
+        $category = Category::findOrFail($id);
+
+        $isCodeLocked = asset::where('category_id', $category->id)->exists();
 
         $request->validate([
             'edit_name' => [
@@ -134,10 +143,12 @@ class CategoryController extends Controller
                 }
             ],
             'edit_description' => 'nullable|string|max:150',
-            'edit_asset_code' => [
+            'edit_category_code' => [
                 'nullable',
                 'string',
+                'min:1',
                 'max:10',
+                'regex:/^[A-Za-z][A-Za-z-]*$/',
                 function ($attribute, $value, $fail) use ($id) {
                     $exists = Category::whereRaw(
                         'LOWER(asset_code) = LOWER(?)',
@@ -149,13 +160,21 @@ class CategoryController extends Controller
                     }
                 }
             ],
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $category) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $category->is_active === 1) {
+                        $fail('This asset category cannot be deactivated because it is already being used.');
+                    }
+                },
+            ],
         ]);
 
-        $category = Category::findOrFail($id);
+
         $category->update([
             'name' => $request->edit_name,
             'description' => $request->edit_description,
-            'asset_code' => $request->edit_asset_code,
+            'asset_code' => $request->edit_category_code,
             'is_active' => $request->edit_status,
             'asset_type' => $request->edit_asset_type,
             'updated_by' => Auth::id(),

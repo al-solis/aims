@@ -416,6 +416,34 @@
             }, 3000);
         }
 
+        document.addEventListener('DOMContentLoaded', function() {
+            function focusModalField(modalId, fieldId) {
+                const modal = document.getElementById(modalId);
+
+                if (!modal) return;
+
+                const observer = new MutationObserver(function() {
+                    if (!modal.classList.contains('hidden')) {
+                        setTimeout(function() {
+                            const field = document.getElementById(fieldId);
+
+                            if (field) {
+                                field.focus();
+                            }
+                        }, 150);
+                    }
+                });
+
+                observer.observe(modal, {
+                    attributes: true,
+                    attributeFilter: ['class']
+                });
+            }
+
+            focusModalField('add-modal', 'code');
+            focusModalField('edit-modal', 'edit_code');
+        });
+
         function openEditModal(button) {
             const id = button.getAttribute('data-id');
             document.getElementById('edit_id').value = button.getAttribute('data-id');

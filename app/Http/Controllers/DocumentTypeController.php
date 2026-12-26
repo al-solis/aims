@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Models\document_type;
 use Illuminate\Support\Facades\Auth;
+use App\Models\uploaded_file;
 
 class DocumentTypeController extends Controller
 {
@@ -96,6 +97,10 @@ class DocumentTypeController extends Controller
     {
         $this->authorizeDocumentSetup('update');
 
+        $docType = document_type::findOrFail($id);
+
+        $isCodeLocked = uploaded_file::where('document_type_id', $docType->id)->exists();
+
         $request->validate([
             'edit_name' => [
                 'required',
@@ -113,9 +118,17 @@ class DocumentTypeController extends Controller
                 }
             ],
             'edit_description' => 'nullable|string|max:150',
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $docType) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $docType->is_active === 1) {
+                        $fail('This document type cannot be deactivated because it is currently being used.');
+                    }
+                },
+            ],
         ]);
 
-        $docType = document_type::findOrFail($id);
+
         $docType->update([
             'name' => $request->edit_name,
             'description' => $request->edit_description,

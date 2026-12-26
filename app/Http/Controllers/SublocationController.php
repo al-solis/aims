@@ -8,11 +8,27 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use App\Models\sublocation as SubLocation;
 use App\Models\location as Location;
+use App\Models\asset;
 
 class SublocationController extends Controller
 {
+    private const SET_LOCATION = 'SET-03';
+
+    private function authorizeLocationSetup(string $action): void
+    {
+        abort_unless(
+            Auth::user()->hasAccess(self::SET_LOCATION, $action),
+            403,
+            'You do not have permission in Sub-location Management to perform this action.'
+        );
+    }
     public function index(Request $request)
     {
+        $this->authorizeLocationSetup('read');
+        $canCreate = Auth::user()->hasAccess(self::SET_LOCATION, 'create');
+        $canUpdate = Auth::user()->hasAccess(self::SET_LOCATION, 'update');
+        $canDelete = Auth::user()->hasAccess(self::SET_LOCATION, 'delete');
+
         $search = $request->query('search');
         $active = $request->query('active');
 
@@ -46,11 +62,24 @@ class SublocationController extends Controller
 
         $sublocations = $query->orderBy('name', 'asc')->paginate(config('app.paginate'));
 
-        return view('setup.location.sublocation.index', compact('sublocations', 'location', 'locationId', 'totalSubLocations', 'activeSubLocations', 'search', 'active'));
+        return view('setup.location.sublocation.index', compact(
+            'sublocations',
+            'location',
+            'locationId',
+            'totalSubLocations',
+            'activeSubLocations',
+            'search',
+            'active',
+            'canCreate',
+            'canUpdate',
+            'canDelete'
+        ));
     }
 
     public function store(Request $request)
     {
+        $this->authorizeLocationSetup('create');
+
         $request->validate([
             'location_id' => 'required|exists:locations,id',
             'code' => [
@@ -101,7 +130,11 @@ class SublocationController extends Controller
 
     public function update(Request $request, $id)
     {
+        $this->authorizeLocationSetup('update');
+
         $sublocation = SubLocation::findOrFail($id);
+
+        $isCodeLocked = asset::where('subloc_id', $sublocation->id)->exists();
 
         $request->validate([
             'edit_code' => [
@@ -135,7 +168,14 @@ class SublocationController extends Controller
                 }
             ],
             'edit_description' => 'nullable|string|max:150',
-            'edit_status' => 'required|integer|in:0,1,2',
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $sublocation) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $sublocation->is_active === 1) {
+                        $fail('This sub-location cannot be deactivated because it is already being used.');
+                    }
+                },
+            ],
         ]);
 
         $sublocation->update([

@@ -56,9 +56,9 @@ class AssetController extends Controller
 
         $locationid = $request->route('location');
         $locations = Location::orderByRaw('LTRIM(RTRIM(name)) ASC')->get();
-        $categories = Category::get();
-        $sublocations = Sublocation::get();
-        $suppliers = Supplier::orderBy('name')->get();
+        $categories = Category::where('is_active', 1)->get();
+        $sublocations = Sublocation::where('status', 1)->get();
+        $suppliers = Supplier::where('is_active', 1)->orderBy('name')->get();
         $employees = Employee::where('status', '!=', '0')
             ->orderBy('last_name', 'asc')
             ->orderBy('first_name', 'asc')

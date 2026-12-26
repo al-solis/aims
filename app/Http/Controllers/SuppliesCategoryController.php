@@ -123,6 +123,7 @@ class SuppliesCategoryController extends Controller
         // must not have its supplies_code changed.
         $isCodeLocked = Supplies::where('category_id', $category->id)->exists();
 
+
         $request->validate([
             'edit_name' => [
                 'required',
@@ -147,7 +148,15 @@ class SuppliesCategoryController extends Controller
                 Rule::unique('supplies_categories', 'supplies_code')->ignore($id),
                 function ($attribute, $value, $fail) use ($category, $isCodeLocked) {
                     if ($isCodeLocked && $value !== $category->supplies_code) {
-                        $fail('The supplies code cannot be changed because this category is already used in supplies.');
+                        $fail('The supplies code cannot be changed because it is currently being used in supplies.');
+                    }
+                },
+            ],
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $category) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $category->is_active === 1) {
+                        $fail('This supplies category cannot be deactivated because it is currently being used in supplies.');
                     }
                 },
             ],

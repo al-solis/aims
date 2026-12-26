@@ -8,6 +8,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\position;
+use App\Models\employee;
+
 
 class PositionController extends Controller
 {
@@ -54,7 +56,7 @@ class PositionController extends Controller
             $query = $query->where('type', $class);
         }
 
-        $positions = $query->orderBy('name', 'asc')->paginate(config('app.paginate'));
+        $positions = $query->orderBy('updated_at', 'desc')->paginate(config('app.paginate'));
 
         return view('setup.position.index', compact(
             'positions',
@@ -123,6 +125,10 @@ class PositionController extends Controller
     {
         $this->authorizePositionSetup('update');
 
+        $position = position::findOrFail($id);
+
+        $isCodeLocked = employee::where('position_id', $position->id)->exists();
+
         $request->validate([
             'edit_code' => [
                 'nullable',
@@ -156,9 +162,17 @@ class PositionController extends Controller
             ],
             'edit_description' => 'nullable|string|max:150',
             'edit_type' => 'required|integer|in:1,2',
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $position) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $position->is_active === 1) {
+                        $fail('This position cannot be deactivated because it is already being used.');
+                    }
+                },
+            ],
         ]);
 
-        $position = position::findOrFail($id);
+
         $position->update([
             'code' => $request->edit_code,
             'name' => $request->edit_name,

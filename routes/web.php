@@ -105,6 +105,8 @@ Route::middleware('auth')->group(function () {
     Route::put('setup/roles/{role}', [RoleController::class, 'update'])->name('setup.roles.update');
     Route::get('setup/access-rights', [AccessRightController::class, 'index'])->name('setup.access.index');
     Route::put('setup/access-rights', [AccessRightController::class, 'update'])->name('setup.access.update');
+    Route::get('/user/employee/{employeeCode}', [RegisteredUserController::class, 'getEmployeeDetails'])
+        ->name('user.employee.details');
     Route::resource('setup/user', RegisteredUserController::class)->except(['destroy']);
     Route::resource('setup/ddo', DdoHeaderController::class)->except(['destroy', 'update']);
 

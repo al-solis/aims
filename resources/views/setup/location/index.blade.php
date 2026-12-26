@@ -428,8 +428,10 @@
                             <div class="grid gap-4 sm:grid-cols-1 md:grid-cols-3">
                                 <div class="md:col-span-2">
                                     <label for="contact_number" class="ft-label">Contact Number</label>
-                                    <input type="text" name="contact_number" id="contact_number" maxlength="20"
-                                        class="ft-field" placeholder="e.g. 123-456-7890" required>
+                                    <input type="tel" name="contact_number" id="contact_number" maxlength="20"
+                                        class="ft-field" placeholder="e.g. 0917-123-4567 or (02) 8123-4567"
+                                        oninput="this.value = this.value.replace(/[^0-9+\-() ]/g, '')"
+                                        title="Please enter a valid Philippine contact number." required>
                                 </div>
                                 <div class="md:col-span-1">
                                     <label for="status" class="ft-label">Status <span
@@ -553,8 +555,11 @@
                             <div class="grid gap-4 sm:grid-cols-1 md:grid-cols-3">
                                 <div class="md:col-span-2">
                                     <label for="edit_contact_number" class="ft-label">Contact Number</label>
-                                    <input type="text" name="edit_contact_number" id="edit_contact_number"
-                                        maxlength="20" class="ft-field" placeholder="e.g. 123-456-7890" required>
+                                    <input type="tel" name="edit_contact_number" id="edit_contact_number"
+                                        maxlength="20" class="ft-field"
+                                        placeholder="e.g. 0917-123-4567 or (02) 8123-4567"
+                                        oninput="this.value = this.value.replace(/[^0-9+\-() ]/g, '')"
+                                        title="Please enter a valid Philippine contact number." required>
                                 </div>
                                 <div class="md:col-span-1">
                                     <label for="edit_status" class="ft-label">Status <span
@@ -629,6 +634,34 @@
                 }
             }, 3000);
         }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            function focusModalField(modalId, fieldId) {
+                const modal = document.getElementById(modalId);
+
+                if (!modal) return;
+
+                const observer = new MutationObserver(function() {
+                    if (!modal.classList.contains('hidden')) {
+                        setTimeout(function() {
+                            const field = document.getElementById(fieldId);
+
+                            if (field) {
+                                field.focus();
+                            }
+                        }, 150);
+                    }
+                });
+
+                observer.observe(modal, {
+                    attributes: true,
+                    attributeFilter: ['class']
+                });
+            }
+
+            focusModalField('add-modal', 'code');
+            focusModalField('edit-modal', 'edit_code');
+        });
 
         function openEditModal(button) {
             const id = button.getAttribute('data-id');

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use App\Models\id_type as IdType;
+use App\Models\employee_id;
 
 class IdTypeController extends Controller
 {
@@ -44,10 +45,12 @@ class IdTypeController extends Controller
         }
 
         if ($status !== null) {
-            $query = $query->orderBy('name', 'asc')->where('is_active', $status);
+            $query = $query->where('is_active', $status);
         }
 
-        $idTypes = $query->paginate(config('app.paginate'));
+        $idTypes = $query
+            ->orderBy('updated_at', 'desc')
+            ->paginate(config('app.paginate'));
 
         return view('setup.idtype.index', compact(
             'idTypes',
@@ -97,6 +100,9 @@ class IdTypeController extends Controller
     {
         $this->authorizeIDSetup('update');
 
+        $idType = IdType::findOrFail($id);
+        $isCodeLocked = employee_id::where('id_type_id', $idType->id)->exists();
+
         $request->validate([
             'edit_name' => [
                 'required',
@@ -114,9 +120,17 @@ class IdTypeController extends Controller
                 }
             ],
             'edit_description' => 'nullable|string|max:150',
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $idType) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $idType->is_active === 1) {
+                        $fail('This id type cannot be deactivated because it is currently being used in employee.');
+                    }
+                },
+            ],
         ]);
 
-        $idType = IdType::findOrFail($id);
+
         $idType->update([
             'name' => $request->edit_name,
             'description' => $request->edit_description,

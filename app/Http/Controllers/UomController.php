@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use App\Models\uom as UOM;
+use App\Models\supplies;
 
 class UomController extends Controller
 {
@@ -48,7 +49,8 @@ class UomController extends Controller
             $query = $query->where('is_active', $status);
         }
 
-        $uoms = $query->orderBy('name', 'asc')->paginate(config('app.paginate'));
+        $uoms = $query
+            ->orderBy('updated_at', 'desc')->paginate(config('app.paginate'));
 
         return view('setup.uom.index', compact(
             'uoms',
@@ -105,6 +107,12 @@ class UomController extends Controller
     {
         $this->authorizeUOMSetup('update');
 
+        $uom = UOM::findOrFail($id);
+
+        $isCodeLocked = supplies::where('uom_id', $uom->id)
+            ->where('status', 1)
+            ->exists();
+
         $request->validate([
             'edit_name' => 'required|string|max:20',
             'edit_code' => [
@@ -124,9 +132,17 @@ class UomController extends Controller
             ],
             'edit_conversion_factor' => 'required|numeric|min:0',
             'edit_base_uom' => 'required|string|max:10',
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $uom) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $uom->is_active === 1) {
+                        $fail('This Unit of Measure cannot be deactivated because it is currently being used in supplies.');
+                    }
+                },
+            ],
         ]);
 
-        $uom = UOM::findOrFail($id);
+
         $uom->update([
             'name' => $request->edit_name,
             'code' => $request->edit_code,

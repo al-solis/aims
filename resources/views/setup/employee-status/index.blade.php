@@ -271,7 +271,7 @@
                                 <textarea name="description" id="description" rows="3" maxlength="150" class="ft-field"
                                     placeholder="e.g. Employee is currently active"></textarea>
                             </div>
-                            <div class="md:col-span-1">
+                            <div class="md:col-span-2">
                                 <label for="status" class="ft-label">Status <span class="text-red-600">*</span></label>
                                 <select id="status" name="status" class="ft-field" required>
                                     <option value="1">Active</option>
@@ -324,7 +324,7 @@
                         @method('PUT')
                         <input type="hidden" name="edit_id" id="edit_id">
                         <div class="grid gap-4 mb-4 sm:grid-cols-2">
-                            <div class="sm:col-span-1">
+                            <div class="sm:col-span-2">
                                 <label for="edit_name" class="ft-label">Name <span class="text-red-600">*</span></label>
                                 <input type="text" name="edit_name" id="edit_name" maxlength="50" class="ft-field"
                                     placeholder="e.g. Active" required>
@@ -334,7 +334,7 @@
                                 <textarea name="edit_description" id="edit_description" rows="3" maxlength="150" class="ft-field"
                                     placeholder="e.g. Employee is currently active"></textarea>
                             </div>
-                            <div class="sm:col-span-1">
+                            <div class="sm:col-span-2">
                                 <label for="edit_status" class="ft-label">Status <span
                                         class="text-red-600">*</span></label>
                                 <select id="edit_status" name="edit_status" class="ft-field" required>
@@ -368,6 +368,34 @@
                 }
             }, 3000);
         }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            function focusModalField(modalId, fieldId) {
+                const modal = document.getElementById(modalId);
+
+                if (!modal) return;
+
+                const observer = new MutationObserver(function() {
+                    if (!modal.classList.contains('hidden')) {
+                        setTimeout(function() {
+                            const field = document.getElementById(fieldId);
+
+                            if (field) {
+                                field.focus();
+                            }
+                        }, 150);
+                    }
+                });
+
+                observer.observe(modal, {
+                    attributes: true,
+                    attributeFilter: ['class']
+                });
+            }
+
+            focusModalField('add-modal', 'name');
+            focusModalField('edit-modal', 'edit_name');
+        });
 
         function openEditModal(button) {
             const id = button.getAttribute('data-id');

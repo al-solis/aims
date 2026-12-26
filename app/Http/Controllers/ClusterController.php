@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use App\Models\cluster;
 use Illuminate\Support\Facades\Auth;
+use App\Models\cluster;
+use App\Models\location;
 
 class ClusterController extends Controller
 {
@@ -99,6 +100,12 @@ class ClusterController extends Controller
     {
         $this->authorizeClusterSetup('update');
 
+        $docType = cluster::findOrFail($id);
+
+        $isCodeLocked = location::where('cluster_id', $docType->id)
+            ->where('status', 1)
+            ->exists();
+
         $request->validate([
             'edit_name' => [
                 'required',
@@ -116,9 +123,17 @@ class ClusterController extends Controller
                 }
             ],
             'edit_description' => 'nullable|string|max:150',
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $docType) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $docType->is_active === 1) {
+                        $fail('This cluster cannot be deactivated because it is currently being used in location.');
+                    }
+                },
+            ],
         ]);
 
-        $docType = cluster::findOrFail($id);
+
         $docType->update([
             'name' => $request->edit_name,
             'description' => $request->edit_description,

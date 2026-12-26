@@ -149,7 +149,7 @@
                             <tr>
                                 <th scope="col" class="w-[150px]">Name</th>
                                 <th scope="col" class="w-[200px]">Description</th>
-                                <th scope="col" class="w-[80px]">Asset Code</th>
+                                <th scope="col" class="w-[80px]">Category Code</th>
                                 <th scope="col" class="w-[80px]">Type</th>
                                 <th scope="col" class="w-[80px]">Status</th>
                                 <th scope="col" class="text-center w-[50px]">Actions</th>
@@ -277,10 +277,15 @@
                         @csrf
                         <div class="grid gap-4 mb-4 sm:grid-cols-2">
                             <div class="md:col-span-1">
-                                <label for="asset_code" class="ft-label">Asset Code <span
-                                        class="text-red-600">*</span></label>
-                                <input type="text" name="asset_code" id="asset_code" class="ft-field"
-                                    placeholder="e.g. FA" minlength="1" maxlength="10" required>
+                                <label for="category_code" class="ft-label">
+                                    Category Code <span class="text-red-600">*</span>
+                                </label>
+
+                                <input type="text" name="category_code" id="category_code" class="ft-field"
+                                    placeholder="e.g. FA or FA-Misc" minlength="1" maxlength="10"
+                                    pattern="[A-Za-z][A-Za-z-]{0,9}"
+                                    oninput="this.value = this.value.replace(/[^a-zA-Z-]/g, '').replace(/^-+/, '').substring(0, 10)"
+                                    required>
                             </div>
                             <div class="sm:col-span-1">
                                 <label for="name" class="ft-label">Name <span class="text-red-600">*</span></label>
@@ -353,11 +358,16 @@
                         @method('PUT')
                         <input type="hidden" name="edit_id" id="edit_id">
                         <div class="grid gap-4 mb-4 sm:grid-cols-2">
-                            <div class="sm:col-span-1">
-                                <label for="edit_asset_code" class="ft-label">Asset Code <span
-                                        class="text-red-600">*</span></label>
-                                <input type="text" name="edit_asset_code" id="edit_asset_code" class="ft-field"
-                                    placeholder="e.g. FA" minlength="1" maxlength="10" required>
+                            <div class="md:col-span-1">
+                                <label for="edit_category_code" class="ft-label">
+                                    Category Code <span class="text-red-600">*</span>
+                                </label>
+
+                                <input type="text" name="edit_category_code" id="edit_category_code" class="ft-field"
+                                    placeholder="e.g. FA or FA-Misc" minlength="1" maxlength="10"
+                                    pattern="[A-Za-z][A-Za-z-]{0,9}"
+                                    oninput="this.value = this.value.replace(/[^a-zA-Z-]/g, '').replace(/^-+/, '').substring(0, 10)"
+                                    required>
                             </div>
                             <div class="sm:col-span-1">
                                 <label for="edit_name" class="ft-label">Name <span class="text-red-600">*</span></label>
@@ -412,11 +422,39 @@
             }, 3000);
         }
 
+        document.addEventListener('DOMContentLoaded', function() {
+            function focusModalField(modalId, fieldId) {
+                const modal = document.getElementById(modalId);
+
+                if (!modal) return;
+
+                const observer = new MutationObserver(function() {
+                    if (!modal.classList.contains('hidden')) {
+                        setTimeout(function() {
+                            const field = document.getElementById(fieldId);
+
+                            if (field) {
+                                field.focus();
+                            }
+                        }, 150);
+                    }
+                });
+
+                observer.observe(modal, {
+                    attributes: true,
+                    attributeFilter: ['class']
+                });
+            }
+
+            focusModalField('add-modal', 'category_code');
+            focusModalField('edit-modal', 'edit_category_code');
+        });
+
         function openEditModal(button) {
             const id = button.getAttribute('data-id');
             document.getElementById('edit_id').value = button.getAttribute('data-id');
             document.getElementById('edit_name').value = button.getAttribute('data-name');
-            document.getElementById('edit_asset_code').value = button.getAttribute('data-asset_code');
+            document.getElementById('edit_category_code').value = button.getAttribute('data-asset_code');
             document.getElementById('edit_description').value = button.getAttribute('data-description');
             document.getElementById('edit_asset_type').value = button.getAttribute('data-type');
             document.getElementById('edit_status').value = button.getAttribute('data-status');

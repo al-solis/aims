@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 use App\Models\supplier as Supplier;
+use App\Models\asset;
+use App\Models\supplies;
 
 class SupplierController extends Controller
 {
@@ -89,7 +91,12 @@ class SupplierController extends Controller
             ],
             'address' => 'nullable|string|max:255',
             'contact_person' => 'nullable|string|max:50',
-            'contact_number' => 'nullable|string|max:20',
+            'edit_contact_number' => [
+                'nullable',
+                'string',
+                'max:20',
+                'regex:/^(\+63|0)[0-9\s\-()]{8,15}$|^\(0\d{1,2}\)[\s\-]?\d{3,4}[\s\-]?\d{4}$/',
+            ],
             'email' => 'nullable|string|email|max:50',
         ]);
 
@@ -111,6 +118,12 @@ class SupplierController extends Controller
     {
         $this->authorizeSupplierSetup('update');
 
+        $supplier = Supplier::findOrFail($id);
+
+        $isCodeLocked = supplies::where('supplier_id', $supplier->id)
+            ->where('status', 1)->exists()
+            || asset::where('supplier_id', $supplier->id)->exists();
+
         $request->validate([
             'edit_name' => [
                 'required',
@@ -128,13 +141,25 @@ class SupplierController extends Controller
                 }
             ],
             'edit_contact_person' => 'nullable|string|max:50',
-            'edit_contact_number' => 'nullable|string|max:20',
+            'edit_contact_number' => [
+                'nullable',
+                'string',
+                'max:20',
+                'regex:/^(\+63|0)[0-9\s\-()]{8,15}$|^\(0\d{1,2}\)[\s\-]?\d{3,4}[\s\-]?\d{4}$/',
+            ],
             'edit_contact_email' => 'nullable|string|email|max:50',
             'edit_address' => 'nullable|string|max:255',
-            'edit_status' => 'required|boolean',
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $supplier) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $supplier->is_active === 1) {
+                        $fail('This supplier cannot be deactivated because it is currently being used in supplies or asset.');
+                    }
+                },
+            ],
         ]);
         // dd($request->all());
-        $supplier = Supplier::findOrFail($id);
+
         $supplier->update([
             'name' => $request->edit_name,
             'contact_person' => $request->edit_contact_person,

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use App\Models\department;
+use App\Models\employee;
 
 class DepartmentController extends Controller
 {
@@ -100,6 +101,10 @@ class DepartmentController extends Controller
     {
         $this->authorizeDepartmentSetup('update');
 
+        $docType = department::findOrFail($id);
+
+        $isCodeLocked = employee::where('department_id', $docType->id)->exists();
+
         $request->validate([
             'edit_name' => [
                 'required',
@@ -117,9 +122,17 @@ class DepartmentController extends Controller
                 }
             ],
             'edit_description' => 'nullable|string|max:150',
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $docType) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $docType->is_active === 1) {
+                        $fail('This department cannot be deactivated because it is currently being used in employee.');
+                    }
+                },
+            ],
         ]);
 
-        $docType = department::findOrFail($id);
+
         $docType->update([
             'name' => $request->edit_name,
             'description' => $request->edit_description,

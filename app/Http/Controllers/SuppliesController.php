@@ -68,7 +68,7 @@ class SuppliesController extends Controller
             $query->where('status', $searchstatus);
         }
 
-        $supplies = $query->orderBy('created_at', 'desc')
+        $supplies = $query->orderBy('updated_at', 'desc')
             ->paginate(config('app.paginate'))
             ->appends('search', $search)
             ->appends('searchcat', $searchcat)

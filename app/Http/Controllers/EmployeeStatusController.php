@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\employee_status;
+use App\Models\employee;
 
 class EmployeeStatusController extends Controller
 {
@@ -100,6 +101,10 @@ class EmployeeStatusController extends Controller
     {
         $this->authorizeStatusSetup('update');
 
+        $status = employee_status::findOrFail($id);
+
+        $isCodeLocked = employee::where('status_id', $status->id)->exists();
+
         $request->validate([
             'edit_name' => [
                 'required',
@@ -117,10 +122,17 @@ class EmployeeStatusController extends Controller
                 }
             ],
             'edit_description' => 'nullable|string|max:150',
-            'edit_status' => 'required|boolean',
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $status) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $status->is_active === 1) {
+                        $fail('This employee status cannot be deactivated because it is currently being used.');
+                    }
+                },
+            ],
         ]);
 
-        $status = employee_status::findOrFail($id);
+
         $status->update([
             'name' => $request->edit_name,
             'description' => $request->edit_description,

@@ -10,6 +10,12 @@ use Illuminate\Validation\Rule;
 use App\Models\location as Location;
 use App\Models\sublocation as SubLocation;
 use App\Models\cluster;
+use App\Models\employee;
+use App\Models\asset;
+use App\Models\LeaveForm;
+use App\Models\issuance_header;
+use App\Models\budget_header;
+
 
 class LocationController extends Controller
 {
@@ -72,7 +78,7 @@ class LocationController extends Controller
             ->withCount('employees')
             ->get();
 
-        $locations = $query->orderBy('name')
+        $locations = $query->orderBy('updated_at', 'desc')
             ->withCount(['sublocations', 'employees'])
             ->paginate(config('app.paginate'));
 
@@ -129,7 +135,12 @@ class LocationController extends Controller
             ],
             'description' => 'nullable|string|max:150',
             'address' => 'nullable|string|max:255',
-            'contact_number' => 'nullable|string|max:20',
+            'contact_number' => [
+                'required',
+                'string',
+                'max:20',
+                'regex:/^(\+63|0)[0-9\s\-()]{8,15}$|^\(0\d{1,2}\)[\s\-]?\d{3,4}[\s\-]?\d{4}$/',
+            ],
             'latitude' => 'nullable|numeric|between:-90,90|required_with:longitude',
             'longitude' => 'nullable|numeric|between:-180,180|required_with:latitude',
             'employee_count' => 'nullable|integer|min:0',
@@ -158,6 +169,18 @@ class LocationController extends Controller
         $this->authorizeLocationSetup('update');
 
         $location = Location::findOrFail($id);
+
+        $isCodeLocked = employee::where('location_id', $location->id)->exists()
+            || asset::where('location_id', $location->id)->exists()
+            || LeaveForm::where('location_id', $location->id)
+                ->whereRaw('LOWER(status) = ?', ['approved'])->exists()
+            || issuance_header::where('location_id', $location->id)
+                ->where('status', 1)->exists()
+            || budget_header::where('location_id', $location->id)
+                ->whereIn('status', [0, 1, 2, 3])->exists()
+            || SubLocation::where('location_id', $location->id)
+                ->where('status', 1)->exists();
+
 
         $request->validate([
             'edit_code' => [
@@ -192,12 +215,24 @@ class LocationController extends Controller
             ],
             'edit_description' => 'nullable|string|max:150',
             'edit_address' => 'nullable|string|max:255',
-            'edit_contact_number' => 'nullable|string|max:20',
+            'edit_contact_number' => [
+                'required',
+                'string',
+                'max:20',
+                'regex:/^(\+63|0)[0-9\s\-()]{8,15}$|^\(0\d{1,2}\)[\s\-]?\d{3,4}[\s\-]?\d{4}$/',
+            ],
             'edit_latitude' => 'nullable|numeric|between:-90,90|required_with:edit_longitude',
             'edit_longitude' => 'nullable|numeric|between:-180,180|required_with:edit_latitude',
             'edit_employee_count' => 'nullable|integer|min:0',
             'edit_cluster' => 'required|exists:clusters,id',
-            'edit_status' => 'required|integer|in:0,1,2',
+            'edit_status' => [
+                'required',
+                function ($attribute, $value, $fail) use ($isCodeLocked, $location) {
+                    if ($isCodeLocked && (int) $value === 0 && (int) $location->status === 1) {
+                        $fail('This location cannot be deactivated because it is currently being used in employee, asset, leave, supplies issuance, budget request, or sub-location.');
+                    }
+                },
+            ],
         ]);
 
         $location->update([
