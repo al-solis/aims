@@ -14,16 +14,59 @@ class IDType extends Seeder
      */
     public function run(): void
     {
-        id_type::updateOrCreate(
-            ['name' => 'LESP'],
+        $idTypes = [
             [
+                'name' => 'LESP',
                 'description' => 'License to Exercise Security Profession',
-                'is_active' => 1,
-                'created_by' => 1,
-                'updated_by' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]
-        );
+            ],
+            [
+                'name' => 'SSS',
+                'description' => 'Social Security System',
+            ],
+            [
+                'name' => 'TIN',
+                'description' => 'Tax Identification Number',
+            ],
+            [
+                'name' => 'PhilHealth',
+                'description' => 'Philippine Health Insurance Corporation',
+            ],
+            [
+                'name' => 'Pag-IBIG',
+                'description' => 'Home Development Mutual Fund',
+            ],
+            [
+                'name' => 'PhilID',
+                'description' => 'Philippine Identification Card',
+            ],
+            [
+                'name' => 'Driver License',
+                'description' => 'Land Transportation Office Driver License',
+            ],
+            [
+                'name' => 'Passport',
+                'description' => 'Philippine Passport',
+            ],
+            [
+                'name' => 'PRC',
+                'description' => 'Professional Regulation Commission ID',
+            ],
+            [
+                'name' => 'Voter ID',
+                'description' => 'Commission on Elections Voter Identification',
+            ],
+        ];
+
+        foreach ($idTypes as $idType) {
+            id_type::updateOrCreate(
+                ['name' => $idType['name']],
+                [
+                    'description' => $idType['description'],
+                    'is_active' => 1,
+                    'created_by' => 1,
+                    'updated_by' => 1,
+                ]
+            );
+        }
     }
 }

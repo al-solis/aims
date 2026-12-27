@@ -26,8 +26,8 @@ return new class extends Migration {
 
         DB::table('id_types')->insert([
             [
-                'name' => 'SSS ID',
-                'description' => 'Social Security System Identification Card',
+                'name' => 'SSS',
+                'description' => 'Social Security System',
                 'is_active' => true,
                 'created_by' => 1,
                 'updated_by' => 1,
@@ -35,8 +35,8 @@ return new class extends Migration {
                 'updated_at' => now(),
             ],
             [
-                'name' => 'PhilHealth ID',
-                'description' => 'PhilHealth Identification Card',
+                'name' => 'PhilHealth',
+                'description' => 'Philippine Health Insurance Corporation',
                 'is_active' => true,
                 'created_by' => 1,
                 'updated_by' => 1,
@@ -44,8 +44,8 @@ return new class extends Migration {
                 'updated_at' => now(),
             ],
             [
-                'name' => 'PagIbig ID',
-                'description' => 'PagIbig Identification Card',
+                'name' => 'Pag-IBIG',
+                'description' => 'Home Development Mutual Fund',
                 'is_active' => true,
                 'created_by' => 1,
                 'updated_by' => 1,
@@ -53,7 +53,7 @@ return new class extends Migration {
                 'updated_at' => now(),
             ],
             [
-                'name' => 'TIN ID',
+                'name' => 'TIN',
                 'description' => 'Tax Identification Number',
                 'is_active' => true,
                 'created_by' => 1,
@@ -81,7 +81,7 @@ return new class extends Migration {
             ],
             [
                 'name' => 'Driver\'s License',
-                'description' => 'Driver\'s License Card',
+                'description' => 'Land Transportation Office Driver License',
                 'is_active' => true,
                 'created_by' => 1,
                 'updated_by' => 1,

@@ -156,7 +156,11 @@
                         <tbody>
                             @forelse($idTypes as $idType)
                                 @php
-                                    $isSystemType = in_array(strtolower(trim($idType->name)), ['lesp'], true);
+                                    $isSystemType = in_array(
+                                        strtolower(trim($idType->name)),
+                                        ['lesp', 'sss', 'philhealth', 'pag-ibig', 'tin'],
+                                        true,
+                                    );
 
                                     $editDisabled = !$canUpdate || $isSystemType;
                                 @endphp

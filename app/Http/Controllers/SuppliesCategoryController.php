@@ -119,10 +119,21 @@ class SuppliesCategoryController extends Controller
 
         $category = SuppliesCategory::findOrFail($id);
 
+        //system category
+        if (
+            in_array(
+                strtolower(trim($category->supplies_code)),
+                ['ammo'],
+                true
+            )
+        ) {
+            return back()->withErrors([
+                'error' => 'This is a system-managed supplies category and cannot be modified.'
+            ]);
+        }
         // A category that is already referenced by any supplies record
         // must not have its supplies_code changed.
         $isCodeLocked = Supplies::where('category_id', $category->id)->exists();
-
 
         $request->validate([
             'edit_name' => [

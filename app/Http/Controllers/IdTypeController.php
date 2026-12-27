@@ -101,6 +101,19 @@ class IdTypeController extends Controller
         $this->authorizeIDSetup('update');
 
         $idType = IdType::findOrFail($id);
+
+        if (
+            in_array(
+                strtolower(trim($idType->name)),
+                ['lesp', 'sss', 'philhealth', 'tin', 'pag-ibig'],
+                true
+            )
+        ) {
+            return back()->withErrors([
+                'error' => 'This is a system-managed ID Type and cannot be modified.'
+            ]);
+        }
+
         $isCodeLocked = employee_id::where('id_type_id', $idType->id)->exists();
 
         $request->validate([
