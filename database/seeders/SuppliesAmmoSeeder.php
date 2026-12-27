@@ -3,13 +3,13 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use App\Models\SuppliesCategory;
+use App\Models\suppliescategory;
 
 class SuppliesAmmoSeeder extends Seeder
 {
     public function run(): void
     {
-        SuppliesCategory::updateOrCreate(
+        suppliescategory::updateOrCreate(
             ['supplies_code' => 'AMMO'],
             [
                 'name' => 'Ammunition',
