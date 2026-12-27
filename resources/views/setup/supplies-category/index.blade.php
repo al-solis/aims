@@ -156,10 +156,25 @@
                         </thead>
                         <tbody>
                             @forelse($categories as $category)
+                                @php
+                                    $isSystemCategory = in_array(
+                                        strtolower(trim($category->supplies_code)),
+                                        ['ammo'],
+                                        true,
+                                    );
+
+                                    $editDisabled = !$canUpdate || $isSystemCategory;
+                                @endphp
                                 <tr>
                                     <td class="whitespace-normal break-all align-top font-semibold"
                                         style="color: var(--ft-ink);">
                                         {{ $category->name }}
+
+                                        @if ($isSystemCategory)
+                                            <span class="ft-badge ft-badge-na ml-1">
+                                                System
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="whitespace-normal break-all align-top" style="color: var(--ft-muted);">
                                         {{ $category->description ?? '—' }}
@@ -184,8 +199,9 @@
                                     </td>
                                     <td>
                                         <div class="flex items-center justify-center">
-                                            <button type="button" title="Edit category {{ $category->name }}"
-                                                @if (!$canUpdate) disabled @endif
+                                            <button type="button"
+                                                title="{{ $isSystemCategory ? 'System-managed category cannot be modified' : 'Edit category ' . $category->name }}"
+                                                @if ($editDisabled) disabled @endif
                                                 data-modal-target="edit-modal" data-modal-toggle="edit-modal"
                                                 data-id="{{ $category->id }}" data-name="{{ $category->name }}"
                                                 data-supplies_code="{{ $category->supplies_code }}"
