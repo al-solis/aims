@@ -671,10 +671,12 @@
                     <label class="block text-sm font-medium text-gray-900 dark:text-white mb-2">Report Type</label>
                     <select name="report_type" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-gray-500 focus:border-gray-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
                         <option value="1">Default</option>
-                        <option value="2">Monthly Disposition Report</option>
-                        <option value="3">Expiring LESP</option>
-                        <option value="4">Summary Report</option>
                         <option value="5">Employee Years of Service Report</option>
+                        <option value="3">Expiring LESP</option>
+                        <option value="2">Monthly Disposition Report</option>
+                        <option value="6">Monthly Monitoring Report</option>
+                        <option value="4">Summary Report</option>
+                        
                     </select>
                 </div>
                 <div class="sm:col-span-1">
@@ -692,18 +694,9 @@
                     <label id="statusLabel" class="block text-sm font-medium text-gray-900 dark:text-white mb-2">Status</label>
                     <select id="statusSelect" name="status" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-gray-500 focus:border-gray-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
                         <option value="">All Statuses</option>
-                        <option value="0">Inactive</option>
-                        <option value="1">Active</option>
-                        <option value="2">On Leave</option>
-                        <option value="3">Resigned</option>
-                        <option value="4">Retired</option>
-                        <option value="5">Terminated</option>
-                        <option value="6">AWOL</option>
-                        <option value="7">Deceased</option>
-                        <option value="8">Dropped</option>
-                        <option value="9">Labor</option>
-                        <option value="10">Floating</option>
-                        <option value="11">Rehired</option>
+                        @foreach ($employeeStatuses ?? [] as $empStatus)
+                            <option value="{{ $empStatus->id }}">{{ $empStatus->name }}</option>
+                        @endforeach
                     </select>
                 </div>                
 
@@ -742,6 +735,28 @@
                     <input type="date" name="to_date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-gray-500 focus:border-gray-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
                 </div>
             </div>            
+
+            <div id="monitoringSignatories" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-900 dark:text-white mb-2">First Signatory</label>
+                        <select name="sig1" id="sig1" disabled class="select2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-gray-500 focus:border-gray-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
+                            <option value="">Select Signatory</option>
+                            @foreach ($sig1 ?? [] as $sig)
+                                <option value="{{ $sig->id }}">{{ $sig->last_name }}, {{ $sig->first_name }} {{ $sig->middle_name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-900 dark:text-white mb-2">Second Signatory</label>
+                        <select name="sig2" id="sig2" disabled class="select2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-gray-500 focus:border-gray-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
+                            <option value="">Select Signatory</option>
+                            @foreach ($sig2 ?? [] as $sig)
+                                <option value="{{ $sig->id }}">{{ $sig->last_name }}, {{ $sig->first_name }} {{ $sig->middle_name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+            </div>
 
             <!-- Add format selection like employee report -->
             <div class="flex items-center space-x-4 mt-4">
@@ -1247,13 +1262,41 @@
         <option value="10">50 Years</option>
     `;
 
+        // Signatories apply to the Monthly Monitoring Report only
+        function toggleMonitoringSignatories(reportTypeSelect) {
+            const wrapper = reportTypeSelect.closest('form').querySelector('#monitoringSignatories');
+            if (!wrapper) return;
+
+            const show = reportTypeSelect.value === '6';
+            wrapper.classList.toggle('hidden', !show);
+
+            $(wrapper).find('select').each(function() {
+                // Disabled fields are left out of FormData
+                this.disabled = !show;
+
+                if (show && !$(this).hasClass('select2-hidden-accessible')) {
+                    $(this).select2({
+                        placeholder: 'Select signatory',
+                        allowClear: true,
+                        width: '100%',
+                        dropdownParent: $('#reportModal')
+                    });
+                }
+            });
+        }
+
         function toggleEmployeeStatusField(reportTypeSelect) {
             const form = reportTypeSelect.closest('form');
             const statusSelect = form.querySelector('#statusSelect');
             const statusLabel = form.querySelector('#statusLabel');
             if (!statusSelect || !statusLabel) return;
 
-            if (reportTypeSelect.value === '5') {
+            if (reportTypeSelect.value === '6') {
+                // Monthly Monitoring always lists active employees only
+                statusLabel.textContent = 'Status';
+                statusSelect.name = 'status';
+                statusSelect.innerHTML = '<option value="">Active only</option>';
+            } else if (reportTypeSelect.value === '5') {
                 statusLabel.textContent = 'Milestone';
                 statusSelect.name = 'milestone';
                 statusSelect.innerHTML = employeeMilestoneOptions;
@@ -1267,6 +1310,7 @@
         document.addEventListener('change', function(e) {
             if (e.target.matches('#reportForm select[name="report_type"]')) {
                 toggleEmployeeStatusField(e.target);
+                toggleMonitoringSignatories(e.target);
             }
         });
 

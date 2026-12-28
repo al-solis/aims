@@ -157,10 +157,21 @@
                         </thead>
                         <tbody>
                             @forelse($statuses as $status)
+                                @php
+                                    $isSystemStatus = in_array(strtolower(trim($status->name)), ['active'], true);
+
+                                    $editDisabled = !$canUpdate || $isSystemStatus;
+                                @endphp
                                 <tr>
                                     <td class="whitespace-normal break-all align-top font-semibold"
                                         style="color: var(--ft-ink);">
                                         {{ $status->name }}
+
+                                        @if ($isSystemStatus)
+                                            <span class="ft-badge ft-badge-na ml-1">
+                                                System
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="whitespace-normal break-all align-top" style="color: var(--ft-muted);">
                                         {{ $status->description ?? '—' }}
@@ -182,8 +193,9 @@
                                     </td>
                                     <td>
                                         <div class="flex items-center justify-center">
-                                            <button type="button" title="Edit status {{ $status->name }}"
-                                                @if (!$canUpdate) disabled @endif
+                                            <button type="button"
+                                                title="{{ $isSystemStatus ? 'System-managed status cannot be modified.' : 'Edit status : ' . $status->name }}"
+                                                @if ($editDisabled) disabled @endif
                                                 data-modal-target="edit-modal" data-modal-toggle="edit-modal"
                                                 data-id="{{ $status->id }}" data-name="{{ $status->name }}"
                                                 data-description="{{ $status->description }}"

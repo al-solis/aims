@@ -177,7 +177,7 @@ class AssetController extends Controller
                 : $request->sublocation_id,
             'warranty' => $request->warranty,
             'remarks' => $request->remarks,
-            'condition' => 1,
+            'condition' => $request->condition ?? 1,
             'created_by' => Auth::id(),
             'created_at' => now(),
         ]);
@@ -324,6 +324,7 @@ class AssetController extends Controller
             'useful_life_months' => $request->edit_useful_life_months ?: null,
             'salvage_value' => $request->edit_salvage_value ?? 0,
             'purchase_date' => $request->edit_purchase_date,
+            'condition' => $request->edit_condition,
             'manufacturer' => $request->edit_manufacturer,
             // Firearm-only fields are cleared if the category is not Firearms
             'caliber' => $isFirearm ? $request->edit_caliber : null,

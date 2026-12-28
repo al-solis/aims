@@ -103,6 +103,18 @@ class EmployeeStatusController extends Controller
 
         $status = employee_status::findOrFail($id);
 
+        if (
+            in_array(
+                strtolower(trim($status->name)),
+                ['active'],
+                true
+            )
+        ) {
+            return back()->withErrors([
+                'error' => 'This is a system-managed status and cannot be modified.'
+            ]);
+        }
+
         $isCodeLocked = employee::where('status_id', $status->id)->exists();
 
         $request->validate([

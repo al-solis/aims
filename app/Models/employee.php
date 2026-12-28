@@ -111,4 +111,5 @@ class employee extends Model
     {
         return $this->belongsTo(department::class, 'department_id');
     }
+
 }

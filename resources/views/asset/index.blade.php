@@ -408,6 +408,7 @@
                                                     data-description="{{ $asset->description }}"
                                                     data-category="{{ $asset->category_id }}"
                                                     data-subcategory="{{ $asset->subcategory }}"
+                                                    data-condition="{{ $asset->condition }}"
                                                     data-serial="{{ $asset->serial }}" data-cost="{{ $asset->cost }}"
                                                     data-status="{{ $asset->status }}"
                                                     data-purchase_date="{{ $asset->purchase_date }}"
@@ -654,6 +655,17 @@
                                 <input type="date" name="purchase_date" id="purchase_date" class="ft-field" required>
                             </div>
 
+                            <div class="sm:col-span-1">
+                                <label for="condition" class="ft-label">Condition <span
+                                        class="text-red-600">*</span></label>
+                                <select name="condition" id="condition" class="ft-field">
+                                    <option value="1">Excellent</option>
+                                    <option value="2">Good</option>
+                                    <option value="3">Fair</option>
+                                    <option value="4">Poor</option>
+                                </select>
+                            </div>
+
                             <div class="firearm-only hidden sm:col-span-1">
                                 <label for="caliber" class="ft-label">Caliber</label>
                                 <input type="text" name="caliber" id="caliber" class="ft-field"
@@ -886,6 +898,17 @@
                                         class="text-red-600">*</span></label>
                                 <input type="date" name="edit_purchase_date" id="edit_purchase_date" class="ft-field"
                                     required>
+                            </div>
+
+                            <div class="sm:col-span-1">
+                                <label for="edit_condition" class="ft-label">Condition <span
+                                        class="text-red-600">*</span></label>
+                                <select name="edit_condition" id="edit_condition" class="ft-field">
+                                    <option value="1">Excellent</option>
+                                    <option value="2">Good</option>
+                                    <option value="3">Fair</option>
+                                    <option value="4">Poor</option>
+                                </select>
                             </div>
 
                             <div class="firearm-only hidden sm:col-span-1">
@@ -1128,6 +1151,7 @@
             document.getElementById('edit_serial').value = button.getAttribute('data-serial');
             document.getElementById('edit_location_id').value = button.getAttribute('data-location');
             document.getElementById('edit_purchase_date').value = button.getAttribute('data-purchase_date');
+            document.getElementById('edit_condition').value = button.getAttribute('data-condition');
             document.getElementById('edit_manufacturer').value = button.getAttribute('data-manufacturer');
             document.getElementById('edit_model').value = button.getAttribute('data-model');
             document.getElementById('edit_caliber').value = button.getAttribute('data-caliber');

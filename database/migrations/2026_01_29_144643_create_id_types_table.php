@@ -80,15 +80,6 @@ return new class extends Migration {
                 'updated_at' => now(),
             ],
             [
-                'name' => 'Driver\'s License',
-                'description' => 'Land Transportation Office Driver License',
-                'is_active' => true,
-                'created_by' => 1,
-                'updated_by' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
                 'name' => 'LESP',
                 'description' => 'License to Exercise Security Profession',
                 'is_active' => true,
