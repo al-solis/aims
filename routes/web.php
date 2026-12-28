@@ -284,6 +284,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/issuance/{id}/print', [IssuanceController::class, 'print'])->name('issuance.print');
     Route::get('/issuance/{id}/print-transmittal', [IssuanceController::class, 'printTransmittal'])->name('issuance.print-transmittal');
     Route::post('/issuance/{id}/void', [IssuanceController::class, 'void'])->name('issuance.void');
+    Route::post('/issuance/{id}/return', [IssuanceController::class, 'returnItems'])->name('issuance.return');
     Route::get('/issuance', [IssuanceController::class, 'index'])->name('issuance.index');
 
     Route::post('/issuance', [IssuanceController::class, 'store'])->name('issuance.store');
@@ -386,4 +387,3 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__ . '/auth.php';
-

@@ -9,11 +9,12 @@ return [
     */
 
     'current' => [
-        'number' => '1.3.1',
-        'release_date' => '2026-12-26',
-        'release_name' => 'Bug fix and enhancement',
+        'number' => '1.3.2',
+        'release_date' => '2026-12-28',
+        'release_name' => 'MMR and supplies module update',
         'changes' => [
-            'Validation of code, name and status in all setup, and change filter bar.'
+            'Add MMR, ammunition category, modify supplies issuance which reflect the supplies available balance, load 
+            firearms assigned to employee when selected ammo supplies and provision to return issued supplies'
         ],
     ],
 
@@ -64,6 +65,14 @@ return [
                 status, positions and operational reports.'
             ],
         ],
+        [
+            'version' => '1.3.1',
+            'release_date' => '2026-12-26',
+            'release_name' => 'Bug fix and enhancement',
+            'changes' => [
+                'Validation of code, name and status in all setup, and change filter bar.'
+            ],
+        ]
 
         // Add future releases above this comment.
         // Example:

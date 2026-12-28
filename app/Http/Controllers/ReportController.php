@@ -1109,25 +1109,41 @@ class ReportController extends Controller
             })
             ->orderBy('name')
             ->orderBy('serial')
-            ->get()
-            ->groupBy(fn($a) => $locationOfEmployee[$a->assigned_to] ?? $a->location_id ?? 0);
+            ->get();
 
-        // Ammunition issued up to the end of the period
+        $assetLocation = fn($a) => $locationOfEmployee[$a->assigned_to] ?? $a->location_id ?? 0;
+
+        // Location of each listed firearm, keyed by asset id
+        $firearmLocations = $assets
+            ->filter(fn($a) => (int) ($a->category->asset_type ?? 0) === 1)
+            ->mapWithKeys(fn($a) => [$a->id => $assetLocation($a)]);
+
+        $assets = $assets->groupBy($assetLocation);
+
+        // Ammo still on hand (unused and not returned), issued up to the end of the period
         $ammo = issuance_detail::with(['supply', 'uom', 'issuanceHeader'])
-            ->whereHas('supply.category', fn($q) => $q->whereRaw('LOWER(name) = ?', ['ammunition']))
-            ->whereHas('issuanceHeader', function ($q) use ($request, $employeeIds, $end) {
-                $q->where('status', 1)
-                    ->whereDate('issuance_date', '<=', $end)
-                    ->where(function ($w) use ($request, $employeeIds) {
-                        $w->whereIn('issued_to', $employeeIds)
-                            ->orWhere(function ($u) use ($request) {
-                                $u->whereNull('issued_to')
-                                    ->when($request->filled('location'), fn($x) => $x->where('location_id', $request->location));
+            ->whereHas('supply.category', fn($q) => $q->whereRaw('LOWER(supplies_code) = ?', ['ammo']))
+            ->whereHas('issuanceHeader', fn($q) => $q->where('status', 1)->whereDate('issuance_date', '<=', $end))
+            ->where('unused_qty', '>', 0)
+            ->where(function ($q) use ($request, $employeeIds, $firearmLocations) {
+                // Linked to a listed firearm, or an older line with no firearm recorded
+                $q->whereIn('asset_id', $firearmLocations->keys())
+                    ->orWhere(function ($old) use ($request, $employeeIds) {
+                    $old->whereNull('asset_id')
+                        ->whereHas('issuanceHeader', function ($h) use ($request, $employeeIds) {
+                            $h->where(function ($w) use ($request, $employeeIds) {
+                                $w->whereIn('issued_to', $employeeIds)
+                                    ->orWhere(function ($u) use ($request) {
+                                        $u->whereNull('issued_to')
+                                            ->when($request->filled('location'), fn($x) => $x->where('location_id', $request->location));
+                                    });
                             });
-                    });
+                        });
+                });
             })
             ->get()
-            ->groupBy(fn($d) => $locationOfEmployee[$d->issuanceHeader->issued_to]
+            ->groupBy(fn($d) => $firearmLocations[$d->asset_id]
+                ?? $locationOfEmployee[$d->issuanceHeader->issued_to]
                 ?? $d->issuanceHeader->location_id ?? 0);
 
         $locationIds = $employees->pluck('location_id')->map(fn($id) => $id ?? 0)
@@ -1156,29 +1172,33 @@ class ReportController extends Controller
                 [$firearms, $equipment] = ($assets[$locationId] ?? collect())
                     ->partition(fn($a) => (int) ($a->category->asset_type ?? 0) === 1);
 
-                // Ammo has no link to a firearm, so match it on the person holding the firearm
-                $pending = ($ammo[$locationId] ?? collect())
-                    ->groupBy(fn($d) => $d->issuanceHeader->issued_to ?? 0);
+                [$linked, $unlinked] = ($ammo[$locationId] ?? collect())
+                    ->partition(fn($d) => $d->asset_id !== null);
+
+                $linked = $linked->groupBy('asset_id');
+
+                // Older lines have no firearm, so match those on the person holding one
+                $pending = $unlinked->groupBy(fn($d) => $d->issuanceHeader->issued_to ?? 0);
 
                 $describe = fn($details) => $details
                     ->groupBy('supply_id')
-                    ->map(fn($g) => trim(($g->sum('quantity') + 0) . ' ' . ($g->first()->uom->name ?? '') . ' ' . ($g->first()->supply->name ?? '')))
+                    ->map(fn($g) => trim(($g->sum('unused_qty') + 0) . ' ' . ($g->first()->uom->name ?? '') . ' ' . ($g->first()->supply->name ?? '')))
                     ->implode(', ');
 
-                $firearmRows = $firearms->values()->map(function ($asset) use (&$pending, $describe) {
+                $firearmRows = $firearms->values()->map(function ($asset) use ($linked, &$pending, $describe) {
                     $license = $asset->licenses->sortByDesc('expiration_date')->first();
                     $holder = $asset->assigned_to;
-                    $rounds = '';
+                    $details = collect($linked->get($asset->id));
 
                     if ($holder && $pending->has($holder)) {
-                        $rounds = $describe($pending->pull($holder));
+                        $details = $details->concat($pending->pull($holder));
                     }
 
                     return [
                         'name' => trim($asset->name . ' ' . $asset->caliber),
                         'serial' => $asset->serial,
                         'license_no' => $license->license_number ?? $license->license_no ?? '',
-                        'ammo' => $rounds,
+                        'ammo' => $describe($details),
                         'expiry' => $license?->expiration_date,
                     ];
                 });

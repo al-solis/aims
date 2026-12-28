@@ -116,8 +116,25 @@
                                         @foreach ($supplies as $supply)
                                             <option value="{{ $supply->id }}" data-name="{{ $supply->name }}"
                                                 data-code="{{ $supply->code }}" data-uom="{{ $supply->uom_id }}"
-                                                data-price="{{ $supply->unit_price }}">
-                                                {{ $supply->code }} ({{ $supply->name }})
+                                                data-price="{{ $supply->unit_price }}"
+                                                data-stock="{{ $supply->available_stock + 0 }}"
+                                                data-ammo="{{ $supply->isAmmo() ? 1 : 0 }}">
+                                                {{ $supply->code }} ({{ $supply->name }}) - Available:
+                                                {{ $supply->available_stock + 0 }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div id="firearmWrapper" class="hidden col-span-2 md:col-span-6">
+                                    <label for="asset_id" class="ft-label">Firearm *</label>
+                                    <select id="asset_id" class="ft-field">
+                                        <option value="">Select firearm</option>
+                                        @foreach ($firearms as $firearm)
+                                            <option value="{{ $firearm->id }}"
+                                                data-employee="{{ $firearm->assigned_to }}">
+                                                {{ $firearm->name }} {{ $firearm->caliber }} (SN:
+                                                {{ $firearm->serial ?: $firearm->asset_code }})
                                             </option>
                                         @endforeach
                                     </select>
@@ -145,6 +162,7 @@
                                     <label for="quantity" class="ft-label">Quantity *</label>
                                     <input type="number" name="quantity" id="quantity" step="1" min="1"
                                         class="ft-field" placeholder="0">
+                                    <p id="stockHint" class="mt-1 text-xs text-gray-500"></p>
                                 </div>
                             </div>
 
@@ -172,7 +190,9 @@
                                     <thead>
                                         <tr>
                                             <th>Item</th>
-                                            <th class="w-28">Qty</th>
+                                            <th>Available</th>
+                                            <th class="w-28">Issue Qty</th>
+                                            <th>Unused</th>
                                             <th>UOM</th>
                                             <th>Price</th>
                                             <th>Total</th>
@@ -187,7 +207,7 @@
                                     </tbody>
                                     <tfoot>
                                         <tr class="ft-divider">
-                                            <td colspan="4" class="px-4 py-3 text-right font-semibold">Grand total</td>
+                                            <td colspan="6" class="px-4 py-3 text-right font-semibold">Grand total</td>
                                             <td class="px-4 py-3 font-semibold" id="grandTotal">0.00</td>
                                             <td></td>
                                         </tr>
@@ -260,6 +280,9 @@
         let itemId = 0;
 
         $(document).ready(function() {
+            // Keep the full firearm list; only the selected employee's options are shown
+            const firearmOptions = $('#asset_id option[data-employee]').detach();
+
             // Initialize Select2
             $('#supplies_id').select2({
                 placeholder: "Select item",
@@ -269,6 +292,12 @@
 
             $('#uom_name').select2({
                 placeholder: "Select UOM",
+                allowClear: true,
+                width: '100%'
+            });
+
+            $('#asset_id').select2({
+                placeholder: "Select firearm",
                 allowClear: true,
                 width: '100%'
             });
@@ -302,7 +331,14 @@
                     $('#uom_name').val('').trigger('change');
                 }
                 $('#uom_name').prop('disabled', true);
+
+                // Ammo must be tied to a firearm
+                const isAmmo = selected.data('ammo') == 1;
+                $('#firearmWrapper').toggleClass('hidden', !isAmmo);
+                if (!isAmmo) $('#asset_id').val('').trigger('change');
+
                 updateLinePreview();
+                updateStockHint();
             });
             $('#uom_name').prop('disabled', true);
 
@@ -312,6 +348,22 @@
                 $('#location_id').val(locId ?? '');
                 $('#location_name').val(locId ?? '').trigger('change');
                 $('#location_name').prop('disabled', true);
+
+                const employeeId = $(this).val();
+                $('#asset_id option[data-employee]').remove();
+                $('#asset_id')
+                    .append(firearmOptions.filter((i, option) => String($(option).data('employee')) ===
+                            employeeId)
+                        .clone())
+                    .val('')
+                    .trigger('change');
+
+                // Ammo already added belongs to the previous employee's firearms
+                if (items.some(item => item.is_ammo)) {
+                    items = items.filter(item => !item.is_ammo);
+                    renderTable();
+                    showToast('Ammo items were removed because the employee changed', 'error');
+                }
             });
             $('#location_name').prop('disabled', true);
 
@@ -329,10 +381,53 @@
             });
 
             // Live line total
-            $('#quantity').on('input', updateLinePreview);
+            $('#quantity').on('input', function() {
+                updateLinePreview();
+                updateStockHint();
+            });
+            $('#asset_id').on('change', updateStockHint);
 
             renderTable();
         });
+
+        function stockOf(suppliesId) {
+            return parseFloat($(`#supplies_id option[value="${suppliesId}"]`).data('stock')) || 0;
+        }
+
+        // Available stock less what other lines of the same supply already use
+        function remainingStock(suppliesId, excludeItemId = null) {
+            const used = items
+                .filter(i => i.supplies_id == suppliesId && i.id !== excludeItemId)
+                .reduce((sum, i) => sum + i.quantity, 0);
+
+            return Math.max(0, Math.round((stockOf(suppliesId) - used) * 100) / 100);
+        }
+
+        // The line that "Add item" would overwrite, if any
+        function findLine(suppliesId) {
+            const assetId = $('#supplies_id option:selected').data('ammo') == 1 ? $('#asset_id').val() : '';
+
+            return items.find(i => i.supplies_id == suppliesId && i.uom_id == $('#uom_id').val() &&
+                i.asset_id == assetId);
+        }
+
+        function updateStockHint() {
+            const suppliesId = $('#supplies_id').val();
+
+            if (!suppliesId) {
+                $('#stockHint').text('').removeClass('text-red-600');
+                $('#quantity').removeAttr('max');
+                return;
+            }
+
+            const remaining = remainingStock(suppliesId, findLine(suppliesId)?.id);
+            const quantity = parseFloat($('#quantity').val()) || 0;
+
+            $('#quantity').attr('max', remaining);
+            $('#stockHint')
+                .text(`Available: ${remaining} | Issue: ${quantity}`)
+                .toggleClass('text-red-600', quantity > remaining);
+        }
 
         function updateLinePreview() {
             const qty = parseFloat($('#quantity').val()) || 0;
@@ -348,6 +443,10 @@
             const uomText = $('#uom_name option:selected').text();
             const quantity = parseFloat($('#quantity').val()) || 0;
             const unitPrice = parseFloat($('#unit_price').val()) || 0;
+
+            const isAmmo = $('#supplies_id option:selected').data('ammo') == 1;
+            const assetId = isAmmo ? $('#asset_id').val() : '';
+            const assetText = assetId ? $('#asset_id option:selected').text().replace(/\s+/g, ' ').trim() : '';
 
             // Validation
             if (!suppliesId) {
@@ -370,9 +469,22 @@
                 return;
             }
 
+            if (isAmmo && !assetId) {
+                showToast($('#asset_id option[data-employee]').length ?
+                    'Please select a firearm for this ammo' :
+                    'Select an employee who has an assigned firearm', 'error');
+                return;
+            }
+
+            const remaining = remainingStock(suppliesId, findLine(suppliesId)?.id);
+            if (quantity > remaining) {
+                showToast(`Insufficient stock. Available: ${remaining}, issue: ${quantity}`, 'error');
+                return;
+            }
+
             // Check for duplicate item
             const existingItem = items.find(item =>
-                item.supplies_id == suppliesId && item.uom_id == uomId
+                item.supplies_id == suppliesId && item.uom_id == uomId && item.asset_id == assetId
             );
 
             if (existingItem) {
@@ -392,6 +504,9 @@
                 id: itemId++,
                 supplies_id: parseInt(suppliesId),
                 supplies_text: suppliesText,
+                is_ammo: isAmmo,
+                asset_id: assetId,
+                asset_text: assetText,
                 uom_id: parseInt(uomId),
                 uom_text: uomText,
                 quantity: quantity,
@@ -412,7 +527,7 @@
             if (items.length === 0) {
                 tbody.html(`
                     <tr>
-                        <td colspan="6" class="ft-empty">
+                        <td colspan="8" class="ft-empty">
                             No items yet. Choose a product above and select Add item.
                         </td>
                     </tr>`);
@@ -427,13 +542,17 @@
             items.forEach((item) => {
                 const row = `
                     <tr data-id="${item.id}">
-                        <td>${escapeHtml(item.supplies_text)}</td>
+                        <td>${escapeHtml(item.supplies_text)}
+                            <div class="text-xs text-gray-500">${escapeHtml(item.asset_text)}</div>
+                        </td>
+                        <td>${stockOf(item.supplies_id)}</td>
                         <td>
-                            <input type="number" step="1" min="1" value="${item.quantity}"
+                            <input type="number" step="1" min="1" max="${remainingStock(item.supplies_id, item.id)}" value="${item.quantity}"
                                 aria-label="Quantity"
                                 class="quantity-input ft-field"
                                 onchange="updateItem(${item.id}, 'quantity', this.value)">
                         </td>
+                        <td class="unused-cell">${item.is_ammo ? item.quantity : 0}</td>
                         <td>${escapeHtml(item.uom_text)}</td>
                         <td>${formatNumber(item.unit_price)}</td>
                         <td class="total-cell">${formatNumber(item.total_price)}</td>
@@ -464,12 +583,27 @@
                 value = parseFloat(value) || 0;
 
                 if (field === 'quantity') {
+                    const remaining = remainingStock(item.supplies_id, item.id);
+
+                    if (value <= 0 || value > remaining) {
+                        showToast(`Quantity must be above 0 and not more than ${remaining}`, 'error');
+                        renderTable(); // puts the previous quantity back
+                        return;
+                    }
+                }
+
+                if (field === 'quantity') {
                     item.quantity = value;
                 } else if (field === 'unit_price') {
                     item.unit_price = value;
                 }
 
                 item.total_price = item.quantity * item.unit_price;
+
+                $(`tr[data-id="${id}"] .unused-cell`).text(item.is_ammo ? item.quantity : 0);
+
+                renderTable(); // refreshes the limit on other lines of the same supply
+                updateStockHint();
 
                 // Update total cell
                 $(`tr[data-id="${id}"] .total-cell`).text(formatNumber(item.total_price));
@@ -534,6 +668,7 @@
             items.forEach((item, index) => {
                 container.append(`
                     <input type="hidden" name="items[${index}][supplies_id]" value="${item.supplies_id}">
+                    <input type="hidden" name="items[${index}][asset_id]" value="${item.asset_id}">
                     <input type="hidden" name="items[${index}][uom_id]" value="${item.uom_id}">
                     <input type="hidden" name="items[${index}][quantity]" value="${item.quantity}">
                     <input type="hidden" name="items[${index}][unit_price]" value="${item.unit_price}">

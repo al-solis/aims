@@ -225,7 +225,7 @@
 
     table th,
     table td {
-        border-top: 1px solid #000;
+        /* border-top: 1px solid #000; */
         /* #ccc; */
         padding: 6px;
         text-align: left;

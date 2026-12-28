@@ -117,6 +117,7 @@
                                 <th scope="col" class="w-[150px]">Issued To</th>
                                 <th scope="col" class="w-[150px]">Location</th>
                                 <th scope="col" class="w-[150px]">Received By</th>
+                                <th scope="col" class="text-right w-[100px]">Issued / Returned</th>
                                 <th scope="col" class="text-center w-[50px]">Actions</th>
                             </tr>
                         </thead>
@@ -144,9 +145,27 @@
                                     <td class="align-middle" style="color: var(--ft-text);">
                                         {{ $issuance->received_by ? $issuance->receiver->last_name . ', ' . $issuance->receiver->first_name . ' ' . $issuance->receiver->middle_name : '' }}
                                     </td>
+                                    <td class="whitespace-nowrap align-middle text-right tabular-nums">
+                                        {{ $issuance->issued_qty + 0 }} / {{ $issuance->returned_qty + 0 }}
+                                    </td>
                                     <td>
                                         <div class="flex items-center justify-center gap-1">
-                                            <button type="button" title="View Issuance : {{ $issuance->issuance_number }}"
+                                            @if ($issuance->status == 1 && $canUpdate)
+                                                <button type="button"
+                                                    title="Return items : {{ $issuance->issuance_number }}"
+                                                    onclick="openReturn({{ $issuance->id }})"
+                                                    class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                                                    </svg>
+                                                </button>
+                                            @endif
+
+                                            <button type="button"
+                                                title="View Issuance : {{ $issuance->issuance_number }}"
                                                 data-modal-target="view-modal" data-modal-toggle="view-modal"
                                                 onclick="viewIssuance({{ $issuance->id }})"
                                                 class="p-1.5 rounded text-gray-500 hover:bg-gray-200 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors">
@@ -185,9 +204,9 @@
                                                 </svg>
                                             </a>
 
-                                            @if ($issuance->status == 0 || !$canUpdate)
+                                            @if ($issuance->status == 0 || !$canDelete)
                                                 <button type="button"
-                                                    title="{{ !$canUpdate ? 'Unable to void' : 'Voided already' }} : {{ $issuance->issuance_number }}"
+                                                    title="{{ !$canDelete ? 'Unable to void' : 'Voided already' }} : {{ $issuance->issuance_number }}"
                                                     disabled class="p-1.5 rounded text-gray-300 cursor-not-allowed">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                                         fill="currentColor" viewBox="0 0 16 16">
@@ -219,7 +238,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="ft-empty">No issued items found.</td>
+                                    <td colspan="9" class="ft-empty">No issued items found.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -278,7 +297,7 @@
                         <input type="hidden" name="view_id" id="view_id">
 
                         <!-- MAIN 2 COLUMN LAYOUT -->
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="grid grid-cols-1 gap-6">
 
                             <!-- ================= LEFT SIDE (HEADER INFO) ================= -->
                             <div>
@@ -324,7 +343,9 @@
                                         <thead>
                                             <tr>
                                                 <th>Item</th>
-                                                <th class="text-right">Qty</th>
+                                                <th class="text-right">Issued</th>
+                                                <th class="text-right">Unused</th>
+                                                <th class="text-right">Returned</th>
                                                 <th>UOM</th>
                                                 <th class="text-right">Unit Cost</th>
                                                 <th class="text-right">Total</th>
@@ -350,6 +371,107 @@
         </div>
     </div>
     <!-- End view modal -->
+
+    <!-- Return modal -->
+    <div id="return-modal"
+        class="hidden overflow-y-auto fixed inset-0 z-50 justify-center items-center w-full bg-black/50 backdrop-blur-sm">
+        <div class="relative p-4 w-full max-w-4xl">
+            <div class="relative bg-white rounded-xl shadow-lg border border-[var(--ft-line)] p-4">
+                <h3 id="returnLabel" class="text-base font-bold text-[var(--ft-ink)] mb-1">Return Items</h3>
+                <p class="text-xs text-gray-500 mb-3">Set how much is still unused, then how much is being returned now.
+                    Returned quantities go back to available stock.</p>
+
+                <form id="returnForm">
+                    @csrf
+                    <div class="ft-table-wrap" style="max-height: 60vh; overflow-y: auto;">
+                        <table class="ft-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="text-right">Issued</th>
+                                    <th class="text-right">Returned</th>
+                                    <th class="w-32">Unused</th>
+                                    <th class="w-32">Return now</th>
+                                </tr>
+                            </thead>
+                            <tbody id="returnTable"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-4 flex justify-end gap-2">
+                        <button type="button" class="ft-btn ft-btn-ghost" onclick="closeReturn()">Cancel</button>
+                        <button type="submit" id="returnSave" class="ft-btn ft-btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- End return modal -->
+
+    <script>
+        let returnIssuanceId = null;
+
+        function esc(text) {
+            return $('<div>').text(text ?? '').html();
+        }
+
+        function firearmLabel(asset) {
+            return asset ? `${asset.name} (SN: ${asset.serial || asset.asset_code})` : '';
+        }
+
+        function openReturn(id) {
+            $.get('/issuance/' + id, function(response) {
+                if (!response.success) return;
+
+                const data = response.data;
+                returnIssuanceId = data.id;
+                $('#returnLabel').text(`Return Items ${data.issuance_number}`);
+
+                $('#returnTable').html(data.details.map(function(item) {
+                    const outstanding = (item.quantity - item.return_qty).toFixed(2);
+
+                    return `
+                        <tr>
+                            <td>${esc(item.supply.name)}
+                                <div class="text-xs text-gray-500">${esc(firearmLabel(item.asset))}</div>
+                                <p class="text-xs text-gray-500">${item.supply.code}</p>
+                            </td>
+                            <td class="text-right tabular-nums">${item.quantity}</td>
+                            <td class="text-right tabular-nums">${item.return_qty}</td>
+                            <td><input type="number" class="ft-field" step="1" min="0" max="${outstanding}" required
+                                    name="lines[${item.id}][unused_qty]" value="${item.unused_qty}" aria-label="Unused"></td>
+                            <td><input type="number" class="ft-field" step="1" min="0" max="${outstanding}" required
+                                    name="lines[${item.id}][return_qty]" value="0" aria-label="Return now"></td>
+                        </tr>`;
+                }).join(''));
+
+                $('#return-modal').removeClass('hidden').addClass('flex');
+            });
+        }
+
+        function closeReturn() {
+            $('#return-modal').removeClass('flex').addClass('hidden');
+        }
+
+        $(document).on('submit', '#returnForm', function(e) {
+            e.preventDefault();
+            $('#returnSave').prop('disabled', true);
+
+            $.ajax({
+                url: `/issuance/${returnIssuanceId}/return`,
+                type: 'POST',
+                data: $(this).serialize(),
+                success: function(response) {
+                    alert(response.message);
+                    location.reload();
+                },
+                error: function(xhr) {
+                    $('#returnSave').prop('disabled', false);
+                    alert(xhr.responseJSON?.message ?? 'An unexpected error occurred.');
+                }
+            });
+        });
+    </script>
 
     <script>
         function clearModalFields() {
@@ -409,8 +531,13 @@
 
                             rows += `
                             <tr>
-                                <td class="align-middle font-semibold" style="color: var(--ft-ink);">${item.supply.name}</td>
+                                <td class="align-middle font-semibold" style="color: var(--ft-ink);">${esc(item.supply.name)}
+                                    <p class="text-xs text-gray-500">${item.supply.code}</p>
+                                    <div class="text-xs font-normal text-gray-500">${esc(firearmLabel(item.asset))}</div>
+                                </td>
                                 <td class="text-right tabular-nums align-middle" style="color: var(--ft-text);">${parseFloat(item.quantity).toFixed(2)}</td>
+                                <td class="text-right tabular-nums align-middle">${parseFloat(item.unused_qty).toFixed(2)}</td>
+                                <td class="text-right tabular-nums align-middle">${parseFloat(item.return_qty).toFixed(2)}</td>
                                 <td class="align-middle" style="color: var(--ft-muted);">${item.uom.name}</td>
                                 <td class="text-right tabular-nums align-middle" style="color: var(--ft-text);">${parseFloat(item.unit_cost).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                                 <td class="text-right tabular-nums align-middle" style="color: var(--ft-text);">${parseFloat(item.total_cost).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
@@ -420,7 +547,7 @@
 
                         rows += `
                         <tr style="background: var(--ft-mist);">
-                            <td colspan="4" class="text-right font-semibold align-middle" style="color: var(--ft-ink);">Grand Total</td>
+                            <td colspan="6" class="text-right font-semibold align-middle" style="color: var(--ft-ink);">Grand Total</td>
                             <td class="text-right tabular-nums font-semibold align-middle" style="color: var(--ft-ink);">${grandTotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                         </tr>
                         `;

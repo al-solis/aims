@@ -790,7 +790,8 @@
             // 6. NEW: Asset condition
             const conditionSeries = {!! json_encode($conditionData) !!};
             renderChart("#conditionChart", {
-                labels: {!! json_encode($conditionLabels) !!},
+                // labels: {!! json_encode($conditionLabels) !!},
+                labels: ['Excellent', 'Good', 'Fair', 'Poor'],
                 series: conditionSeries,
                 chart: {
                     type: 'donut',

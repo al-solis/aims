@@ -34,6 +34,11 @@ class supplies extends Model
         return $this->belongsTo(suppliescategory::class, 'category_id');
     }
 
+    public function isAmmo(): bool
+    {
+        return strtolower(trim($this->category->supplies_code ?? '')) === 'ammo';
+    }
+
     public function uom()
     {
         return $this->belongsTo(uom::class, 'uom_id');
