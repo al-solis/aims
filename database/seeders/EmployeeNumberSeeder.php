@@ -18,7 +18,7 @@ class EmployeeNumberSeeder extends Seeder
         numseq::updateOrCreate(
             ['name' => 'employee_number'],
             [
-                'current_number' => employee::max('employee_code'),
+                'current_number' => (int) employee::max(DB::raw('CAST(employee_code AS UNSIGNED)')),
                 'number_length' => 5,
                 'created_at' => now(),
                 'updated_at' => now(),
