@@ -74,19 +74,6 @@ return [
             ],
         ]
 
-        // Add future releases above this comment.
-        // Example:
-        // [
-        //     'version' => '1.0.1',
-        //     'release_date' => '2027-01-15',
-        //     'type' => 'Patch',
-        //     'title' => 'Maintenance Update',
-        //     'changes' => [
-        //         'Fixed employee record validation.',
-        //         'Improved system performance.',
-        //     ],
-        // ],
-
     ],
 
 ];

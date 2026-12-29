@@ -357,15 +357,18 @@ class EmployeeController extends Controller
                 ->where('created_by', Auth::id())
                 ->delete();
 
-        } catch (\Exception $e) {
-            if ($request->filled('employee_path')) {
-                Storage::disk('public')->delete($request->employee_path);
+        } catch (\Throwable $e) {          // ← replaces catch (\Exception $e)
+            report($e);
+
+            if ($photoPath) {
+                Storage::disk('public')->delete($photoPath);
             }
 
-            return back()->withErrors([
+            return back()->withInput()->withErrors([
                 'error' => 'Failed to save employee: ' . $e->getMessage()
             ]);
         }
+
         return redirect()
             ->route('employee.index')
             ->with('success', 'Employee created successfully.');
