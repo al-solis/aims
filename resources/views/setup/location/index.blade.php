@@ -427,7 +427,8 @@
                             </div>
                             <div class="grid gap-4 sm:grid-cols-1 md:grid-cols-3">
                                 <div class="md:col-span-2">
-                                    <label for="contact_number" class="ft-label">Contact Number</label>
+                                    <label for="contact_number" class="ft-label">Contact Number <span
+                                            class="text-red-600">*</span></label>
                                     <input type="tel" name="contact_number" id="contact_number" maxlength="20"
                                         class="ft-field" placeholder="e.g. 0917-123-4567 or (02) 8123-4567"
                                         oninput="this.value = this.value.replace(/[^0-9+\-() ]/g, '')"
@@ -554,7 +555,8 @@
                             </div>
                             <div class="grid gap-4 sm:grid-cols-1 md:grid-cols-3">
                                 <div class="md:col-span-2">
-                                    <label for="edit_contact_number" class="ft-label">Contact Number</label>
+                                    <label for="edit_contact_number" class="ft-label">Contact Number <span
+                                            class="text-red-600">*</span></label>
                                     <input type="tel" name="edit_contact_number" id="edit_contact_number"
                                         maxlength="20" class="ft-field"
                                         placeholder="e.g. 0917-123-4567 or (02) 8123-4567"

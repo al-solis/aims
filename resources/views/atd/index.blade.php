@@ -28,12 +28,6 @@
                     </div>
 
                     <div class="flex items-center gap-2">
-                        @if ($canCreate)
-                            <div class="flex justify-end">
-                                <button type="button" class="ft-btn ft-btn-primary" onclick="openAtdCharge()">New ATD</button>
-                            </div>
-                        @endif
-
                         <a href="{{ route('employee.index') }}" class="ft-btn ft-btn-ghost"
                             style="color: var(--ft-on-ink); background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -41,6 +35,13 @@
                             </svg>
                             Back
                         </a>
+
+                        @if ($canCreate)
+                            <div class="flex justify-end">
+                                <button type="button" class="ft-btn ft-btn-primary" onclick="openAtdCharge()">New
+                                    ATD</button>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -423,12 +424,12 @@
                     if (a.can_edit_items && canUpdate && i.asset_linked) {
                         actions.push(
                             `<button type="button" class="ft-btn ft-btn-ghost" onclick="adjustItem(${i.id})">Adjust</button>`
-                            );
+                        );
                     }
                     if (a.can_remove_items && canUpdate) {
                         actions.push(
                             `<button type="button" class="ft-btn ft-btn-ghost" onclick="removeItem(${i.id})">Remove</button>`
-                            );
+                        );
                     }
                     return `<tr>
                         <td>${esc(i.label)}</td>

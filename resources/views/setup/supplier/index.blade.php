@@ -149,7 +149,7 @@
                             <tr>
                                 <th scope="col" class="w-[180px]">Name</th>
                                 <th scope="col" class="w-[150px]">Contact Person</th>
-                                <th scope="col" class="w-[120px]">Number</th>
+                                <th scope="col" class="w-[120px]">Contact No.</th>
                                 <th scope="col" class="w-[180px]">Email</th>
                                 <th scope="col" class="w-[250px]">Address</th>
                                 <th scope="col" class="w-[100px]">Status</th>
@@ -288,8 +288,9 @@
 
                             <div class="sm:col-span-1">
                                 <label for="contact_number" class="ft-label">Telephone</label>
-                                <input type="tel" name="contact_number" id="contact_number" maxlength="20"
-                                    class="ft-field" placeholder="e.g. 09123456789">
+                                <input type="tel" name="contact_number" id="contact_number" class="ft-field"
+                                    placeholder="e.g. 0917-123-4567 or (02) 8123-4567"
+                                    oninput="this.value = this.value.replace(/[^0-9+\-() ]/g, '')">
                             </div>
 
                             <div class="sm:col-span-1">
@@ -374,8 +375,9 @@
 
                             <div class="sm:col-span-1">
                                 <label for="edit_contact_number" class="ft-label">Telephone</label>
-                                <input type="tel" name="edit_contact_number" id="edit_contact_number" maxlength="20"
-                                    class="ft-field" placeholder="e.g. 09123456789">
+                                <input type="tel" name="edit_contact_number" id="edit_contact_number"
+                                    class="ft-field" placeholder="e.g. 0917-123-4567 or (02) 8123-4567"
+                                    oninput="this.value = this.value.replace(/[^0-9+\-() ]/g, '')">
                             </div>
 
                             <div class="sm:col-span-1">

@@ -275,9 +275,10 @@
                                 </div>
                                 <div class="w-full">
                                     <label for="mobile" class="ft-label">Mobile No</label>
-                                    <input type="tel" name="mobile" id="mobile"
-                                        value="{{ old('mobile', $employee->mobile ?? '') }}" class="ft-field"
-                                        placeholder="e.g. 09xxxxxxxxx">
+                                    <input type="tel" name="mobile" id="mobile" placeholder="e.g. 09171234567"
+                                        maxlength="11" inputmode="numeric" pattern="09[0-9]{9}"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11)"
+                                        value="{{ old('mobile', $employee->mobile ?? '') }}" class="ft-field">
                                 </div>
                                 <div class="w-full">
                                     <label for="email" class="ft-label">Email</label>
@@ -316,7 +317,8 @@
                                     <label for="zip" class="ft-label">Zip Code</label>
                                     <input type="text" name="zip" id="zip"
                                         value="{{ old('zip', $employee->postal_code ?? '') }}" class="ft-field"
-                                        placeholder="e.g. 4103">
+                                        placeholder="e.g. 4103" maxlength="4" inputmode="numeric" pattern="[0-9]{4}"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4)">
                                 </div>
                             </div>
 
@@ -356,10 +358,12 @@
                                         class="ft-field" placeholder="e.g. Emergency Contact">
                                 </div>
                                 <div class="w-full">
-                                    <label for="e_no" class="ft-label">Emergency No.</label>
-                                    <input type="tel" name="e_no" id="e_no"
-                                        value="{{ old('e_no', $employee->emergency_phone ?? '') }}" class="ft-field"
-                                        placeholder="e.g. 09xxxxxxxxx">
+                                    <label for="emergency_no" class="ft-label">Emergency No.</label>
+                                    <input type="tel" name="emergency_no" id="emergency_no"
+                                        placeholder="e.g. 0917-123-4567 or (02) 8123-4567"
+                                        oninput="this.value = this.value.replace(/[^0-9+\-() ]/g, '')"
+                                        value="{{ old('emergency_no', $employee->emergency_phone ?? '') }}"
+                                        class="ft-field">
                                 </div>
                             </div>
                         </div>

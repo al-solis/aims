@@ -90,9 +90,13 @@ class CompanyInformationController extends Controller
             'province' => 'nullable|string|max:100',
             'postal_code' => 'nullable|string|max:10',
             'country' => 'required|string|max:100',
-
-            'telephone' => 'nullable|string|max:50',
-            'mobile' => 'nullable|string|max:50',
+            'telephone' => [
+                'nullable',
+                'string',
+                'max:20',
+                'regex:/^(\+63|0)[0-9\s\-()]{8,15}$|^\(0\d{1,2}\)[\s\-]?\d{3,4}[\s\-]?\d{4}$/',
+            ],
+            'mobile' => ['nullable', 'regex:/^09\d{9}$/'],
             'email' => 'nullable|email|max:255',
             'website' => 'nullable|url|max:255',
 

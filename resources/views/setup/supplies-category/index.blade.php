@@ -149,7 +149,7 @@
                             <tr>
                                 <th scope="col" class="w-[150px]">Name</th>
                                 <th scope="col" class="w-[200px]">Description</th>
-                                <th scope="col" class="w-[80px]">Supplies Code</th>
+                                <th scope="col" class="w-[80px]">Category Code</th>
                                 <th scope="col" class="w-[80px]">Status</th>
                                 <th scope="col" class="text-center w-[50px]">Actions</th>
                             </tr>
@@ -293,7 +293,7 @@
                                     placeholder="Category description"></textarea>
                             </div>
                             <div class="md:col-span-1">
-                                <label for="supplies_code" class="ft-label">Supplies Code <span
+                                <label for="supplies_code" class="ft-label">Category Code <span
                                         class="text-red-600">*</span></label>
                                 <input type="text" name="supplies_code" id="supplies_code" maxlength="10"
                                     class="ft-field" placeholder="e.g. SUP" required>
@@ -363,7 +363,7 @@
                                     placeholder="Supplies category description"></textarea>
                             </div>
                             <div class="sm:col-span-1">
-                                <label for="edit_supplies_code" class="ft-label">Supplies Code <span
+                                <label for="edit_supplies_code" class="ft-label">Category Code <span
                                         class="text-red-600">*</span></label>
                                 <input type="text" name="edit_supplies_code" id="edit_supplies_code" maxlength="10"
                                     class="ft-field" placeholder="e.g. SUP" required>

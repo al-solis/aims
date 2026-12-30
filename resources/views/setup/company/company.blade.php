@@ -165,11 +165,15 @@
                         <div>
                             <label class="ft-label">Telephone</label>
                             <input type="text" name="telephone" class="ft-field"
+                                placeholder="e.g. 0917-123-4567 or (02) 8123-4567"
+                                oninput="this.value = this.value.replace(/[^0-9+\-() ]/g, '')"
                                 value="{{ old('telephone', $company->telephone) }}">
                         </div>
                         <div>
                             <label class="ft-label">Mobile Number</label>
-                            <input type="text" name="mobile" class="ft-field"
+                            <input type="text" name="mobile" class="ft-field" placeholder="e.g. 09171234567"
+                                maxlength="11" inputmode="numeric" pattern="09[0-9]{9}"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11)"
                                 value="{{ old('mobile', $company->mobile) }}">
                         </div>
                         <div>
