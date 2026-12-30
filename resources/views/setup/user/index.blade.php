@@ -403,7 +403,7 @@
                                 <label for="edit_employee_code" class="ft-label">Employee Code <span
                                         class="text-red-600">*</span></label>
                                 <select id="edit_employee_code" name="edit_employee_code" class="ft-field select2"
-                                    required>
+                                    required disabled>
                                     <option>Select employee</option>
                                     @foreach ($employees as $employee)
                                         <option value="{{ $employee->employee_code }}">{{ $employee->employee_code }} —
@@ -534,7 +534,7 @@
 
             // Initialize focus observers
             focusFirstField('add-modal', 'employee_code');
-            focusFirstField('edit-modal', 'edit_employee_code');
+            focusFirstField('edit-modal', 'edit_email');
 
             // ---- DEBUG: confirm handler is attached ----
             // console.log('Employee select handler attached:', $('#employee_code').length > 0);

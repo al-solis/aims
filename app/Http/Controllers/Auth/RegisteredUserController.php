@@ -125,7 +125,8 @@ class RegisteredUserController extends Controller
         // Users query
         $users = User::query()
             ->with('userRole')
-            ->latest();
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id');
 
         // Search
         if ($search) {
@@ -148,7 +149,6 @@ class RegisteredUserController extends Controller
 
         // Pagination
         $users = $users
-            ->orderBy('updated_at', 'desc')
             ->paginate(config('app.paginate'))
             ->appends([
                 'search' => $search,
@@ -185,11 +185,11 @@ class RegisteredUserController extends Controller
             'edit_lname' => ['required', 'string', 'max:30'],
             'edit_fname' => ['required', 'string', 'max:30'],
             'edit_mname' => ['nullable', 'string', 'max:30'],
-            'edit_employee_code' => [
-                'required',
-                'string',
-                Rule::unique('users', 'employee_code')->ignore($user->id),
-            ],
+            // 'edit_employee_code' => [
+            //     'required',
+            //     'string',
+            //     Rule::unique('users', 'employee_code')->ignore($user->id),
+            // ],
             'edit_email' => [
                 'required',
                 'string',
@@ -209,10 +209,10 @@ class RegisteredUserController extends Controller
         ]);
 
         $data = [
-            'lname' => $data['edit_lname'],
-            'fname' => $data['edit_fname'],
-            'mname' => $data['edit_mname'],
-            'employee_code' => $data['edit_employee_code'],
+            // 'lname' => $data['edit_lname'],
+            // 'fname' => $data['edit_fname'],
+            // 'mname' => $data['edit_mname'],
+            // 'employee_code' => $data['edit_employee_code'],
             'email' => $data['edit_email'],
             'role_id' => $data['edit_role_id'],
             'is_active' => $data['edit_is_active'],

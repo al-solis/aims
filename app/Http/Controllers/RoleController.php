@@ -29,7 +29,7 @@ class RoleController extends Controller
 
         $roles = role::withCount('users')
             ->when($request->filled('searchname'), fn($q) => $q->where('name', 'like', '%' . $request->searchname . '%'))
-            ->orderBy('name')
+            ->orderBy('updated_at', 'desc')
             ->paginate(config('app.paginate', 15))
             ->withQueryString();
 
