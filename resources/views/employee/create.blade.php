@@ -197,11 +197,11 @@
                                         </div>
 
                                         <div>
-                                            <label for="date" class="ft-label">Date Hired <span
+                                            <label for="date_hired" class="ft-label">Date Hired <span
                                                     class="text-red-600">*</span></label>
-                                            <input type="date" name="date" id="date"
-                                                value="{{ old('date', $employee->hire_date ?? '') }}" class="ft-field"
-                                                placeholder="e.g. 04/08/1984" required>
+                                            <input type="date" name="date_hired" id="date_hired"
+                                                value="{{ old('date_hired', $employee->hire_date ?? '') }}"
+                                                class="ft-field" placeholder="e.g. 04/08/1984" required>
                                         </div>
 
                                         <div>
@@ -218,6 +218,7 @@
                                         <div>
                                             <label for="termination_date" class="ft-label">Separated Date</label>
                                             <input type="date" name="termination_date" id="termination_date"
+                                                min="{{ old('date', $employee->hire_date ?? '') }}"
                                                 value="{{ old('termination_date', $employee->termination_date ?? '') }}"
                                                 class="ft-field">
                                         </div>
@@ -270,9 +271,10 @@
 
                             <div class="grid gap-3 mb-4 sm:grid-cols-1 md:grid-cols-3">
                                 <div class="w-full">
-                                    <label for="bday" class="ft-label">Birthday</label>
-                                    <input type="date" name="bday" id="bday"
-                                        value="{{ old('bday', $employee->date_of_birth ?? '') }}" class="ft-field"
+                                    <label for="birth_date" class="ft-label">Birthday</label>
+                                    <input type="date" name="birth_date" id="birth_date"
+                                        value="{{ old('birth_date', $employee->date_of_birth ?? '') }}" class="ft-field"
+                                        max="{{ min(now()->toDateString(), old('date_hired', $employee->hire_date ?? now()->toDateString())) }}"
                                         placeholder="e.g. mm/dd/yyyy">
                                 </div>
                                 <div class="w-full">
@@ -431,37 +433,39 @@
                             <div class="grid gap-3 mb-2 sm:grid-cols-1 md:grid-cols-2">
                                 <div class="w-full">
                                     <label for="monthly_salary" class="ft-label">Monthly Salary</label>
-                                    <input type="number" name="monthly_salary" id="monthly_salary"
+                                    <input type="number" name="monthly_salary" id="monthly_salary" min="0"
+                                        step="0.01"
                                         value="{{ old('monthly_salary', $employee->monthly_salary ?? '') }}"
                                         class="ft-field" placeholder="e.g. 50000">
                                 </div>
 
                                 <div class="w-full">
                                     <label for="daily_rate" class="ft-label">Daily Rate</label>
-                                    <input type="number" name="daily_rate" id="daily_rate"
-                                        value="{{ old('daily_rate', $employee->daily_rate ?? '') }}" class="ft-field"
-                                        placeholder="e.g. 2000">
+                                    <input type="number" name="daily_rate" id="daily_rate" min="0"
+                                        step="0.01" value="{{ old('daily_rate', $employee->daily_rate ?? '') }}"
+                                        class="ft-field" placeholder="e.g. 2000">
                                 </div>
 
                                 <div class="w-full">
                                     <label for="sss_rate" class="ft-label">SSS Rate</label>
-                                    <input type="number" name="sss_rate" id="sss_rate"
+                                    <input type="number" name="sss_rate" id="sss_rate" min="0" step="0.01"
                                         value="{{ old('sss_rate', $employee->sss_rate ?? '') }}" class="ft-field"
                                         placeholder="e.g. 500">
                                 </div>
 
                                 <div class="w-full">
                                     <label for="philhealth_rate" class="ft-label">PhilHealth Rate</label>
-                                    <input type="number" name="philhealth_rate" id="philhealth_rate"
+                                    <input type="number" name="philhealth_rate" id="philhealth_rate" min="0"
+                                        step="0.01"
                                         value="{{ old('philhealth_rate', $employee->philhealth_rate ?? '') }}"
                                         class="ft-field" placeholder="e.g. 250">
                                 </div>
 
                                 <div class="w-full">
                                     <label for="pagibig_rate" class="ft-label">PAGIBIG Rate</label>
-                                    <input type="number" name="pagibig_rate" id="pagibig_rate"
-                                        value="{{ old('pagibig_rate', $employee->pagibig_rate ?? '') }}" class="ft-field"
-                                        placeholder="e.g. 250">
+                                    <input type="number" name="pagibig_rate" id="pagibig_rate" min="0"
+                                        step="0.01" value="{{ old('pagibig_rate', $employee->pagibig_rate ?? '') }}"
+                                        class="ft-field" placeholder="e.g. 250">
                                 </div>
                             </div>
 
@@ -1324,6 +1328,20 @@
                 if (!companyName || !positionHeld) {
                     alert('Company Name and Position Held are required.');
                     return;
+                }
+
+                if (endDate) {
+                    if (!startDate) {
+                        alert('Start Date is required when End Date is provided.');
+                        return;
+                    }
+                }
+
+                if (endDate && startDate) {
+                    if (endDate < startDate) {
+                        alert('End Date should not be less than Start Date.');
+                        return;
+                    }
                 }
 
                 if (recordId) {
