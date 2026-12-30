@@ -239,7 +239,7 @@ class EmployeeController extends Controller
         $this->authorizeEmployee('create');
 
         $request->validate([
-            'idno' => ['required', 'regex:/^[0-9]{4,10}$/', 'unique:employees,employee_code'],
+            'idno' => ['required', 'regex:/^[0-9]{4,10}$/', Rule::unique('employees', 'employee_code'),],
             'fname' => 'required|string|max:50',
             'mname' => 'nullable|string|max:50',
             'lname' => 'required|string|max:50',
@@ -389,7 +389,7 @@ class EmployeeController extends Controller
         $this->authorizeEmployee('update');
 
         $request->validate([
-            'idno' => ['required', 'regex:/^[0-9]{4,10}$/', 'exists:employees,employee_code'],
+            'idno' => ['required', 'regex:/^[0-9]{4,10}$/', Rule::unique('employees', 'idno')->ignore($employee->id)],
             'fname' => 'required|string|max:50',
             'mname' => 'nullable|string|max:50',
             'lname' => 'required|string|max:50',

@@ -144,7 +144,9 @@
                             <h3 class="ft-section-title">Basic Information</h3>
 
                             <div class="grid gap-4 sm:grid-cols-3 mb-4">
-                                <input type="hidden" id="id" name="id"
+                                <input type="hidden" id="id" name="id" maxlength="10" inputmode="numeric"
+                                    pattern="[0-9]{4,10}"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
                                     value="{{ old('id', $employee->id ?? '') }}">
 
                                 <input type="hidden" name="employee_path" id="employee_path"
