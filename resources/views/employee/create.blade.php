@@ -282,7 +282,7 @@
                                 </div>
                                 <div class="w-full">
                                     <label for="email" class="ft-label">Email</label>
-                                    <input type="email" name="email" id="email"
+                                    <input type="email" name="email" id="email" maxlength="35"
                                         value="{{ old('email', $employee->email ?? '') }}" class="ft-field"
                                         placeholder="e.g. juandelacruz@yahoo.com">
                                 </div>

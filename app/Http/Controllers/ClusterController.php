@@ -47,7 +47,7 @@ class ClusterController extends Controller
             $query = $query->where('is_active', $status);
         }
 
-        $clusters = $query->orderBy('name', 'asc')->paginate(config('app.paginate'));
+        $clusters = $query->orderBy('updated_at', 'desc')->paginate(config('app.paginate'));
 
         return view(
             'setup.cluster.index',

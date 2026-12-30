@@ -295,7 +295,7 @@
 
                             <div class="sm:col-span-1">
                                 <label for="contact_email" class="ft-label">Email</label>
-                                <input type="email" name="contact_email" id="contact_email" maxlength="50"
+                                <input type="email" name="contact_email" id="contact_email" maxlength="35"
                                     pattern="[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"
                                     title="Enter a valid email address, e.g. juandelacruz@yahoo.com" class="ft-field"
                                     placeholder="e.g. juandelacruz@yahoo.com">
@@ -382,7 +382,7 @@
 
                             <div class="sm:col-span-1">
                                 <label for="edit_contact_email" class="ft-label">Email</label>
-                                <input type="email" name="edit_contact_email" id="edit_contact_email" maxlength="50"
+                                <input type="email" name="edit_contact_email" id="edit_contact_email" maxlength="35"
                                     pattern="[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"
                                     title="Enter a valid email address, e.g. juandelacruz@yahoo.com" class="ft-field"
                                     placeholder="e.g. juandelacruz@yahoo.com">

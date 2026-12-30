@@ -47,7 +47,9 @@ class DocumentTypeController extends Controller
             $query = $query->orderBy('name', 'asc')->where('is_active', $status);
         }
 
-        $docTypes = $query->paginate(config('app.paginate'));
+        $docTypes = $query
+            ->orderBy('updated_at', 'desc')
+            ->paginate(config('app.paginate'));
 
         return view('setup.doctype.index', compact(
             'docTypes',

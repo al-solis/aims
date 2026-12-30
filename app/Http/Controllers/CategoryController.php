@@ -53,7 +53,7 @@ class CategoryController extends Controller
             $query = $query->where('is_active', $status);
         }
 
-        $categories = $query->orderBy('name', 'asc')->paginate(config('app.paginate'));
+        $categories = $query->orderBy('updated_at', 'desc')->paginate(config('app.paginate'));
 
         return view('setup.category.index', compact(
             'categories',

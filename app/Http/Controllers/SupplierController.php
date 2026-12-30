@@ -55,7 +55,7 @@ class SupplierController extends Controller
         }
 
         $suppliers = $query
-            ->orderBy('created_at', 'desc')
+            ->orderBy('updated_at', 'desc')
             ->paginate(config('app.paginate'));
 
         return view('setup.supplier.index', compact(
@@ -96,8 +96,9 @@ class SupplierController extends Controller
                 'string',
                 'max:20',
                 'regex:/^(\+63|0)[0-9\s\-()]{8,15}$|^\(0\d{1,2}\)[\s\-]?\d{3,4}[\s\-]?\d{4}$/',
+                Rule::unique('suppliers', 'contact_number')
             ],
-            'email' => 'nullable|string|email|max:50',
+            'contact_email' => ['nullable', 'email', 'max:35', Rule::unique('suppliers', 'email')],
         ]);
 
         Supplier::create([
@@ -146,8 +147,9 @@ class SupplierController extends Controller
                 'string',
                 'max:20',
                 'regex:/^(\+63|0)[0-9\s\-()]{8,15}$|^\(0\d{1,2}\)[\s\-]?\d{3,4}[\s\-]?\d{4}$/',
+                Rule::unique('suppliers', 'contact_number')->ignore($supplier->id),
             ],
-            'edit_contact_email' => 'nullable|string|email|max:50',
+            'edit_contact_email' => ['nullable', 'email', 'max:35', Rule::unique('suppliers', 'email')->ignore($supplier->id)],
             'edit_address' => 'nullable|string|max:255',
             'edit_status' => [
                 'required',

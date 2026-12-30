@@ -50,7 +50,7 @@ class SuppliesCategoryController extends Controller
         }
 
         $categories = $query->withCount('supplies')
-            ->orderBy('name', 'asc')
+            ->orderBy('updated_at', 'desc')
             ->paginate(config('app.paginate'));
 
         return view('setup.supplies-category.index', compact(
