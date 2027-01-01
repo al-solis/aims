@@ -14,4 +14,9 @@ class setting extends Model
         'created_by',
         'updated_by',
     ];
+
+    public static function maintenance(): bool
+    {
+        return static::where('key', 'maintenance')->value('value') === '1';
+    }
 }

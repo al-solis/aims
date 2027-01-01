@@ -25,4 +25,17 @@ class SettingController extends Controller
 
         return redirect()->route('asset-licenses.index')->with('success', 'Settings updated successfully.');
     }
+
+    public function toggleMaintenance(Request $request)
+    {
+        $request->validate(['enabled' => 'required|boolean']);
+
+        $setting = setting::firstOrNew(['key' => 'maintenance']);
+        $setting->value = $request->boolean('enabled') ? '1' : '0';
+        $setting->created_by ??= Auth::id();
+        $setting->updated_by = Auth::id();
+        $setting->save();
+
+        return back()->with('success', 'Maintenance mode updated.');
+    }
 }

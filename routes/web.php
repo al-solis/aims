@@ -52,6 +52,7 @@ use App\Http\Controllers\MemorandumReceiptController;
 use App\Http\Controllers\GatePassController;
 use App\Http\Controllers\GatePassSettingController;
 use App\Http\Controllers\JobOrderSettingController;
+use App\Models\setting;
 
 Route::get('/', function () {
     return view('welcome');
@@ -302,6 +303,17 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
+    Route::post('/admin/maintenance', [SettingController::class, 'toggleMaintenance'])
+        ->middleware(['auth', '1'])
+        ->name('maintenance.toggle');
+
+    Route::post('/admin/maintenance', function (Request $request) {
+        setting::updateOrCreate(
+            ['key' => 'maintenance'],
+            ['value' => $request->boolean('enabled') ? '1' : '0']
+        );
+        return back();
+    })->middleware(['auth', '1'])->name('maintenance.toggle');
 
     Route::resource('clearance', ClearanceHeaderController::class)->except(['destroy']);
 
