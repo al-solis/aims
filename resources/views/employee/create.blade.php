@@ -239,8 +239,9 @@
                                             <label for="gender" class="ft-label">Gender <span
                                                     class="text-red-600">*</span></label>
                                             <select id="gender" name="gender" class="ft-field" required>
-                                                <option value="1" @selected(old('gender', $employee->gender ?? 1) == 1)>Male</option>
-                                                <option value="2" @selected(old('gender', $employee->gender ?? 2) == 2)>Female</option>
+                                                <option value="">Select Gender</option>
+                                                <option value="1" @selected(old('gender', $employee->gender ?? '') == 1)>Male</option>
+                                                <option value="2" @selected(old('gender', $employee->gender ?? '') == 2)>Female</option>
                                             </select>
                                         </div>
 
@@ -248,10 +249,11 @@
                                             <label for="marital_status" class="ft-label">Marital Status <span
                                                     class="text-red-600">*</span></label>
                                             <select id="marital_status" name="marital_status" class="ft-field" required>
-                                                <option value="1" @selected(old('marital_status', $employee->marital_status ?? 1) == 1)>Single</option>
-                                                <option value="2" @selected(old('marital_status', $employee->marital_status ?? 2) == 2)>Married</option>
-                                                <option value="3" @selected(old('marital_status', $employee->marital_status ?? 3) == 3)>Widowed</option>
-                                                <option value="4" @selected(old('marital_status', $employee->marital_status ?? 3) == 4)>Single Parent</option>
+                                                <option value="">Select Marital Status</option>
+                                                <option value="1" @selected(old('marital_status', $employee->marital_status ?? '') == 1)>Single</option>
+                                                <option value="2" @selected(old('marital_status', $employee->marital_status ?? '') == 2)>Married</option>
+                                                <option value="3" @selected(old('marital_status', $employee->marital_status ?? '') == 3)>Widowed</option>
+                                                <option value="4" @selected(old('marital_status', $employee->marital_status ?? '') == 4)>Single Parent</option>
                                             </select>
                                         </div>
                                     </div>
@@ -394,8 +396,9 @@
 
                             <div class="grid gap-3 mb-3 sm:grid-cols-1 md:grid-cols-2">
                                 <div class="w-full">
-                                    <label for="position_id" class="ft-label">Position</label>
-                                    <select name="position_id" id="position_id" class="ft-field">
+                                    <label for="position_id" class="ft-label">Position <span
+                                            class="text-red-600">*</span></label>
+                                    <select name="position_id" id="position_id" class="ft-field" required>
                                         <option selected="" value="">Select Position</option>
                                         @foreach ($positions as $position)
                                             <option value="{{ $position->id }}"
@@ -406,9 +409,10 @@
                                 </div>
 
                                 <div class="w-full">
-                                    <label for="department_id" class="ft-label">Department</label>
-                                    <select name="department_id" id="department_id" class="ft-field">
-                                        <option selected="" value="">Select Depatment</option>
+                                    <label for="department_id" class="ft-label">Department <span
+                                            class="text-red-600">*</span></label>
+                                    <select name="department_id" id="department_id" class="ft-field" required>
+                                        <option selected="" value="">Select Department</option>
                                         @foreach ($departments as $department)
                                             <option value="{{ $department->id }}"
                                                 {{ old('department_id', $employee->department_id ?? '') == $department->id ? 'selected' : '' }}>
@@ -433,10 +437,11 @@
                                     <label for="employment_type" class="ft-label">Employment Type <span
                                             class="text-red-600">*</span></label>
                                     <select id="employment_type" name="employment_type" class="ft-field" required>
-                                        <option value="1" @selected(old('employment_type', $employee->employment_type ?? 1) == 1)>Regular</option>
-                                        <option value="2" @selected(old('employment_type', $employee->employment_type ?? 1) == 2)>Contractual</option>
-                                        <option value="3" @selected(old('employment_type', $employee->employment_type ?? 1) == 3)>Probationary</option>
-                                        <option value="4" @selected(old('employment_type', $employee->employment_type ?? 1) == 4)>Project Based</option>
+                                        <option value="">Select Employment Type</option>
+                                        <option value="1" @selected(old('employment_type', $employee->employment_type ?? '') == 1)>Regular</option>
+                                        <option value="2" @selected(old('employment_type', $employee->employment_type ?? '') == 2)>Contractual</option>
+                                        <option value="3" @selected(old('employment_type', $employee->employment_type ?? '') == 3)>Probationary</option>
+                                        <option value="4" @selected(old('employment_type', $employee->employment_type ?? '') == 4)>Project Based</option>
                                     </select>
                                 </div>
 
