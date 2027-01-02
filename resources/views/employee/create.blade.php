@@ -47,6 +47,16 @@
             border-color: var(--ft-danger-solid);
         }
 
+        .ft-field-error {
+            color: var(--ft-danger-solid);
+            font-size: .75rem;
+            margin-top: .25rem;
+        }
+
+        .ft-tab.has-error {
+            color: var(--ft-danger-solid);
+        }
+
         .emp-photo {
             border: 1px solid var(--ft-border);
         }
@@ -84,7 +94,8 @@
             <div class="ft-body">
                 <form method="POST"
                     action="{{ $employee ? route('employee.update', $employee->id) : route('employee.store') }}"
-                    enctype="multipart/form-data" id="employeeForm">
+                    enctype="multipart/form-data" id="employeeForm" novalidate
+                    @if ($errors->any()) data-unsaved @endif>
                     @csrf
                     @if ($employee)
                         @method('PUT')
@@ -160,11 +171,12 @@
                                             class="emp-photo inline-block size-32 rounded-lg cursor-pointer hover:opacity-80 transition-opacity duration-200"
                                             src="{{ $employee && $employee->photo_path ? asset('storage/' . $employee->photo_path) : asset('storage/default/employee.jpg') }}"
                                             alt="Employee photo" title="Click to upload photo">
-                                        <input type="file" id="photoInput" name="photo" accept="image/*"
-                                            class="hidden">
+                                        <input type="file" id="photoInput" name="photo"
+                                            accept="image/jpeg,image/png,image/gif,image/webp" class="hidden">
                                     </div>
-                                    <p class="text-xs text-gray-500 mt-1">Click on the image to upload a photo (Max: 2MB)
+                                    <p class="text-xs text-gray-500 mt-1">Click on the image to upload a photo (Max: 3MB)
                                     </p>
+                                    <p id="photo-error" class="ft-field-error hidden" role="alert"></p>
 
                                     <div>
                                         {{-- <label for="rehirable" class="ft-label">Rehirable</label> --}}
@@ -187,9 +199,9 @@
                                                     class="text-red-600">*</span></label>
                                             <input type="text" name="idno" id="idno"
                                                 value="{{ old('idno', $employee->employee_code ?? $employeeNumber) }}"
-                                                class="ft-field" minlength="4" maxlength="10" inputmode="numeric"
-                                                pattern="[0-9]+"
+                                                class="ft-field" maxlength="10" inputmode="numeric" pattern="[0-9]+"
                                                 oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)"
+                                                onkeydown="if (event.key === ' ') event.preventDefault()"
                                                 placeholder="e.g. 3780" required>
                                             <small id="id-feedback" class="text-red-500 text-xs mb-1 hidden">
                                                 ID number already exists in another record.
@@ -656,7 +668,7 @@
                                         <div class="w-full">
                                             <label for="policy_coverage" class="ft-label">Policy Coverage</label>
                                             <input type="number" name="policy_coverage" id="policy_coverage"
-                                                class="ft-field"
+                                                class="ft-field" min="0" step="0.01"
                                                 value="{{ old('policy_coverage', $employee->policy_coverage ?? '') }}"
                                                 placeholder="e.g. 250000">
                                         </div>
@@ -894,21 +906,35 @@
                 fileInput.click();
             });
 
+            const photoError = document.getElementById('photo-error');
+            let previousPhotoSrc = imgPreview.src;
+
+            function showPhotoError(message) {
+                photoError.textContent = message;
+                photoError.classList.remove('hidden');
+                fileInput.value = '';
+                showToast(message, 'error');
+            }
+
             fileInput.addEventListener('change', function() {
                 if (fileInput.files && fileInput.files[0]) {
-                    const maxSize = 2 * 1024 * 1024;
-                    if (fileInput.files[0].size > maxSize) {
-                        alert('File size exceeds 2MB limit. Please choose a smaller file.');
-                        fileInput.value = '';
+                    const file = fileInput.files[0];
+                    const maxSize = 3 * 1024 * 1024;
+                    photoError.classList.add('hidden');
+
+                    const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                    if (!validTypes.includes(file.type)) {
+                        showPhotoError('Please select a valid image file (JPEG, PNG, GIF, WEBP).');
                         return;
                     }
 
-                    const validTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/gif', 'image/webp'];
-                    if (!validTypes.includes(fileInput.files[0].type)) {
-                        alert('Please select a valid image file (JPEG, PNG, JPG, GIF, WEBP).');
-                        fileInput.value = '';
+                    if (file.size > maxSize) {
+                        const sizeMb = (file.size / 1024 / 1024).toFixed(2);
+                        showPhotoError(`Image is ${sizeMb}MB. It exceeds the 3MB limit.`);
                         return;
                     }
+
+                    previousPhotoSrc = imgPreview.src;
 
                     const reader = new FileReader();
                     reader.onload = function(e) {
@@ -930,9 +956,20 @@
 
                 fetch('{{ route('employee.uploadImage') }}', {
                         method: 'POST',
+                        headers: {
+                            'Accept': 'application/json'
+                        },
                         body: formData
                     })
-                    .then(response => response.json())
+                    .then(async response => {
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok) {
+                            throw new Error(response.status === 413 ?
+                                'Image exceeds the 3MB limit.' :
+                                data.errors?.photo?.[0] || data.message || 'Upload failed.');
+                        }
+                        return data;
+                    })
                     .then(data => {
                         imgPreview.classList.remove('opacity-50');
 
@@ -960,19 +997,113 @@
                     .catch(err => {
                         console.error('Upload error:', err);
                         imgPreview.classList.remove('opacity-50');
-                        imgPreview.src = "{{ asset('storage/default/employee.jpg') }}";
+                        imgPreview.src = previousPhotoSrc;
                         imgPreview.title = 'Upload failed. Click to try again.';
-                        fileInput.value = '';
-                        alert('Error uploading image: ' + err.message);
+                        showPhotoError(err.message);
                     });
             }
 
-            document.getElementById('employeeForm').addEventListener('submit', function() {
+            // ========== VALIDATION ACROSS TABS ==========
+            const form = document.getElementById('employeeForm');
+
+            // Only named fields are saved with the employee record
+            const savedFields = () => Array.from(form.elements)
+                .filter(el => el.name && el.type !== 'hidden' && el.willValidate);
+
+            const tabButtonFor = field => {
+                const panel = field.closest('[role="tabpanel"]');
+                return panel ? document.querySelector(`[data-tabs-target="#${panel.id}"]`) : null;
+            };
+
+            function clearError(field) {
+                field.classList.remove('is-invalid');
+                field.parentElement.querySelector('.js-error')?.remove();
+
+                const panel = field.closest('[role="tabpanel"]');
+                if (panel && !panel.querySelector('.js-error')) {
+                    tabButtonFor(field)?.classList.remove('has-error');
+                }
+            }
+
+            function markError(field, message) {
+                clearError(field);
+                field.classList.add('is-invalid');
+
+                const note = document.createElement('p');
+                note.className = 'ft-field-error js-error';
+                note.textContent = message;
+                field.parentElement.appendChild(note);
+
+                tabButtonFor(field)?.classList.add('has-error');
+            }
+
+            function goToField(field) {
+                tabButtonFor(field)?.click(); // open the tab first, hidden fields cannot be focused
+                setTimeout(() => {
+                    field.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                    field.focus({
+                        preventScroll: true
+                    });
+                }, 50);
+            }
+
+            function errorMessage(field) {
+                if (field.required && !field.value.trim()) return 'This field is required.';
+                if (field.name === 'idno' && !/^[0-9]{1,10}$/.test(field.value)) {
+                    return 'ID No must be digits only (up to 10), with no spaces.';
+                }
+                if (field.name === 'idno' && Number(field.value) === 0) {
+                    return 'ID No must be greater than zero.';
+                }
+                return field.validity.valid ? '' : field.validationMessage;
+            }
+
+            form.addEventListener('submit', function(e) {
+                let firstInvalid = null;
+
+                savedFields().forEach(field => {
+                    clearError(field);
+                    const message = errorMessage(field);
+                    if (message) {
+                        markError(field, message);
+                        firstInvalid = firstInvalid || field;
+                    }
+                });
+
+                if (firstInvalid) {
+                    e.preventDefault();
+                    goToField(firstInvalid);
+                    return;
+                }
+
                 isSubmitting = true;
             });
 
+            ['input', 'change'].forEach(type => form.addEventListener(type, e => {
+                if (e.target.name && e.target.parentElement.querySelector('.js-error')) {
+                    clearError(e.target);
+                }
+            }));
+
+            // Errors returned by Laravel (e.g. duplicate email) also open the right tab
+            const serverErrors = @json($errors->getMessages());
+            // Wait for the tabs script to finish initialising
+            window.addEventListener('load', () => {
+                let first = null;
+                savedFields().forEach(field => {
+                    if (serverErrors[field.name]) {
+                        markError(field, serverErrors[field.name][0]);
+                        first = first || field;
+                    }
+                });
+                if (first) goToField(first);
+            });
+
             // Handle page unload (user leaves without saving)
-            window.addEventListener('beforeunload', function(e) {
+            window.addEventListener('pagehide', function() { // runs only once the page really leaves
                 if (uploadedTempPhoto && !isSubmitting) {
                     cleanupTempFile(uploadedTempPhoto.path);
                 }
@@ -983,22 +1114,6 @@
                 if (uploadedTempPhoto) {
                     cleanupTempFile(uploadedTempPhoto.path);
                     uploadedTempPhoto = null;
-                }
-            });
-
-            // Handle back button click
-            document.getElementById('closeButton').addEventListener('click', function(e) {
-                if (uploadedTempPhoto) {
-                    e.preventDefault(); // Prevent immediate navigation
-
-                    // Clean up temp file first, then navigate
-                    cleanupTempFile(uploadedTempPhoto.path);
-                    uploadedTempPhoto = null;
-
-                    // Navigate after cleanup
-                    setTimeout(() => {
-                        window.location.href = this.href;
-                    }, 100);
                 }
             });
 
@@ -1177,7 +1292,7 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
                     },
                     body: JSON.stringify({
                         idno: idno,
@@ -1187,6 +1302,8 @@
                 .then(res => res.json())
                 .then(data => {
                     const idnoInput = document.getElementById('idno');
+                    // Show the value exactly as it will be saved
+                    if (data.padded) idnoInput.value = data.padded;
                     if (data.exists) {
                         idnoInput.classList.add('is-invalid');
                         feedback.classList.remove('hidden');

@@ -39,6 +39,49 @@ class EmployeeController extends Controller
         );
     }
 
+    /** Zero-pads the ID No using the employee number sequence length. */
+    private function padIdNo(string $idno): string
+    {
+        $length = (int) numseq::where('name', 'employee_number')->value('number_length');
+
+        return str_pad((string) (int) $idno, $length, '0', STR_PAD_LEFT);
+    }
+
+    /** Compares by integer value, so 12, 00012 and 000012 are the same ID No. */
+    private function idNoExists(string $idno, $ignoreId = null): bool
+    {
+        $number = (int) $idno;
+
+        return Employee::where('employee_code', 'like', '%' . $number)
+            ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+            ->pluck('employee_code')
+            ->contains(fn($code) => ctype_digit((string) $code) && (int) $code === $number);
+    }
+
+    private function idNoRules($ignoreId = null): array
+    {
+        return [
+            'bail',
+            'required',
+            'regex:/^[0-9]{1,10}$/',
+            function ($attribute, $value, $fail) use ($ignoreId) {
+                if ((int) $value === 0) {
+                    $fail('ID No must be greater than zero.');
+                } elseif ($this->idNoExists($value, $ignoreId)) {
+                    $fail('ID number already exists in another record.');
+                }
+            },
+        ];
+    }
+
+    private function employeeMessages(): array
+    {
+        return [
+            'idno.required' => 'ID No is required.',
+            'idno.regex' => 'ID No must be digits only (up to 10), with no spaces.',
+        ];
+    }
+
     public function index(Request $request)
     {
         $this->authorizeEmployee('read');
@@ -239,11 +282,11 @@ class EmployeeController extends Controller
         $this->authorizeEmployee('create');
 
         $request->validate([
-            'idno' => ['required', 'regex:/^[0-9]{4,10}$/', Rule::unique('employees', 'employee_code'),],
+            'idno' => $this->idNoRules(),
             'fname' => 'required|string|max:50',
             'mname' => 'nullable|string|max:50',
             'lname' => 'required|string|max:50',
-            'date_hired' => 'nullable|date',
+            'date_hired' => 'required|date',
             'rehirable' => 'nullable|boolean',
             'termination_date' => 'nullable|date|after:date_hired',
             'gender' => 'required|integer|in:1,2',
@@ -257,9 +300,9 @@ class EmployeeController extends Controller
                 'regex:/^09\d{9}$/',
                 Rule::unique('employees', 'mobile'),
             ],
-            'position_id' => 'nullable|exists:positions,id',
-            'location_id' => 'nullable|exists:locations,id',
-            'department_id' => 'nullable|exists:departments,id',
+            'position_id' => ['required', 'exists:positions,id'],
+            'location_id' => ['nullable', 'exists:locations,id'],
+            'department_id' => ['required', 'exists:departments,id'],
             'employment_type' => 'required|integer|in:1,2,3,4',
             'monthly_salary' => 'nullable|numeric|min:0',
             'daily_rate' => 'nullable|numeric|min:0',
@@ -268,7 +311,7 @@ class EmployeeController extends Controller
             'pagibig_rate' => 'nullable|numeric|min:0',
             'policy_name' => 'nullable|string|max:255',
             'policy_no' => 'nullable|string|max:50',
-            'address' => 'nullable|string|max:255',
+            'address' => 'required|string|max:255',
             'city' => 'nullable|string|max:50',
             'state' => 'nullable|string|max:50',
             'country' => 'nullable|string|max:50',
@@ -292,8 +335,9 @@ class EmployeeController extends Controller
             'linked_in' => 'nullable|string|max:3000',
             'twitter' => 'nullable|string|max:3000',
             'instagram' => 'nullable|string|max:3000',
-        ]);
+        ], $this->employeeMessages());
 
+        $idno = $this->padIdNo($request->idno);
         $photoPath = null;
 
         try {
@@ -316,7 +360,7 @@ class EmployeeController extends Controller
             }
 
             Employee::create([
-                'employee_code' => $request->idno,
+                'employee_code' => $idno,
                 'rehirable' => $request->boolean('rehirable'),
                 'first_name' => $request->fname,
                 'middle_name' => $request->mname,
@@ -365,7 +409,7 @@ class EmployeeController extends Controller
 
             DB::table('unused_sequences')
                 ->where('name', 'employee_number')
-                ->where('control_number', $request->idno)
+                ->where('control_number', $idno)
                 ->where('created_by', Auth::id())
                 ->delete();
 
@@ -391,11 +435,11 @@ class EmployeeController extends Controller
         $this->authorizeEmployee('update');
 
         $request->validate([
-            'idno' => ['required', 'regex:/^[0-9]{4,10}$/', Rule::unique('employees', 'employee_code')->ignore($employee->id)],
+            'idno' => $this->idNoRules($employee->id),
             'fname' => 'required|string|max:50',
             'mname' => 'nullable|string|max:50',
             'lname' => 'required|string|max:50',
-            'date_hired' => 'nullable|date',
+            'date_hired' => 'required|date',
             'rehirable' => 'nullable|boolean',
             'termination_date' => 'nullable|date|after:date_hired',
             'gender' => 'required|integer|in:1,2',
@@ -414,9 +458,9 @@ class EmployeeController extends Controller
                 'max:11',
                 Rule::unique('employees', 'mobile')->ignore($employee->id),
             ],
-            'position_id' => 'nullable|exists:positions,id',
-            'department_id' => 'nullable|exists:departments,id',
-            'location_id' => 'nullable|exists:locations,id',
+            'position_id' => ['required', 'exists:positions,id'],
+            'department_id' => ['required', 'exists:departments,id'],
+            'location_id' => ['nullable', 'exists:locations,id'],
             'employment_type' => 'required|integer|in:1,2,3,4',
             'monthly_salary' => 'nullable|numeric|min:0',
             'daily_rate' => 'nullable|numeric|min:0',
@@ -425,7 +469,7 @@ class EmployeeController extends Controller
             'pagibig_rate' => 'nullable|numeric|min:0',
             'policy_name' => 'nullable|string|max:255',
             'policy_no' => 'nullable|string|max:50',
-            'address' => 'nullable|string|max:255',
+            'address' => 'required|string|max:255',
             'city' => 'nullable|string|max:50',
             'state' => 'nullable|string|max:50',
             'country' => 'nullable|string|max:50',
@@ -449,8 +493,9 @@ class EmployeeController extends Controller
             'linked_in' => 'nullable|string|max:3000',
             'twitter' => 'nullable|string|max:3000',
             'instagram' => 'nullable|string|max:3000',
-        ]);
+        ], $this->employeeMessages());
 
+        $idno = $this->padIdNo($request->idno);
         $photoPath = $employee->photo_path;
 
         try {
@@ -480,7 +525,7 @@ class EmployeeController extends Controller
             }
 
             $employee->update([
-                'employee_code' => $request->idno,
+                'employee_code' => $idno,
                 'rehirable' => $request->boolean('rehirable'),
                 'first_name' => $request->fname,
                 'middle_name' => $request->mname,
@@ -527,15 +572,11 @@ class EmployeeController extends Controller
                 'updated_by' => Auth::id(),
             ]);
 
-        } catch (\Exception $e) {
-            if ($request->filled('employee_path')) {
-                $employee->update([
-                    'photo_path' => $employee->photo_path,
-                ]);
-                Storage::disk('public')->delete($request->employee_path);
-            }
-            $employee->update([
-                'photo_path' => $employee->photo_path,
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withInput()->withErrors([
+                'error' => 'Failed to update employee. Please try again.'
             ]);
         }
         return redirect()
@@ -545,22 +586,33 @@ class EmployeeController extends Controller
 
     public function uploadImage(Request $request)
     {
-        if ($request->hasFile('photo')) {
-            $file = $request->file('photo');
+        abort_unless(
+            Auth::user()->hasAccess(self::EMPLOYEES_CODE, 'create')
+                || Auth::user()->hasAccess(self::EMPLOYEES_CODE, 'update'),
+            403
+        );
 
-            // Generate unique filename with timestamp
-            $fileName = 'temp_' . time() . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
+        $request->validate([
+            'photo' => 'required|image|mimes:jpg,jpeg,png,gif,webp|max:3072',
+        ], [
+            'photo.max' => 'Image exceeds the 3MB limit.',
+            'photo.uploaded' => 'Image could not be uploaded. It may exceed the server upload limit.',
+            'photo.image' => 'The file must be an image.',
+            'photo.mimes' => 'Only JPG, PNG, GIF or WEBP images are allowed.',
+        ]);
 
-            // Store in temp folder
-            $path = $file->storeAs($this->tempFolder, $fileName, 'public');
+        $file = $request->file('photo');
 
-            return response()->json([
-                'path' => $path,
-                'temp_name' => $fileName,
-                'url' => asset('storage/' . $path)
-            ]);
-        }
-        return response()->json(['error' => 'No file uploaded'], 400);
+        // Extension is taken from the file content, not the client's file name
+        $fileName = 'temp_' . time() . '_' . Str::random(10) . '.' . $file->extension();
+
+        $path = $file->storeAs($this->tempFolder, $fileName, 'public');
+
+        return response()->json([
+            'path' => $path,
+            'temp_name' => $fileName,
+            'url' => asset('storage/' . $path)
+        ]);
     }
 
     // Cleanup old temp files (optional, can be run via scheduler)
@@ -592,14 +644,16 @@ class EmployeeController extends Controller
 
     public function checkIdNo(Request $request)
     {
-        $idno = $request->input('idno');
-        $id = $request->input('id');
+        $idno = (string) $request->input('idno');
 
-        $exists = Employee::where('employee_code', $idno)
-            ->where('id', '!=', $id)
-            ->exists();
+        if (!ctype_digit($idno) || (int) $idno === 0) {
+            return response()->json(['exists' => false, 'padded' => null]);
+        }
 
-        return response()->json(['exists' => $exists]);
+        return response()->json([
+            'exists' => $this->idNoExists($idno, $request->input('id')),
+            'padded' => $this->padIdNo($idno),
+        ]);
     }
 
     // Get employee IDs (for AJAX refresh)
